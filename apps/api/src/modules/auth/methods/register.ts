@@ -1,0 +1,41 @@
+import { hash } from 'bcryptjs';
+import { eq } from 'drizzle-orm';
+import { db } from '../../../db/index.js';
+import { users } from '../../../db/schema.js';
+import type { RegisterRequest } from '../dto.js';
+import { logger } from '../../../utils/logger.js';
+
+export async function registerUser(
+  input: RegisterRequest,
+): Promise<{ message: string }> {
+  const { email, password, firstName, lastName } = input;
+
+  const existing = await db.query.users.findFirst({
+    where: eq(users.email, email),
+  });
+
+  if (existing) {
+    throw new EmailAlreadyExistsError();
+  }
+
+  const hashedPassword = await hash(password, 12);
+
+  await db.insert(users).values({
+    email,
+    hashedPassword,
+    firstName,
+    lastName,
+    name: `${firstName} ${lastName}`,
+    isGuest: false,
+  });
+
+  logger.info({ email }, 'User registered');
+  return { message: 'User registered successfully' };
+}
+
+export class EmailAlreadyExistsError extends Error {
+  constructor() {
+    super('Email already registered');
+    this.name = 'EmailAlreadyExistsError';
+  }
+}

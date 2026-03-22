@@ -1,0 +1,10 @@
+{
+  "name": "my-app",
+  "private": true,
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "dev:ui": "pnpm --filter ui dev",
+    "build:api": "pnpm --filter api build",
+    "build:ui": "pnpm --filter ui build"
+  }
+}

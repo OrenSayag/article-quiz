@@ -1,0 +1,51 @@
+import { OpenAPIHono } from '@hono/zod-openapi';
+import { loginRoute, registerRoute } from './openapi.js';
+import { loginWithCredentials } from './methods/login.js';
+import { registerUser, EmailAlreadyExistsError } from './methods/register.js';
+import { UnauthenticatedException } from '../../utils/exceptions.js';
+import { authRateLimiter } from '../../middleware/rate-limit.js';
+import { config } from '../../config.js';
+import { logger } from '../../utils/logger.js';
+
+export const auth = new OpenAPIHono();
+
+auth.use('/login', authRateLimiter);
+auth.use('/register', authRateLimiter);
+
+auth.openapi(loginRoute, async (c) => {
+  try {
+    const body = c.req.valid('json');
+    const internalApiUrl = `http://localhost:${config.server.port}`;
+    const { cookies } = await loginWithCredentials(body, internalApiUrl);
+
+    // Forward Auth.js session cookies to the client
+    for (const cookie of cookies) {
+      c.header('Set-Cookie', cookie, { append: true });
+    }
+
+    return c.json({ message: 'Login successful' }, 200);
+  } catch (error) {
+    if (error instanceof UnauthenticatedException) {
+      return c.json({ error: error.message }, 401);
+    }
+    if (error instanceof Error && error.message === 'Invalid email or password') {
+      return c.json({ error: error.message }, 401);
+    }
+    logger.error({ error }, 'Error during login');
+    return c.json({ error: 'Login failed' }, 500);
+  }
+});
+
+auth.openapi(registerRoute, async (c) => {
+  try {
+    const body = c.req.valid('json');
+    const result = await registerUser(body);
+    return c.json(result, 201);
+  } catch (error) {
+    if (error instanceof EmailAlreadyExistsError) {
+      return c.json({ error: error.message }, 409);
+    }
+    logger.error({ error }, 'Error during registration');
+    return c.json({ error: 'Registration failed' }, 500);
+  }
+});
