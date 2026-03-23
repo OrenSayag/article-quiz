@@ -97,8 +97,8 @@ With top bar spanning over sidebar + main content:
 |---|---|
 | Home | Navigates to user dashboard |
 | History | Opens quiz history page |
-| Chat | Opens chat panel (desktop: side panel that shrinks layout; mobile: full screen) |
-| Settings | Opens settings page |
+| Chat | Opens chat panel (desktop: slide-over overlay; mobile: full screen) |
+| Settings | Opens user settings page |
 | Notifications | Desktop: bell icon at bottom of rail, opens dropdown. Mobile: accessible from avatar/user menu |
 | Avatar | User menu (profile, logout) |
 
@@ -123,9 +123,26 @@ On mobile, adds hamburger menu on the left:
 | Element | Behavior |
 |---|---|
 | Hamburger (mobile only) | Opens collection sidebar as a drawer |
-| Project dropdown | Select/switch active project (project = workspace, contains collections). Includes "Move" sub-menu target for context menu |
+| Project dropdown | Select/switch active project. Contains: project list, divider, "New Project", "Project Settings" |
 | Notification bell (desktop) | Opens notification dropdown |
 | Profile avatar | User menu (profile, logout) |
+
+### Project Dropdown
+
+```
+┌──────────────────────────┐
+│ ✓ My Learning Project    │
+│   Work — System Design   │
+│   Personal — Frontend    │
+│──────────────────────────│
+│ + New Project            │
+│ ⚙ Project Settings       │
+└──────────────────────────┘
+```
+
+- **Project list**: Click to switch. Checkmark on active project.
+- **New Project**: Creates new project (name input inline or modal).
+- **Project Settings**: Opens modal/page with rename and delete (with confirmation + warning about contained collections being deleted). This is *project* settings — the app rail settings icon is for *user* settings.
 
 ---
 
@@ -175,17 +192,21 @@ Same content, presented as a full-screen overlay with a close button. Accessible
 
 Flat list of collections within the selected project. No nesting, no collapsing. On mobile, opens as a drawer via hamburger button.
 
+### Selected State
+
+Active collection indicated by: 3px left border accent (primary color) + subtle background tint. Non-selected items show lighter background tint on hover.
+
 ```
-┌──────────────┐
-│ [Search...  ]│
-│ [+] [Import] │
-│──────────────│
-│ React Basics │
-│ System Design│
-│ CSS Layout   │
-│ TypeScript   │
-│ Node.js APIs │
-└──────────────┘
+┌──────────────────┐
+│ [Search...      ]│
+│ [+] [Import]     │
+│──────────────────│
+│ ┃ React Basics   │  ← selected (left border + bg tint)
+│   System Design  │
+│   CSS Layout     │
+│   TypeScript     │
+│   Node.js APIs   │
+└──────────────────┘
 ```
 
 ### Elements
@@ -279,10 +300,10 @@ Single unified view when a collection is selected. Combines overview stats with 
 
 **Header section:**
 - Collection name (editable inline — click to edit)
-- Progress pie — based on quiz score history. Uses weighted recent average (last 3 attempts weighted 3:2:1). Trend arrow indicator (↑↓→) next to percentage
+- Progress pie — based on quiz score history. Uses weighted recent average (last 3 attempts weighted 3:2:1). Trend arrow indicator (↑↓→) next to percentage. **Never-quizzed state:** dashed/empty ring outline with "Not started" label (not 0% — that implies failure)
 - Link count and question count (static display)
 - Quiz generation status — label (generating / ready / partial / error)
-- [Start Quiz] button — disabled until quiz status is `ready`
+- [Start Quiz] button — disabled until quiz status is `ready`. No confirmation prompt on retake, even at 100% — just starts fresh
 
 **URL management section:**
 - URL input + [Add] button
@@ -290,6 +311,7 @@ Single unified view when a collection is selected. Combines overview stats with 
   - Title or URL display
   - Generation status icon (✅ generated with question count, ⏳ generating, ❌ error with retry link)
   - [x] remove button
+- URLs displayed in chronological order (added order), not reorderable
 - Questions per article setting (dropdown, default 5)
 - [Regenerate All] button
 
@@ -306,6 +328,8 @@ Single unified view when a collection is selected. Combines overview stats with 
 ### 2. Quiz View
 
 Full-screen quiz experience. Entered from "Start Quiz" on a collection. Only accessible when quiz status is `ready`. If generation is still in progress or errored, shows a status message instead of questions.
+
+**Questions are snapshotted at quiz start** — the full question set is copied into the `QuizAttempt` when the user clicks "Start Quiz". If the collection is edited mid-quiz (URLs removed, questions regenerated), the active quiz is unaffected. Questions are **randomized per attempt** to prevent memorizing answer positions.
 
 ```
 ┌──────────────────────────────────────────────────────┐
@@ -329,15 +353,17 @@ Full-screen quiz experience. Entered from "Start Quiz" on a collection. Only acc
 
 **Header:**
 - Collection quiz title
-- [Source] icon button — opens the source article URL in a new browser tab
+- [Source] icon button — opens the source article URL for the current question in a new browser tab
 - [Fullscreen] icon button — toggles fullscreen mode
 - Progress bar with X / Y (current question / total questions)
 
 **View toggle — Segmented control:**
-- **[Doc]** — Shows the article markdown rendered on-site. Replaces the question area. Allows reading the source material for the current question
+- **[Doc]** — Shows the article markdown rendered on-site for the *current question's source article*. Replaces the question area (question is hidden). Shows truncated source URL at top of doc area for clarity. When user hits Next while in Doc view, switches to the next question's article (or stays the same if consecutive questions share the same source)
 - **[Quiz]** — Shows the quiz questions (active by default)
 
 This separates navigation actions (Source opens new tab) from view toggles (Doc/Quiz swap content in-place).
+
+**Question types:** Multiple choice only for MVP — 4 options, single correct answer (radio buttons). True/false is handled as 2-option multiple choice. Multi-select and free-text are out of scope.
 
 **Bottom toolbar:**
 - [← Prev] — Previous question
@@ -370,6 +396,18 @@ This separates navigation actions (Source opens new tab) from view toggles (Doc/
 ```
 
 Quiz attempt is written to history on completion.
+
+### Review Answers View
+
+Accessed from [Review Answers] on quiz complete screen or [Review] in quiz history. **Reuses the quiz view component in read-only mode** — no new UI to build.
+
+- All questions shown with the user's selected answer highlighted (green if correct, red if incorrect)
+- Correct answer always highlighted in green
+- Explanation visible for every question (no need to click [Explain])
+- Doc/Quiz toggle and Source link still functional — user can cross-reference wrong answers with the article
+- Prev/Next navigate freely through all questions
+- No fullscreen toggle needed
+- Progress bar shows position but no "unanswered" state
 
 ---
 
@@ -406,7 +444,7 @@ Shows past quiz attempts. Accessed via History icon in app rail / bottom tab bar
 - Attempts grouped by collection, with expandable sections
 - Each entry shows: score percentage, date, [Review] button
 - [Filter] dropdown: filter by collection
-- [Review] button opens quiz results detail (correct/incorrect answers with explanations)
+- [Review] button opens review answers view (quiz view in read-only mode)
 
 ---
 
@@ -418,26 +456,27 @@ Conversational interface to create/manage collections. Behind a feature flag for
 
 **Mobile:** Opens as a full-screen view.
 
+**Context-aware:** The chat knows the current project, and if a collection is open, that collection. Users can say "add these URLs" without naming the collection. The AI greeting reflects context (e.g., "You're viewing React Basics. I can help add URLs or create a new collection in My Learning Project.").
+
 ```
 ┌──────────────────────────────────────┐
 │ Chat                            [x]  │
 │──────────────────────────────────────│
 │                                      │
-│ AI: Hi! I can help you create       │
-│    collections. Try:                 │
-│    - "Create a collection about      │
-│      React hooks"                    │
-│    - "Find articles about system     │
-│      design"                         │
+│ AI: You're viewing React Basics.    │
+│    I can help you:                   │
+│    - Add URLs to this collection     │
+│    - Create a new collection         │
+│    - Find articles about a topic     │
 │                                      │
-│ You: Create a collection about React │
-│    hooks with 5 articles             │
+│ You: Add 3 articles about useEffect  │
 │                                      │
-│ AI: I created "React Hooks" with    │
-│    5 articles:                       │
+│ AI: I added 3 articles to           │
+│    "React Basics":                   │
 │    1. react.dev/learn/...            │
-│    2. ...                            │
-│    [View Collection]                 │
+│    2. overreacted.io/...             │
+│    3. ...                            │
+│    Quizzes are generating now.       │
 │                                      │
 │──────────────────────────────────────│
 │ [Type a message...           ] [Send]│
@@ -459,7 +498,7 @@ Conversational interface to create/manage collections. Behind a feature flag for
 
 **Capabilities (lean):**
 - Create collection with a topic (AI suggests URLs)
-- Add URLs to existing collection
+- Add URLs to existing collection (context-aware — knows current collection)
 - Basic conversation context
 
 ---
@@ -511,7 +550,7 @@ interface Collection {
   projectId: string;
   name: string;
   questionsPerArticle: number; // default 5
-  order: number;               // for drag reorder
+  order: number;               // for drag reorder in sidebar
   createdAt: string;
   urls: CollectionUrl[];
 }
@@ -523,6 +562,7 @@ interface CollectionUrl {
   status: 'processing' | 'generated' | 'error';
   articleMarkdown: string | null;
   quiz: Quiz | null;
+  addedAt: string;            // for chronological display order
 }
 
 interface Quiz {
@@ -534,15 +574,16 @@ interface Quiz {
 interface Question {
   id: string;
   text: string;
-  options: string[];
-  correctIndex: number;
+  options: string[];          // 2-4 options (4 for multiple choice, 2 for true/false)
+  correctIndex: number;       // single correct answer
   explanation: string;
-  sourceUrl: string;         // which URL this question came from
+  sourceUrl: string;          // which URL this question came from
 }
 
 interface QuizAttempt {
   id: string;
   collectionId: string;
+  questions: Question[];      // snapshotted at quiz start — frozen copy
   score: number;
   total: number;
   answers: { questionId: string; selectedIndex: number }[];
@@ -568,13 +609,13 @@ interface Notification {
 | `/` | Dashboard (progress stats + collection templates + onboarding checklist) |
 | `/collections/:id` | Collection view (overview + URL management) |
 | `/collections/:id/quiz` | Take quiz for collection |
-| `/collections/:id/quiz/results/:attemptId` | Quiz results |
+| `/collections/:id/quiz/review/:attemptId` | Review answers (quiz view in read-only mode) |
 | `/history` | Quiz history |
-| `/chat` | Chat view (mobile full-screen; desktop renders as side panel) |
+| `/chat` | Chat view (mobile full-screen; desktop renders as slide-over panel) |
 | `/onboarding` | Onboarding flow (first-time users) |
 | `/login` | Login |
 | `/register` | Register |
-| `/settings` | Settings |
+| `/settings` | User settings |
 
 ---
 
@@ -666,27 +707,31 @@ Complete a quiz to see your history and track progress.
 ## MVP Scope
 
 ### In scope
-- Projects (workspaces that contain collections)
+- Projects (workspaces that contain collections, with CRUD via project dropdown)
 - Onboarding flow (project creation → first collection → first quiz)
 - CRUD collections (single unified view, no separate edit page)
 - Add/remove URLs to collections
 - Import dialog (paste links / drag text or file, new or existing collection)
 - Auto-generate quiz on URL add (Jina fetch + AI generation)
 - Configurable questions-per-article per collection
-- Take quiz, see score
+- Multiple choice questions only (4 options single answer; true/false as 2-option variant)
+- Take quiz (questions snapshotted + randomized per attempt), see score
 - Quiz view: segmented Doc/Quiz toggle, source link, prev/next, fullscreen
+- Review answers view (quiz view in read-only mode, reused component)
 - "Explain" button on wrong answers (deeper AI explanation)
 - Dashboard with progress stats (quizzes taken, avg score, collection count)
 - Collection templates (pre-built collections for common topics)
 - Quiz history page with trend visualization and collection grouping
 - App rail (desktop) / bottom tab bar (mobile) navigation
-- Flat collection sidebar with search, drag reorder, context menu (duplicate, rename, move, delete)
+- Flat collection sidebar with search, drag reorder, context menu (duplicate, rename, move, delete), selected state styling
 - Notifications (dropdown on desktop, full-screen overlay on mobile, grouped by time)
-- Chat to create collections (feature flag)
+- Chat to create collections (feature flag, context-aware, slide-over panel)
 - Guest mode (existing)
 - Auth (email/password, existing)
 
 ### Out of scope (future)
+- Multi-select / free-text question types
+- URL reorder within collections
 - Spaced repetition
 - Sharing / collaborative collections
 - Browser extension
