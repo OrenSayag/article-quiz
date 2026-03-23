@@ -6,6 +6,11 @@
       "sourceType": "github",
       "computedHash": "b92f11750a7cf9a6e5fa005ff72b0ae4f6aa45adc684193537d82ecb6e4eefd8"
     },
+    "frontend-patterns": {
+      "source": "affaan-m/everything-claude-code",
+      "sourceType": "github",
+      "computedHash": "48c9438b32e62679de45e510b34f3e81b1341d4ba9aeae97b92bbd7e3e01986a"
+    },
     "stitch-design": {
       "source": "google-labs-code/stitch-skills",
       "sourceType": "github",
