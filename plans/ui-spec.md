@@ -30,7 +30,7 @@ With top bar spanning over sidebar + main content:
 
 ```
 ┌──┬─────────────────────────────────────────────────────┐
-│  │ [Project Name v]                       [Bell] [Avatar]│
+│  │ [Project Name v]                            [Avatar]│
 │  ├──────────────┬──────────────────────────────────────┤
 │🏠│              │                                      │
 │📋│   Collection │           Main Content               │
@@ -82,7 +82,7 @@ When taking a quiz, the shell collapses to minimize distractions:
 
 - **App rail** (desktop): 48px icon rail on far left — Home, History, Chat, Settings. Notification bell and avatar at bottom.
 - **Bottom tab bar** (mobile): Same items as app rail, adapted to bottom tab bar pattern.
-- **Top bar**: Project dropdown (left), notification bell + avatar (right). On mobile, adds hamburger menu to open collection sidebar as a drawer.
+- **Top bar**: Project dropdown (left), avatar (right). On mobile, adds hamburger menu to open collection sidebar as a drawer. Kept minimal — notification bell lives in the app rail, not the top bar.
 - **Collection sidebar** (desktop): Flat list of collections for the selected project. On mobile, opens as a drawer via hamburger.
 - **Main content**: Changes based on selection.
 
@@ -130,7 +130,7 @@ When taking a quiz, the shell collapses to minimize distractions:
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ [Project Name v]                        [Bell] [Avatar]│
+│ [Project Name v]                              [Avatar]│
 └──────────────────────────────────────────────────────┘
 ```
 
@@ -138,7 +138,7 @@ On mobile, adds hamburger menu on the left:
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ [☰] [Project Name v]                                 │
+│ [☰] [Project Name v]                         [Avatar]│
 └──────────────────────────────────────────────────────┘
 ```
 
@@ -146,8 +146,9 @@ On mobile, adds hamburger menu on the left:
 |---|---|
 | Hamburger (mobile only) | Opens collection sidebar as a drawer |
 | Project dropdown | Select/switch active project. Contains: project list, divider, "New Project", "Project Settings" |
-| Notification bell (desktop) | Opens notification dropdown |
 | Profile avatar | User menu (profile, logout) |
+
+Note: Notification bell and avatar live in the **app rail** (desktop) / **avatar menu** (mobile), not in the top bar. The top bar is kept minimal — project context only.
 
 ### Project Dropdown
 
@@ -547,7 +548,7 @@ Conversational interface to create/manage collections. Behind a feature flag for
 
 ```
 ┌──┬─────────────────────────────────────────────────────────────┐
-│  │ [Project Name v]                              [Bell] [Avatar]│
+│  │ [Project Name v]                                    [Avatar]│
 │  ├──────────────┬──────────────────────────────────────────────┤
 │🏠│              │                          ┌───────────────────┤
 │📋│  Collection  │    Main Content          │  Chat Panel       │
@@ -573,8 +574,8 @@ Guests can use the full app without signing up, with limited persistence.
 
 **Limitations:**
 - Single implicit default project — project dropdown is hidden
-- No quiz history — History tab shows: "Sign up to track your progress" with [Sign Up] CTA
-- No notifications
+- No quiz history — History icon in app rail/tab bar is still visible, but shows: "Sign up to track your progress" with [Sign Up] CTA instead of history content
+- No notifications — bell icon hidden for guests
 - Session expires after 30 days of inactivity
 
 **Sign-up prompt:**
@@ -583,7 +584,8 @@ Guests can use the full app without signing up, with limited persistence.
 
 **Account migration:**
 - On sign-up: all guest data (collections, URLs, generated quizzes) migrates to the new account automatically
-- Guest session becomes the first project in the new account
+- Guest session becomes the first project in the new account (named "My Project" — user can rename)
+- Onboarding flow is **skipped** for converted guests since they already have a project and collections — they go straight to the dashboard with the post-onboarding checklist showing completed steps
 
 ---
 
@@ -710,7 +712,7 @@ interface Notification {
 | `/collections/:id/quiz` | Take quiz for collection (full-screen, shell hidden) |
 | `/collections/:id/quiz/review/:attemptId` | Review answers (quiz view in read-only mode) |
 | `/history` | Quiz history |
-| `/chat` | Chat view (mobile full-screen; desktop renders as slide-over panel) |
+| `/chat` | Chat view (mobile: full-screen page; desktop: navigating to this route opens the slide-over panel and redirects back to previous route) |
 | `/onboarding` | Onboarding flow (first-time users) |
 | `/login` | Login |
 | `/register` | Register |
