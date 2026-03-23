@@ -1,0 +1,350 @@
+# Execution Plan — Article Quiz MVP
+
+Incremental, feature-driven phases. Each phase delivers a working feature end-to-end (backend + frontend). Later phases build on earlier ones but each phase is independently deployable.
+
+---
+
+## Phase 0 — Foundation
+
+**Goal:** Extend existing stack with shared infrastructure needed by all features.
+
+### Backend
+- [ ] DB migration: `projects` table
+- [ ] DB migration: `collections` table
+- [ ] DB migration: `collection_urls` table
+- [ ] DB migration: `quizzes` + `questions` tables
+- [ ] DB migration: `quiz_attempts` table
+- [ ] DB migration: add `default_project_id`, `last_active_at`, `has_reviewed`, `onboarding_dismissed` to `users`
+- [ ] Drizzle schema definitions for all new tables
+- [ ] Projects module: CRUD endpoints (list, create, rename, delete)
+- [ ] Auto-create default project on user registration
+- [ ] Auto-create default project on guest login
+- [ ] Ownership middleware helper (userId extraction + ownership check pattern)
+
+### Frontend
+- [ ] Install new dependencies: `@dnd-kit/core`, `@dnd-kit/sortable`, `@tanstack/react-virtual`, `react-circular-progressbar`
+- [ ] Install shadcn components: `dropdown-menu`, `context-menu`, `dialog`, `progress`, `badge`, `scroll-area`, `select`, `textarea`, `radio-group`
+- [ ] Create `services/projects/` (project-queries.ts, project-types.ts)
+- [ ] Create `AppShell` layout (app rail + top bar + sidebar slot + main content outlet)
+- [ ] Create `AppRail` component (desktop icon rail / mobile bottom tab bar)
+- [ ] Create `TopBar` component (project dropdown + avatar)
+- [ ] Create `QuizLayout` (empty full-screen layout for quiz routes)
+- [ ] Update route config in `main.tsx` with new layout structure
+- [ ] Feature flag system (`lib/feature-flags.ts`)
+- [ ] `useOnlineStatus` hook
+
+**Deliverable:** New app shell renders with project dropdown (create/switch projects). Existing auth and dashboard still work. Collection sidebar is empty placeholder.
+
+---
+
+## Phase 1 — Collections CRUD
+
+**Goal:** Users can create, view, rename, delete, reorder, and browse collections in the sidebar.
+
+### Backend
+- [ ] Collections module: list collections for project (ordered by `sort_order`)
+- [ ] Collections module: create collection
+- [ ] Collections module: update collection (name, questionsPerArticle)
+- [ ] Collections module: delete collection
+- [ ] Collections module: reorder collections (batch `sort_order` update)
+- [ ] Collections module: duplicate collection
+- [ ] Collections module: move collection to different project
+
+### Frontend
+- [ ] Create `services/collections/` (collection-queries.ts, collection-types.ts)
+- [ ] Create `CollectionSidebar` component
+  - [ ] Flat list of collections
+  - [ ] Search input (client-side filter)
+  - [ ] [+] new collection button (inline name input)
+  - [ ] Selected state (left border + background tint)
+  - [ ] Drag reorder with @dnd-kit (optimistic reorder mutation)
+  - [ ] Context menu (right-click desktop / long-press mobile): Duplicate, Rename, Move, Delete
+  - [ ] Mobile: render as drawer via hamburger
+- [ ] Create `CollectionPage` (placeholder — shows collection name, edit pencil, empty URL list)
+- [ ] Create `InlineEdit` component (pencil icon → input field → save/cancel)
+- [ ] Delete confirmation dialog
+- [ ] Move collection dialog (project picker)
+- [ ] Wire sidebar to route: clicking collection navigates to `/collections/:id`
+
+**Deliverable:** Users can create collections, see them in sidebar, reorder via drag, rename inline, delete, duplicate, move between projects. Clicking a collection shows a placeholder detail view.
+
+---
+
+## Phase 2 — URL Management + Quiz Generation Pipeline
+
+**Goal:** Users can add URLs to collections and see quizzes auto-generate.
+
+### Backend
+- [ ] Collection URLs module: list URLs with statuses
+- [ ] Collection URLs module: add URL (format validation, duplicate check)
+- [ ] Collection URLs module: remove URL
+- [ ] Collection URLs module: retry failed generation
+- [ ] Collection URLs module: regenerate all
+- [ ] In-process job queue (`services/job-queue.ts`)
+- [ ] Job: Jina Reader API integration (fetch article markdown)
+- [ ] Job: Claude API integration (generate quiz questions from markdown)
+- [ ] Quiz generation prompt (multiple choice, source quotes, explanations)
+- [ ] Quiz cache: check `quizzes` table by URL hash before generating
+- [ ] Job: update `collection_url` status on completion/failure
+- [ ] Collection status derivation (computed from URL statuses)
+- [ ] SSE endpoint (`/api/events`) — user-scoped event stream
+- [ ] Emit `url_status_changed` and `collection_status_changed` events
+
+### Frontend
+- [ ] Create `services/collection-urls/` (collection-url-queries.ts, collection-url-types.ts)
+- [ ] Create `services/events/sse-client.ts` (SSE connection manager)
+- [ ] SSE → React Query invalidation bridge in `AuthenticatedLayout`
+- [ ] Complete `CollectionPage`:
+  - [ ] URL add input with inline validation (format, duplicate)
+  - [ ] Optimistic URL add (appears immediately with ⏳)
+  - [ ] URL list with status icons (✅ generated + count, ⏳ generating, ❌ error + retry)
+  - [ ] URL remove with undo toast (5s)
+  - [ ] URL search/filter input with count label
+  - [ ] Virtual scrolling for 30+ URLs
+  - [ ] Questions per article dropdown
+  - [ ] Regenerate All button
+  - [ ] Collection status label in header (generating/ready/partial/error)
+  - [ ] Progress pie placeholder (shows "Not started" — no quiz data yet)
+  - [ ] Start Quiz button (disabled until `ready`)
+
+**Deliverable:** Users add URLs, see real-time generation progress via SSE, view generated question counts per URL. Full URL management (add/remove/retry/regenerate). Collection shows computed status.
+
+---
+
+## Phase 3 — Quiz Taking
+
+**Goal:** Users can take a quiz, answer questions, see results, and review answers.
+
+### Backend
+- [ ] Quiz module: start quiz (snapshot questions, randomize, return attempt)
+- [ ] Quiz module: submit answer
+- [ ] Quiz module: complete quiz (calculate score)
+- [ ] Quiz module: get attempt (for review)
+- [ ] DB migration: `deep_explanations` table
+- [ ] Quiz module: deep explain (Claude API call, cached in `deep_explanations`)
+
+### Frontend
+- [ ] Create `services/quiz/` (quiz-queries.ts, quiz-types.ts)
+- [ ] Create `QuizPage`:
+  - [ ] Full-screen layout (shell hidden)
+  - [ ] [← Exit] button with confirmation dialog
+  - [ ] Progress bar (X / Y)
+  - [ ] Question display with radio button options
+  - [ ] Answer submission → highlight correct/incorrect + show explanation + source quote
+  - [ ] [Explain] button on wrong answers (skeleton loading → cached deep explanation)
+  - [ ] Prev/Next navigation
+  - [ ] Segmented control: Doc / Quiz toggle
+  - [ ] Doc view: rendered article markdown for current question's source
+  - [ ] [Source] button: open URL in new tab
+  - [ ] [Fullscreen] toggle
+  - [ ] Keyboard shortcuts (1-4, arrows, D, S, F, Esc, Enter, ?)
+  - [ ] [?] keyboard shortcut overlay
+  - [ ] Quiz complete screen (score, per-article breakdown)
+- [ ] Create `QuizReviewPage` (read-only quiz view, all answers visible)
+- [ ] Create `useKeyboardShortcut` hook
+- [ ] Update `CollectionPage` progress pie: calculate from quiz history (weighted average, trend arrow)
+
+**Deliverable:** Full quiz flow: start → answer → explain → complete → review. Keyboard shortcuts work. Progress pie reflects score history.
+
+---
+
+## Phase 4 — Quiz History + Dashboard Stats
+
+**Goal:** Users can view past quiz attempts and see progress on the dashboard.
+
+### Backend
+- [ ] History module: list completed attempts grouped by collection
+- [ ] History module: dashboard stats (quizzes taken, avg score, collection count)
+- [ ] History module: score trend data (for sparkline)
+
+### Frontend
+- [ ] Create `services/history/` (history-queries.ts, history-types.ts)
+- [ ] Install sparkline dependency (`recharts` or `@visx/sparkline`)
+- [ ] Create `HistoryPage`:
+  - [ ] Sparkline trend chart at top
+  - [ ] Attempts grouped by collection (expandable sections)
+  - [ ] Each entry: score %, date, [Review] button
+  - [ ] Filter dropdown by collection
+  - [ ] Empty state (authenticated vs guest)
+- [ ] Update `DashboardPage`:
+  - [ ] Progress stat cards (quizzes taken, avg score, collection count)
+  - [ ] Remove existing placeholder content
+
+**Deliverable:** Users see quiz history with trend visualization. Dashboard shows real progress stats.
+
+---
+
+## Phase 5 — Import + Templates
+
+**Goal:** Users can bulk-import URLs and quick-start from templates.
+
+### Backend
+- [ ] Collection URLs module: bulk import endpoint
+- [ ] Templates module: list templates (public)
+- [ ] Templates module: clone template into user's project
+- [ ] Seed template data (admin-curated collections with pre-generated quizzes)
+
+### Frontend
+- [ ] Create `ImportDialog` component:
+  - [ ] Radio: new collection (name input) / existing collection (picker dropdown)
+  - [ ] Textarea for pasting links
+  - [ ] Drag-and-drop zone
+  - [ ] Cancel / Import buttons
+- [ ] Create `services/templates/` (template-queries.ts, template-types.ts)
+- [ ] Update `DashboardPage`:
+  - [ ] Template cards (name, article count, question count)
+  - [ ] [Use Template] button → clone mutation → navigate to collection
+- [ ] Wire [Import] button in sidebar to `ImportDialog`
+
+**Deliverable:** Users can bulk-import URLs from clipboard/files. Dashboard shows templates for quick start.
+
+---
+
+## Phase 6 — Notifications
+
+**Goal:** Users get notified when quizzes are ready or generation fails.
+
+### Backend
+- [ ] DB migration: `notifications` table
+- [ ] Notifications module: list notifications (paginated)
+- [ ] Notifications module: mark read (single + all)
+- [ ] Create notifications on: quiz ready, import complete, generation failed
+- [ ] Emit `notification_created` SSE event
+
+### Frontend
+- [ ] Create `services/notifications/` (notification-queries.ts, notification-types.ts)
+- [ ] Create `NotificationDropdown` component (desktop):
+  - [ ] Grouped by time (Today, Earlier)
+  - [ ] Unread dot indicator
+  - [ ] Mark all as read
+  - [ ] Click → navigate to linked collection/quiz
+- [ ] Create `NotificationOverlay` component (mobile: full-screen)
+- [ ] Badge on bell icon in app rail (unread count)
+- [ ] SSE `notification_created` → invalidate notifications query + show toast
+
+**Deliverable:** Bell icon shows unread count. Notifications link to relevant content. Real-time push via SSE.
+
+---
+
+## Phase 7 — Onboarding
+
+**Goal:** New users are guided to their first quiz.
+
+### Backend
+- [ ] Onboarding module: get status (computed from user data)
+- [ ] Onboarding module: dismiss checklist
+
+### Frontend
+- [ ] Create `services/onboarding/` (onboarding-queries.ts, onboarding-types.ts)
+- [ ] Create `OnboardingPage` (multi-step flow):
+  - [ ] Step 1: Welcome
+  - [ ] Step 2: Create project (name input)
+  - [ ] Step 3: Create collection (new / template / import)
+  - [ ] Step 4: Add URLs (or show pre-filled template)
+  - [ ] Step 5: Watch quiz generate (progress, celebration)
+- [ ] Update `DashboardPage`: onboarding checklist card
+  - [ ] Computed steps (create project, create collection, take quiz, review results)
+  - [ ] Dismiss button
+- [ ] Redirect to `/onboarding` on first login (no projects exist)
+- [ ] Skip onboarding for converted guests
+
+**Deliverable:** New users go through guided onboarding. Dashboard shows progress checklist until completed.
+
+---
+
+## Phase 8 — Offline Quiz Resilience
+
+**Goal:** Quiz-taking survives connectivity loss.
+
+### Backend
+- [ ] Quiz module: sync answers endpoint (`PATCH /quiz-attempts/:id/sync`)
+
+### Frontend
+- [ ] Create `useLocalQuizSync` hook (localStorage save/load + auto-sync)
+- [ ] Update `QuizPage`: save answers to localStorage on each submission
+- [ ] Update `QuizPage`: load from localStorage on mount (recovery)
+- [ ] Update `QuizPage`: [Explain] shows "offline" message when disconnected
+- [ ] Update `QuizPage`: Doc toggle shows "unavailable offline" when markdown not loaded
+- [ ] Offline banner in AppShell: "You're offline — some data may be outdated"
+- [ ] Toast on reconnect: "Back online — progress synced"
+
+**Deliverable:** Users can finish a quiz during connectivity loss. Answers sync automatically when back online.
+
+---
+
+## Phase 9 — Chat (Feature Flag)
+
+**Goal:** AI-assisted collection creation via conversational interface.
+
+### Backend
+- [ ] Chat module: send message endpoint
+- [ ] Claude tool-use integration (create_collection, add_urls, search_articles)
+- [ ] Search API integration (Tavily or similar) for article discovery
+
+### Frontend
+- [ ] Create `services/chat/` (chat-api.ts, chat-types.ts)
+- [ ] Create `ChatPanel` component:
+  - [ ] Desktop: ~360px slide-over panel (right side, overlay)
+  - [ ] Mobile: full-screen view
+  - [ ] Message list with AI/User bubbles
+  - [ ] Context-aware greeting (current project + collection)
+  - [ ] Input + Send button
+  - [ ] Typing indicator while AI responds
+  - [ ] Action results inline (created collection, added URLs)
+  - [ ] [View Collection] links in AI responses
+- [ ] Wire chat icon in app rail to toggle panel
+- [ ] Gate behind `VITE_FF_CHAT` feature flag
+
+**Deliverable:** Users can create collections and add URLs via natural language. Chat knows current context.
+
+---
+
+## Phase 10 — Guest Mode Polish
+
+**Goal:** Seamless guest experience with sign-up conversion.
+
+### Backend
+- [ ] Guest cleanup cron job (delete inactive guests > 30 days)
+- [ ] Ensure guest → account migration preserves all data
+
+### Frontend
+- [ ] Hide project dropdown for guests
+- [ ] Hide notification bell for guests
+- [ ] History page: guest CTA ("Sign up to track your progress")
+- [ ] Sign-up banner (persistent, dismissible per session)
+- [ ] Post-migration: skip onboarding, show dashboard with checklist reflecting completed steps
+
+**Deliverable:** Guests use the app fully, see conversion prompts at the right moments, and lose nothing on sign-up.
+
+---
+
+## Phase Summary
+
+| Phase | Feature | Backend | Frontend | Depends On |
+|---|---|---|---|---|
+| 0 | Foundation | DB + projects + shell infra | App shell + layouts | — |
+| 1 | Collections CRUD | Collections API | Sidebar + collection page | 0 |
+| 2 | URLs + Generation | URLs API + Jina + Claude + SSE | URL management + real-time | 1 |
+| 3 | Quiz Taking | Quiz API + deep explain | Quiz view + review + shortcuts | 2 |
+| 4 | History + Dashboard | History API + stats | History page + dashboard stats | 3 |
+| 5 | Import + Templates | Import API + templates | Import dialog + template cards | 1 |
+| 6 | Notifications | Notifications API + SSE events | Bell + dropdown + overlay | 2 |
+| 7 | Onboarding | Onboarding API | Onboarding flow + checklist | 4 |
+| 8 | Offline Resilience | Sync endpoint | localStorage + offline UX | 3 |
+| 9 | Chat | Chat API + Claude tools | Chat panel + feature flag | 2 |
+| 10 | Guest Polish | Cleanup cron + migration | Guest UX restrictions + banner | 7 |
+
+### Parallel Tracks
+
+Phases 5, 6, 8, 9 can run in parallel once their dependencies are met:
+
+```
+Phase 0 → Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 7 → Phase 10
+                         ↓         ↓
+                     Phase 5    Phase 8
+                     Phase 6    Phase 9
+```
+
+### Critical Path
+
+**0 → 1 → 2 → 3** is the critical path. Everything else branches off after phase 2 or 3. Get to "user can take a quiz" as fast as possible — that's the core value.
