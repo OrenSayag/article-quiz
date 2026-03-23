@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import { users, projects } from '../../../db/schema.js';
 import type { RegisterRequest } from '../dto.js';
+import { ConflictException } from '../../../utils/exceptions.js';
 import { logger } from '../../../utils/logger.js';
 
 export async function registerUser(
@@ -15,7 +16,7 @@ export async function registerUser(
   });
 
   if (existing) {
-    throw new EmailAlreadyExistsError();
+    throw new ConflictException('Email already registered');
   }
 
   const hashedPassword = await hash(password, 12);
@@ -40,11 +41,4 @@ export async function registerUser(
 
   logger.info({ email, projectId: defaultProject.id }, 'User registered with default project');
   return { message: 'User registered successfully' };
-}
-
-export class EmailAlreadyExistsError extends Error {
-  constructor() {
-    super('Email already registered');
-    this.name = 'EmailAlreadyExistsError';
-  }
 }

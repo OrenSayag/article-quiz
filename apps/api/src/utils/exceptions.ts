@@ -25,3 +25,9 @@ export class NotFoundException extends ApiError {
     super(message, 404);
   }
 }
+
+export class ConflictException extends ApiError {
+  constructor(message: string = 'Conflict') {
+    super(message, 409);
+  }
+}

@@ -28,6 +28,7 @@ export const config = {
   server: {
     port: env.PORT,
     frontendUrl: env.FRONTEND_URL,
+    internalUrl: env.AUTH_URL,
     isProduction: env.NODE_ENV === 'production',
   },
   logger: {

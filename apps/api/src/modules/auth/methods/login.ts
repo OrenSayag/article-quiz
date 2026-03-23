@@ -1,4 +1,5 @@
 import type { LoginRequest } from '../dto.js';
+import { UnauthenticatedException } from '../../../utils/exceptions.js';
 import { logger } from '../../../utils/logger.js';
 
 export async function loginWithCredentials(
@@ -46,7 +47,7 @@ export async function loginWithCredentials(
 
   if (!hasSessionCookie) {
     logger.warn({ email }, 'Login failed - invalid credentials');
-    throw new Error('Invalid email or password');
+    throw new UnauthenticatedException('Invalid email or password');
   }
 
   logger.info({ email }, 'User logged in');

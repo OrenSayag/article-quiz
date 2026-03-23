@@ -67,6 +67,10 @@ export const updateProjectRoute = createRoute({
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Project not found',
     },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
   },
   tags: ['Projects'],
   summary: 'Update project',
@@ -87,6 +91,10 @@ export const deleteProjectRoute = createRoute({
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Project not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
     },
   },
   tags: ['Projects'],
