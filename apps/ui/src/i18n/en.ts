@@ -2,6 +2,11 @@ export const en = {
   // Nav
   'nav.dashboard': 'Dashboard',
   'nav.navigation': 'Navigation',
+  'nav.home': 'Home',
+  'nav.history': 'History',
+  'nav.chat': 'Chat',
+  'nav.settings': 'Settings',
+  'nav.you': 'You',
 
   // Login
   'login.title': 'My App',
@@ -41,6 +46,7 @@ export const en = {
   'dashboard.welcomeName': 'Welcome, {{name}}',
   'dashboard.welcomeGuest': 'Welcome, Guest',
   'dashboard.subtitle': 'Your dashboard',
+  'dashboard.getStarted': 'Start building your quiz collections.',
 
   // Settings
   'settings.title': 'Settings',
@@ -51,6 +57,7 @@ export const en = {
 
   // Sidebar
   'sidebar.guest': 'Guest',
+  'sidebar.emptyCollections': 'No collections yet',
 
   // Error page
   'error.defaultTitle': 'Something went wrong',
@@ -64,6 +71,43 @@ export const en = {
 
   // Theme
   'theme.toggle': 'Toggle theme',
+
+  // Project
+  'project.select': 'Select Project',
+  'project.new': 'New Project',
+  'project.defaultName': 'New Project',
+  'project.created': 'Project created',
+  'project.createFailed': 'Failed to create project',
+  'project.settings': 'Project Settings',
+  'project.rename': 'Rename',
+  'project.renamePlaceholder': 'Project name',
+  'project.renamed': 'Project renamed',
+  'project.renameFailed': 'Failed to rename project',
+  'project.delete': 'Delete Project',
+  'project.deleteConfirm': 'Are you sure? All collections in this project will be permanently deleted.',
+  'project.deleted': 'Project deleted',
+  'project.deleteFailed': 'Failed to delete project',
+  'project.cancel': 'Cancel',
+  'project.save': 'Save',
+  'project.namePlaceholder': 'Enter project name',
+  'project.createTitle': 'Create Project',
+  'project.guestTooltip': 'Sign up to manage multiple projects',
+
+  // Placeholder pages
+  'collection.title': 'Collection',
+  'collection.placeholder': 'Collection {{id}} — coming soon',
+  'history.title': 'Quiz History',
+  'history.placeholder': 'Coming soon',
+  'onboarding.title': 'Welcome',
+  'onboarding.placeholder': 'Onboarding — coming soon',
+  'quiz.title': 'Quiz',
+  'quiz.placeholder': 'Quiz for collection {{id}} — coming soon',
+  'review.title': 'Review Answers',
+  'review.placeholder': 'Review attempt {{attemptId}} — coming soon',
+
+  // Auth actions
+  'auth.logout': 'Log out',
+  'auth.logoutFailed': 'Logout failed',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -43,6 +43,10 @@ async function request<T>(
     );
   }
 
+  if (response.status === 204 || response.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+
   return response.json() as Promise<T>;
 }
 
@@ -63,6 +67,19 @@ export const apiClient = {
     return request<T>(path, {
       method: 'PUT',
       body: body ? JSON.stringify(body) : undefined,
+    });
+  },
+
+  patch<T>(path: string, body?: unknown): Promise<T> {
+    return request<T>(path, {
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  },
+
+  delete<T>(path: string): Promise<T> {
+    return request<T>(path, {
+      method: 'DELETE',
     });
   },
 };

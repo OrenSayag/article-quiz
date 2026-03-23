@@ -8,6 +8,13 @@
       "when": 1772954996202,
       "tag": "0000_chief_epoch",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1774261640566,
+      "tag": "0001_add-quiz-tables",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,16 +6,37 @@ import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DirProvider } from '@/components/dir-provider';
+import { Spinner } from '@/components/ui/spinner';
 import '@/i18n';
 
 const queryClient = new QueryClient();
+
+// Eager-loaded (primary flows)
 import LoginPage from '@/pages/login';
 import RegisterPage from '@/pages/register';
 import DashboardPage from '@/pages/dashboard';
-import SettingsPage from '@/pages/settings';
 import NotFoundPage from '@/pages/not-found';
 import AuthenticatedLayout from '@/layouts/authenticated-layout';
+import AppShell from '@/layouts/app-shell';
+
+// Lazy-loaded (secondary flows)
+const SettingsPage = lazy(() => import('@/pages/settings'));
+const CollectionPage = lazy(() => import('@/pages/collection'));
+const HistoryPage = lazy(() => import('@/pages/history'));
+const OnboardingPage = lazy(() => import('@/pages/onboarding'));
+const QuizPage = lazy(() => import('@/pages/quiz'));
+const QuizReviewPage = lazy(() => import('@/pages/quiz-review'));
+const QuizLayout = lazy(() => import('@/layouts/quiz-layout'));
+
 import './index.css';
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-32 items-center justify-center">
+      <Spinner className="h-6 w-6" />
+    </div>
+  );
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -27,10 +48,26 @@ createRoot(document.getElementById('root')!).render(
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+
+              {/* All authenticated routes — single auth check */}
               <Route element={<AuthenticatedLayout />}>
-                <Route index element={<DashboardPage />} />
-                <Route path="settings" element={<SettingsPage />} />
-                <Route path="*" element={<NotFoundPage />} />
+
+                {/* Routes with app shell (nav, sidebar, top bar) */}
+                <Route element={<AppShell />}>
+                  <Route index element={<DashboardPage />} />
+                  <Route path="collections/:id" element={<Suspense fallback={<PageFallback />}><CollectionPage /></Suspense>} />
+                  <Route path="history" element={<Suspense fallback={<PageFallback />}><HistoryPage /></Suspense>} />
+                  <Route path="settings" element={<Suspense fallback={<PageFallback />}><SettingsPage /></Suspense>} />
+                  <Route path="onboarding" element={<Suspense fallback={<PageFallback />}><OnboardingPage /></Suspense>} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+
+                {/* Full-screen routes (no shell chrome) */}
+                <Route element={<Suspense fallback={<PageFallback />}><QuizLayout /></Suspense>}>
+                  <Route path="collections/:id/quiz" element={<Suspense fallback={<PageFallback />}><QuizPage /></Suspense>} />
+                  <Route path="collections/:id/quiz/review/:attemptId" element={<Suspense fallback={<PageFallback />}><QuizReviewPage /></Suspense>} />
+                </Route>
+
               </Route>
             </Routes>
           </BrowserRouter>

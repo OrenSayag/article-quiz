@@ -13,3 +13,15 @@ export class UnauthenticatedException extends ApiError {
     super(message, 401);
   }
 }
+
+export class ForbiddenException extends ApiError {
+  constructor(message: string = 'Forbidden') {
+    super(message, 403);
+  }
+}
+
+export class NotFoundException extends ApiError {
+  constructor(message: string = 'Not found') {
+    super(message, 404);
+  }
+}

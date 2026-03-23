@@ -26,6 +26,7 @@ user.openapi(getMeRoute, async (c) => {
         lastName: dbUser?.lastName || null,
         image: dbUser?.image || null,
         isGuest: dbUser?.isGuest || false,
+        defaultProjectId: dbUser?.defaultProjectId || null,
       },
     }, 200);
   } catch (error) {

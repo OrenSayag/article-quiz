@@ -5,6 +5,7 @@ export interface User {
   lastName: string;
   image: string | null;
   isGuest: boolean;
+  defaultProjectId: string | null;
 }
 
 export interface GuestLoginResponse {

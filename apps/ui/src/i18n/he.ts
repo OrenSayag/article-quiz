@@ -4,6 +4,11 @@ export const he: Record<TranslationKey, string> = {
   // Nav
   'nav.dashboard': 'לוח בקרה',
   'nav.navigation': 'ניווט',
+  'nav.home': 'בית',
+  'nav.history': 'היסטוריה',
+  'nav.chat': 'צ׳אט',
+  'nav.settings': 'הגדרות',
+  'nav.you': 'פרופיל',
 
   // Login
   'login.title': 'חידון מאמרים',
@@ -43,6 +48,7 @@ export const he: Record<TranslationKey, string> = {
   'dashboard.welcomeName': 'ברוכים הבאים, {{name}}',
   'dashboard.welcomeGuest': 'ברוכים הבאים, אורח',
   'dashboard.subtitle': 'לוח חידון המאמרים שלכם',
+  'dashboard.getStarted': 'התחילו לבנות את אוספי החידונים שלכם.',
 
   // Settings
   'settings.title': 'הגדרות',
@@ -53,6 +59,7 @@ export const he: Record<TranslationKey, string> = {
 
   // Sidebar
   'sidebar.guest': 'אורח',
+  'sidebar.emptyCollections': 'אין אוספים עדיין',
 
   // Error page
   'error.defaultTitle': 'משהו השתבש',
@@ -66,4 +73,41 @@ export const he: Record<TranslationKey, string> = {
 
   // Theme
   'theme.toggle': 'החלפת ערכת נושא',
+
+  // Project
+  'project.select': 'בחירת פרויקט',
+  'project.new': 'פרויקט חדש',
+  'project.defaultName': 'פרויקט חדש',
+  'project.created': 'הפרויקט נוצר',
+  'project.createFailed': 'יצירת הפרויקט נכשלה',
+  'project.settings': 'הגדרות פרויקט',
+  'project.rename': 'שינוי שם',
+  'project.renamePlaceholder': 'שם הפרויקט',
+  'project.renamed': 'שם הפרויקט שונה',
+  'project.renameFailed': 'שינוי שם הפרויקט נכשל',
+  'project.delete': 'מחיקת פרויקט',
+  'project.deleteConfirm': 'בטוחים? כל האוספים בפרויקט זה יימחקו לצמיתות.',
+  'project.deleted': 'הפרויקט נמחק',
+  'project.deleteFailed': 'מחיקת הפרויקט נכשלה',
+  'project.cancel': 'ביטול',
+  'project.save': 'שמירה',
+  'project.namePlaceholder': 'הזינו שם פרויקט',
+  'project.createTitle': 'יצירת פרויקט',
+  'project.guestTooltip': 'הירשמו כדי לנהל מספר פרויקטים',
+
+  // Placeholder pages
+  'collection.title': 'אוסף',
+  'collection.placeholder': 'אוסף {{id}} — בקרוב',
+  'history.title': 'היסטוריית חידונים',
+  'history.placeholder': 'בקרוב',
+  'onboarding.title': 'ברוכים הבאים',
+  'onboarding.placeholder': 'הדרכה — בקרוב',
+  'quiz.title': 'חידון',
+  'quiz.placeholder': 'חידון לאוסף {{id}} — בקרוב',
+  'review.title': 'סקירת תשובות',
+  'review.placeholder': 'סקירת ניסיון {{attemptId}} — בקרוב',
+
+  // Auth actions
+  'auth.logout': 'התנתקות',
+  'auth.logoutFailed': 'ההתנתקות נכשלה',
 } as const;

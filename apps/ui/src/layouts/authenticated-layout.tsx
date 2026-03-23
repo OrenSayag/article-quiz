@@ -1,24 +1,19 @@
-import { AppSidebar } from '@/components/app-sidebar';
 import { ErrorPage } from '@/components/error-page';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar';
 import { Spinner } from '@/components/ui/spinner';
 import { ApiError } from '@/services/api/api-client';
 import { getMe, logout } from '@/services/auth/auth-api';
 import type { User } from '@/services/auth/auth-types';
-import { LogOut, Settings } from 'lucide-react';
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
 interface AuthContextValue {
   user: User;
   setUser: (user: User) => void;
+  activeProjectId: string | null;
+  setActiveProjectId: (id: string) => void;
+  handleLogout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -31,7 +26,16 @@ export function useAuthUser(): AuthContextValue {
 
 export default function AuthenticatedLayout() {
   const { t } = useTranslation();
-  const { user, setUser, error, isLoading, retry, handleLogout } = useAuth();
+  const { user, setUser, error, isLoading, retry, handleLogout, activeProjectId, setActiveProjectId } =
+    useAuthCheck();
+
+  const contextValue = useMemo<AuthContextValue | null>(
+    () =>
+      user
+        ? { user, setUser, activeProjectId, setActiveProjectId, handleLogout }
+        : null,
+    [user, setUser, activeProjectId, setActiveProjectId, handleLogout],
+  );
 
   if (isLoading) {
     return (
@@ -51,57 +55,32 @@ export default function AuthenticatedLayout() {
     );
   }
 
-  if (!user) return null;
+  if (!contextValue) return null;
 
   return (
-    <AuthContext value={{ user, setUser }}>
-      <SidebarProvider>
-        <AppSidebar />
-        <SidebarInset>
-          <header className="sticky top-0 z-50 flex items-center justify-between border-b bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <SidebarTrigger />
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" asChild>
-                <Link to="/settings">
-                  <Settings className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Avatar className="h-8 w-8">
-                {user.image && <AvatarImage src={user.image} />}
-                <AvatarFallback>
-                  {user.isGuest ? 'G' : getInitials(`${user.firstName} ${user.lastName}`)}
-                </AvatarFallback>
-              </Avatar>
-              <Button variant="ghost" size="icon" onClick={handleLogout}>
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
-          </header>
-
-          <main className="flex-1 p-6">
-            <Outlet />
-          </main>
-        </SidebarInset>
-      </SidebarProvider>
+    <AuthContext value={contextValue}>
+      <Outlet />
     </AuthContext>
   );
 }
 
-function getInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
-
-function useAuth() {
+function useAuthCheck() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeProjectId, setActiveProjectIdState] = useState<string | null>(
+    () => localStorage.getItem('article-quiz-active-project'),
+  );
+
+  const activeProjectIdRef = useRef(activeProjectId);
+  activeProjectIdRef.current = activeProjectId;
+
+  const setActiveProjectId = useCallback((id: string) => {
+    setActiveProjectIdState(id);
+    localStorage.setItem('article-quiz-active-project', id);
+  }, []);
 
   const fetchUser = useCallback(async () => {
     setIsLoading(true);
@@ -110,6 +89,10 @@ function useAuth() {
     try {
       const response = await getMe();
       setUser(response.user);
+
+      if (!activeProjectIdRef.current && response.user.defaultProjectId) {
+        setActiveProjectId(response.user.defaultProjectId);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return;
       setError(
@@ -118,21 +101,30 @@ function useAuth() {
     } finally {
       setIsLoading(false);
     }
-  }, [t]);
+  }, [t, setActiveProjectId]);
 
   useEffect(() => {
     fetchUser();
   }, [fetchUser]);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     try {
       await logout();
-    } catch (err) {
-      console.error('Logout failed:', err);
-    } finally {
-      navigate('/login');
+    } catch {
+      toast.error(t('auth.logoutFailed'));
     }
-  };
+    localStorage.removeItem('article-quiz-active-project');
+    navigate('/login');
+  }, [navigate, t]);
 
-  return { user, setUser, error, isLoading, retry: fetchUser, handleLogout };
+  return {
+    user,
+    setUser,
+    error,
+    isLoading,
+    retry: fetchUser,
+    handleLogout,
+    activeProjectId,
+    setActiveProjectId,
+  };
 }

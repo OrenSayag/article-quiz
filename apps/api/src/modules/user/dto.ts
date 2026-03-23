@@ -10,6 +10,7 @@ export const sessionResponseSchema = z.object({
     lastName: z.string().nullable().openapi({ example: 'Doe' }),
     image: z.string().nullable().openapi({ example: null }),
     isGuest: z.boolean().openapi({ example: false }),
+    defaultProjectId: z.string().nullable().openapi({ example: null }),
   }),
 });
 
