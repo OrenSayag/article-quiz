@@ -16,6 +16,11 @@
       "sourceType": "github",
       "computedHash": "6df709345652460b4d4fdf214476a20c75d76a2ae011a958a51de2c88e6d86d1"
     },
+    "tailwind-best-practices": {
+      "source": "mastra-ai/mastra",
+      "sourceType": "github",
+      "computedHash": "7a94bb24f938aec684feaf5d93e862bc3c854d86d7d7d472293be793a2f4bda2"
+    },
     "ui-design-patterns": {
       "source": "manutej/luxor-claude-marketplace",
       "sourceType": "github",
