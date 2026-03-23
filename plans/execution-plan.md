@@ -9,29 +9,29 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Extend existing stack with shared infrastructure needed by all features.
 
 ### Backend
-- [ ] DB migration: `projects` table
-- [ ] DB migration: `collections` table
-- [ ] DB migration: `collection_urls` table
-- [ ] DB migration: `quizzes` + `questions` tables
-- [ ] DB migration: `quiz_attempts` table
-- [ ] DB migration: add `default_project_id`, `last_active_at`, `has_reviewed`, `onboarding_dismissed` to `users`
-- [ ] Drizzle schema definitions for all new tables
-- [ ] Projects module: CRUD endpoints (list, create, rename, delete)
-- [ ] Auto-create default project on user registration
-- [ ] Auto-create default project on guest login
-- [ ] Ownership middleware helper (userId extraction + ownership check pattern)
+- [x] DB migration: `projects` table
+- [x] DB migration: `collections` table
+- [x] DB migration: `collection_urls` table
+- [x] DB migration: `quizzes` + `questions` tables
+- [x] DB migration: `quiz_attempts` table
+- [x] DB migration: add `default_project_id`, `last_active_at`, `has_reviewed`, `onboarding_dismissed` to `users`
+- [x] Drizzle schema definitions for all new tables
+- [x] Projects module: CRUD endpoints (list, create, rename, delete)
+- [x] Auto-create default project on user registration
+- [x] Auto-create default project on guest login
+- [x] Ownership middleware helper (userId extraction + ownership check pattern)
 
 ### Frontend
-- [ ] Install new dependencies: `@dnd-kit/core`, `@dnd-kit/sortable`, `@tanstack/react-virtual`, `react-circular-progressbar`
-- [ ] Install shadcn components: `dropdown-menu`, `context-menu`, `dialog`, `progress`, `badge`, `scroll-area`, `select`, `textarea`, `radio-group`
-- [ ] Create `services/projects/` (project-queries.ts, project-types.ts)
-- [ ] Create `AppShell` layout (app rail + top bar + sidebar slot + main content outlet)
-- [ ] Create `AppRail` component (desktop icon rail / mobile bottom tab bar)
-- [ ] Create `TopBar` component (project dropdown + avatar)
-- [ ] Create `QuizLayout` (empty full-screen layout for quiz routes)
-- [ ] Update route config in `main.tsx` with new layout structure
-- [ ] Feature flag system (`lib/feature-flags.ts`)
-- [ ] `useOnlineStatus` hook
+- [x] Install new dependencies: `@dnd-kit/core`, `@dnd-kit/sortable`, `@tanstack/react-virtual`, `react-circular-progressbar`
+- [x] Install shadcn components: `dropdown-menu`, `context-menu`, `dialog`, `progress`, `badge`, `scroll-area`, `select`, `textarea`, `radio-group`
+- [x] Create `services/projects/` (project-queries.ts, project-types.ts)
+- [x] Create `AppShell` layout (app rail + top bar + sidebar slot + main content outlet)
+- [x] Create `AppRail` component (desktop icon rail / mobile bottom tab bar)
+- [x] Create `TopBar` component (project dropdown + avatar)
+- [x] Create `QuizLayout` (empty full-screen layout for quiz routes)
+- [x] Update route config in `main.tsx` with new layout structure
+- [x] Feature flag system (`lib/feature-flags.ts`)
+- [x] `useOnlineStatus` hook
 
 **Deliverable:** New app shell renders with project dropdown (create/switch projects). Existing auth and dashboard still work. Collection sidebar is empty placeholder.
 
