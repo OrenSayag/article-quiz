@@ -42,6 +42,28 @@ With top bar spanning over sidebar + main content:
 └──┴──────────────┴──────────────────────────────────────┘
 ```
 
+### Desktop — Quiz Mode (focused)
+
+When taking a quiz, the shell collapses to minimize distractions:
+
+```
+┌──────────────────────────────────────────────────────┐
+│ [← Exit]  React Basics Quiz      [🔗 Source] [?] [⛶] │
+│ ━━━━━━━━━━━━━━━━░░░░░░░░░░░░░░░░  3 / 15            │
+│──────────────────────────────────────────────────────│
+│                                                      │
+│                  Quiz Content                        │
+│                                                      │
+│──────────────────────────────────────────────────────│
+│                             [← Prev] [Next →]        │
+└──────────────────────────────────────────────────────┘
+```
+
+- App rail, sidebar, and top bar are **hidden**
+- Only the quiz header with [Exit] button and quiz controls remain
+- Exit via: [← Exit] button, Esc key (with confirmation if in progress), or browser back
+- On mobile: bottom tab bar also hides
+
 ### Mobile
 
 ```
@@ -143,6 +165,8 @@ On mobile, adds hamburger menu on the left:
 - **Project list**: Click to switch. Checkmark on active project.
 - **New Project**: Creates new project (name input inline or modal).
 - **Project Settings**: Opens modal/page with rename and delete (with confirmation + warning about contained collections being deleted). This is *project* settings — the app rail settings icon is for *user* settings.
+
+**Guest mode:** Project dropdown is hidden for guests — they have a single implicit default project.
 
 ---
 
@@ -254,7 +278,8 @@ Modal dialog for importing links into a new or existing collection.
 |---|---|
 | Click | Opens collection view in main content |
 | Drag | Reorder collections (draggable) |
-| Right-click | Context menu (see below) |
+| Right-click (desktop) | Context menu (see below) |
+| Long-press (mobile) | Context menu (see below) |
 
 ### Context Menu
 
@@ -267,7 +292,7 @@ Delete
 ```
 
 - **Duplicate**: Creates a copy of the collection in the same project
-- **Rename**: Focuses inline name edit on the sidebar item
+- **Rename**: Focuses inline name edit on the sidebar item (input field replaces text, checkmark/X to confirm/cancel)
 - **Move**: Opens a sub-menu/dialog with project picker to move collection to a different project
 - **Delete**: Confirmation dialog before deleting. Separated by divider, styled in red/destructive
 
@@ -281,7 +306,7 @@ Single unified view when a collection is selected. Combines overview stats with 
 
 ```
 ┌──────────────────────────────────────┐
-│ React Basics                         │
+│ React Basics                    [✏️] │
 │ ┌─────┐ 5 links · 23 questions      │
 │ │ 72% │ Quiz: Ready                  │
 │ │  ↑  │                              │
@@ -289,6 +314,8 @@ Single unified view when a collection is selected. Combines overview stats with 
 │──────────────────────────────────────│
 │ Add URL: [https://...         ] [Add]│
 │──────────────────────────────────────│
+│ [Search URLs...                     ]│
+│ Showing 5 of 5 URLs                 │
 │ react.dev/learn           ✅ 5q  [x]│
 │ overreacted.io/...        ⏳      [x]│
 │ kentcdodds.com/...    ❌ [retry] [x]│
@@ -299,7 +326,7 @@ Single unified view when a collection is selected. Combines overview stats with 
 ```
 
 **Header section:**
-- Collection name (editable inline — click to edit)
+- Collection name with [pencil icon] to enter edit mode (click-to-edit on desktop, pencil icon required on mobile for unambiguous interaction). Edit mode: input field replaces text, Enter to save, Esc to cancel
 - Progress pie — based on quiz score history. Uses weighted recent average (last 3 attempts weighted 3:2:1). Trend arrow indicator (↑↓→) next to percentage. **Never-quizzed state:** dashed/empty ring outline with "Not started" label (not 0% — that implies failure)
 - Link count and question count (static display)
 - Quiz generation status — label (generating / ready / partial / error)
@@ -307,13 +334,21 @@ Single unified view when a collection is selected. Combines overview stats with 
 
 **URL management section:**
 - URL input + [Add] button
+- **URL add feedback (optimistic UI):**
+  1. Format check on submit — if not a valid URL: inline error "Please enter a valid URL"
+  2. Duplicate check (same URL in this collection) — inline error "This URL is already in the collection"
+  3. If valid + unique: URL appears immediately in the list with ⏳ spinner. Toast: "URL added — generating quiz"
+  4. If Jina fetch fails later: status changes to ❌ with [retry] link
 - List of URLs with:
   - Title or URL display
   - Generation status icon (✅ generated with question count, ⏳ generating, ❌ error with retry link)
   - [x] remove button
 - URLs displayed in chronological order (added order), not reorderable
+- **Search/filter input** above the URL list — filters by URL title/domain. Shows "Showing X of Y URLs" count label. Uses virtual scrolling for large collections (50+ URLs)
 - Questions per article setting (dropdown, default 5)
 - [Regenerate All] button
+
+**URL removal:** Toast with [Undo] button (5 second window) for accidental deletions.
 
 **Quiz generation statuses:**
 - `generating` — Jina fetch + AI generation in progress (auto-starts on add)
@@ -327,13 +362,15 @@ Single unified view when a collection is selected. Combines overview stats with 
 
 ### 2. Quiz View
 
-Full-screen quiz experience. Entered from "Start Quiz" on a collection. Only accessible when quiz status is `ready`. If generation is still in progress or errored, shows a status message instead of questions.
+Full-screen focused quiz experience. Entered from "Start Quiz" on a collection. Only accessible when quiz status is `ready`. If generation is still in progress or errored, shows a status message instead of questions.
+
+**Shell behavior:** App rail, sidebar, top bar, and bottom tab bar (mobile) are all **hidden** during quiz. The quiz takes over the full viewport. Exit via [← Exit] button, Esc key (with confirmation dialog if quiz is in progress), or browser back.
 
 **Questions are snapshotted at quiz start** — the full question set is copied into the `QuizAttempt` when the user clicks "Start Quiz". If the collection is edited mid-quiz (URLs removed, questions regenerated), the active quiz is unaffected. Questions are **randomized per attempt** to prevent memorizing answer positions.
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ React Basics Quiz                    [🔗 Source] [⛶] │
+│ [← Exit]  React Basics Quiz      [🔗 Source] [?] [⛶] │
 │ ━━━━━━━━━━━━━━━━░░░░░░░░░░░░░░░░  3 / 15            │
 │──────────────────────────────────────────────────────│
 │ [Doc | Quiz]                                         │
@@ -352,8 +389,10 @@ Full-screen quiz experience. Entered from "Start Quiz" on a collection. Only acc
 ```
 
 **Header:**
+- [← Exit] button — exits quiz (confirmation if in progress)
 - Collection quiz title
 - [Source] icon button — opens the source article URL for the current question in a new browser tab
+- [?] icon button — opens keyboard shortcuts overlay
 - [Fullscreen] icon button — toggles fullscreen mode
 - Progress bar with X / Y (current question / total questions)
 
@@ -365,6 +404,22 @@ This separates navigation actions (Source opens new tab) from view toggles (Doc/
 
 **Question types:** Multiple choice only for MVP — 4 options, single correct answer (radio buttons). True/false is handled as 2-option multiple choice. Multi-select and free-text are out of scope.
 
+**Keyboard shortcuts:**
+
+| Key | Action |
+|---|---|
+| 1, 2, 3, 4 | Select option |
+| → or N | Next question |
+| ← or P | Previous question |
+| D | Toggle Doc/Quiz view |
+| S | Open source link in new tab |
+| F | Toggle fullscreen |
+| Esc | Exit quiz (with confirmation if in progress) |
+| Enter | Confirm answer (after selecting) |
+| ? | Show/hide keyboard shortcuts overlay |
+
+Shortcuts are desktop-only. The [?] icon in the quiz header opens an overlay listing all shortcuts (similar to GitHub's `?` shortcut help).
+
 **Bottom toolbar:**
 - [← Prev] — Previous question
 - [Next →] — Next question
@@ -372,7 +427,12 @@ This separates navigation actions (Source opens new tab) from view toggles (Doc/
 **After answering:**
 - Highlight correct/incorrect
 - Show brief explanation (AI-generated)
-- On wrong answer: [Explain] button — gives deeper AI explanation citing the exact article passage
+- Show source quote from the article for the correct answer (always visible, no API call — included in snapshot)
+- On wrong answer: [Explain] button for deeper explanation:
+  - Source quote is shown immediately (from snapshot data)
+  - Deeper AI explanation loads via real-time API call — skeleton text block while loading
+  - Cached per question per attempt — subsequent clicks show instantly
+  - User can navigate to next question while explanation loads — it's preserved when they come back
 - Next button advances
 
 **Not-ready states (when quiz isn't `ready`):**
@@ -403,7 +463,7 @@ Accessed from [Review Answers] on quiz complete screen or [Review] in quiz histo
 
 - All questions shown with the user's selected answer highlighted (green if correct, red if incorrect)
 - Correct answer always highlighted in green
-- Explanation visible for every question (no need to click [Explain])
+- Explanation and source quote visible for every question (no need to click [Explain])
 - Doc/Quiz toggle and Source link still functional — user can cross-reference wrong answers with the article
 - Prev/Next navigate freely through all questions
 - No fullscreen toggle needed
@@ -503,6 +563,30 @@ Conversational interface to create/manage collections. Behind a feature flag for
 
 ---
 
+## Guest Mode
+
+Guests can use the full app without signing up, with limited persistence.
+
+**What guests can do:**
+- Create collections, add URLs, generate quizzes, take quizzes — the full flow
+- Data stored server-side with session token (cookie)
+
+**Limitations:**
+- Single implicit default project — project dropdown is hidden
+- No quiz history — History tab shows: "Sign up to track your progress" with [Sign Up] CTA
+- No notifications
+- Session expires after 30 days of inactivity
+
+**Sign-up prompt:**
+- Persistent banner at top of main content: "Sign up to save your progress" with [Sign Up] and [Dismiss]
+- Dismiss hides for current session only — reappears next session
+
+**Account migration:**
+- On sign-up: all guest data (collections, URLs, generated quizzes) migrates to the new account automatically
+- Guest session becomes the first project in the new account
+
+---
+
 ## Onboarding Flow
 
 Shown on first login after account creation. Guides user to first value.
@@ -535,6 +619,19 @@ Dismissible after completion or manually.
 
 ---
 
+## Collection Templates
+
+Pre-built collections with curated URLs and **pre-generated quizzes** — instant start, zero wait time.
+
+**Template cards on dashboard:**
+- Name, article count, question count, topic tags
+- One-click [Use Template] clones the collection with all quizzes ready
+- User lands on the collection view where they can see everything and remove URLs they don't want
+
+**Backend:** Templates are stored as regular collections flagged `isTemplate: true` in a system project. Admin-curated.
+
+---
+
 ## Data Model (UI perspective)
 
 ```typescript
@@ -553,6 +650,7 @@ interface Collection {
   order: number;               // for drag reorder in sidebar
   createdAt: string;
   urls: CollectionUrl[];
+  isTemplate?: boolean;        // system templates for dashboard
 }
 
 interface CollectionUrl {
@@ -576,7 +674,8 @@ interface Question {
   text: string;
   options: string[];          // 2-4 options (4 for multiple choice, 2 for true/false)
   correctIndex: number;       // single correct answer
-  explanation: string;
+  explanation: string;        // brief explanation shown after answering
+  sourceQuote: string;        // exact passage from article for correct answer
   sourceUrl: string;          // which URL this question came from
 }
 
@@ -608,7 +707,7 @@ interface Notification {
 |---|---|
 | `/` | Dashboard (progress stats + collection templates + onboarding checklist) |
 | `/collections/:id` | Collection view (overview + URL management) |
-| `/collections/:id/quiz` | Take quiz for collection |
+| `/collections/:id/quiz` | Take quiz for collection (full-screen, shell hidden) |
 | `/collections/:id/quiz/review/:attemptId` | Review answers (quiz view in read-only mode) |
 | `/history` | Quiz history |
 | `/chat` | Chat view (mobile full-screen; desktop renders as slide-over panel) |
@@ -648,6 +747,7 @@ Shows progress stats, onboarding checklist (if incomplete), and collection templ
 │ │ React          │ │ System Design  ││
 │ │ Fundamentals   │ │ Basics         ││
 │ │ 5 articles     │ │ 4 articles     ││
+│ │ 23 questions   │ │ 18 questions   ││
 │ │ [Use Template] │ │ [Use Template] ││
 │ └────────────────┘ └────────────────┘│
 │                                      │
@@ -660,7 +760,7 @@ Shows progress stats, onboarding checklist (if incomplete), and collection templ
 
 **Progress stats:** Quizzes taken, average score, collection count. Simple counters, no charts.
 
-**Collection templates:** Pre-built collections with curated URLs for common topics. "Use Template" clones into user's collections and auto-generates quizzes.
+**Collection templates:** Pre-built collections with pre-generated quizzes. "Use Template" clones with quizzes ready — instant start.
 
 ---
 
@@ -683,10 +783,16 @@ Add URLs to generate quizzes.
 Quiz will be generated automatically when URLs are added.
 ```
 
-**Quiz history empty:**
+**Quiz history empty (authenticated):**
 ```
 No quizzes taken yet.
 Complete a quiz to see your history and track progress.
+```
+
+**Quiz history (guest):**
+```
+Sign up to track your quiz history and progress.
+[Sign Up]
 ```
 
 ---
@@ -698,9 +804,25 @@ Complete a quiz to see your history and track progress.
 | Fetching article (Jina) | Spinner on URL item + "Fetching article..." |
 | Generating quiz (AI) | Spinner on URL item + "Generating quiz..." |
 | Collection generation | Progress bar in collection header + status label |
+| Adding URL | Optimistic: URL appears immediately with ⏳, toast confirmation |
 | Taking quiz | Disabled options after selection, brief delay before showing result |
+| Explain (deep) | Skeleton text block below source quote while AI generates |
 | Chat thinking | Typing indicator dots |
 | Quiz not ready | Status message on quiz page: generating progress or error |
+
+---
+
+## Offline & Connectivity
+
+**Online-only for MVP** — quiz generation and chat require API calls. Graceful degradation for quiz-taking:
+
+| Scenario | Behavior |
+|---|---|
+| Quiz-taking offline | Full snapshot loaded into memory/localStorage at start. User can continue answering. Answers saved locally, synced when connectivity returns |
+| [Explain] button offline | Source quote shows (from snapshot). Deep explanation shows: "You're offline — explanation unavailable" |
+| Doc toggle offline | Works if article markdown was loaded; otherwise: "Article unavailable offline" |
+| Sidebar / collection view offline | Show stale cached data with banner: "You're offline — some data may be outdated" |
+| Connectivity restored | Sync pending quiz answers automatically. Toast: "Back online — progress synced" |
 
 ---
 
@@ -710,23 +832,27 @@ Complete a quiz to see your history and track progress.
 - Projects (workspaces that contain collections, with CRUD via project dropdown)
 - Onboarding flow (project creation → first collection → first quiz)
 - CRUD collections (single unified view, no separate edit page)
-- Add/remove URLs to collections
+- Add/remove URLs to collections (optimistic UI, inline validation, undo on remove)
 - Import dialog (paste links / drag text or file, new or existing collection)
 - Auto-generate quiz on URL add (Jina fetch + AI generation)
 - Configurable questions-per-article per collection
 - Multiple choice questions only (4 options single answer; true/false as 2-option variant)
 - Take quiz (questions snapshotted + randomized per attempt), see score
-- Quiz view: segmented Doc/Quiz toggle, source link, prev/next, fullscreen
+- Quiz view: full-screen focused mode (shell hidden), segmented Doc/Quiz toggle, source link, prev/next, fullscreen, keyboard shortcuts
+- Source quote on every question (from snapshot, no API call)
+- [Explain] button on wrong answers (source quote + deeper AI explanation with caching)
 - Review answers view (quiz view in read-only mode, reused component)
-- "Explain" button on wrong answers (deeper AI explanation)
 - Dashboard with progress stats (quizzes taken, avg score, collection count)
-- Collection templates (pre-built collections for common topics)
+- Collection templates (admin-curated, pre-generated quizzes, instant start)
 - Quiz history page with trend visualization and collection grouping
 - App rail (desktop) / bottom tab bar (mobile) navigation
 - Flat collection sidebar with search, drag reorder, context menu (duplicate, rename, move, delete), selected state styling
+- Collection view: URL search/filter, virtual scrolling for large collections
+- Inline name editing with pencil icon (mobile-friendly)
 - Notifications (dropdown on desktop, full-screen overlay on mobile, grouped by time)
 - Chat to create collections (feature flag, context-aware, slide-over panel)
-- Guest mode (existing)
+- Guest mode (single project, full functionality, no history/notifications, session-based, data migrates on sign-up)
+- Offline resilience for quiz-taking (localStorage snapshot, sync on reconnect)
 - Auth (email/password, existing)
 
 ### Out of scope (future)
@@ -739,3 +865,4 @@ Complete a quiz to see your history and track progress.
 - RSS feed integration
 - Export quiz as PDF
 - Mobile-optimized layout (beyond basic responsive)
+- Full offline support (beyond quiz-taking)
