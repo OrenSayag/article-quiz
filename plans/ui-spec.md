@@ -2,55 +2,178 @@
 
 ## Overview
 
-A tool to create collections of URLs within projects, generate AI-powered quizzes from their content, and take those quizzes. Uses a flat sidebar navigation for collection browsing and a top bar for global actions.
+A tool to create collections of URLs within projects, generate AI-powered quizzes from their content, and take those quizzes. Uses an app rail + flat sidebar for navigation and a top bar for project/account controls.
 
 ---
 
 ## Layout
 
+### Desktop
+
 ```
-┌─────────────────────────────────────────────────────┐
-│ [Home] [Project v] ...        [Bell] [Chat] [Cog] [Avatar]│
-├──────────────┬──────────────────────────────────────┤
-│              │                                      │
-│   Sidebar    │           Main Content               │
-│   (flat nav) │                                      │
-│              │                                      │
-│              │                                      │
-│              │                                      │
-│              │                                      │
-│              │                                      │
-└──────────────┴──────────────────────────────────────┘
+┌──┬──────────────┬──────────────────────────────────────┐
+│  │              │                                      │
+│🏠│   Collection │           Main Content               │
+│📋│   Sidebar    │                                      │
+│💬│              │                                      │
+│⚙️│              │                                      │
+│  │              │                                      │
+│  │              │                                      │
+│🔔│              │                                      │
+│👤│              │                                      │
+└──┴──────────────┴──────────────────────────────────────┘
+   ↑ App Rail        ↑ Collection Sidebar
+   48px wide          ~240px wide
 ```
 
-- **Top bar**: Home button (→ dashboard), project dropdown, notification bell, chat icon, settings cog, profile avatar
-- **Sidebar**: Flat list of collections — no nesting, no collapsing
-- **Main content**: Changes based on selection
+With top bar spanning over sidebar + main content:
+
+```
+┌──┬─────────────────────────────────────────────────────┐
+│  │ [Project Name v]                       [Bell] [Avatar]│
+│  ├──────────────┬──────────────────────────────────────┤
+│🏠│              │                                      │
+│📋│   Collection │           Main Content               │
+│💬│   Sidebar    │                                      │
+│⚙️│              │                                      │
+│  │              │                                      │
+│🔔│              │                                      │
+│👤│              │                                      │
+└──┴──────────────┴──────────────────────────────────────┘
+```
+
+### Mobile
+
+```
+┌──────────────────────┐
+│ ☰  Project Name v    │
+├──────────────────────┤
+│                      │
+│   Main Content       │
+│                      │
+│                      │
+│                      │
+├──────────────────────┤
+│ 🏠  📋  💬  ⚙️  👤  │
+└──────────────────────┘
+```
+
+- **App rail** (desktop): 48px icon rail on far left — Home, History, Chat, Settings. Notification bell and avatar at bottom.
+- **Bottom tab bar** (mobile): Same items as app rail, adapted to bottom tab bar pattern.
+- **Top bar**: Project dropdown (left), notification bell + avatar (right). On mobile, adds hamburger menu to open collection sidebar as a drawer.
+- **Collection sidebar** (desktop): Flat list of collections for the selected project. On mobile, opens as a drawer via hamburger.
+- **Main content**: Changes based on selection.
+
+---
+
+## App Rail (Desktop) / Bottom Tab Bar (Mobile)
+
+### Desktop — App Rail (48px)
+
+```
+┌──┐
+│🏠│  Home (dashboard)
+│📋│  History
+│💬│  Chat
+│⚙️│  Settings
+│  │
+│  │  (spacer)
+│  │
+│🔔│  Notifications
+│👤│  Avatar / user menu
+└──┘
+```
+
+### Mobile — Bottom Tab Bar
+
+```
+┌──────────────────────────────┐
+│  🏠    📋    💬    ⚙️    👤  │
+│ Home History Chat  Set  You  │
+└──────────────────────────────┘
+```
+
+| Element | Behavior |
+|---|---|
+| Home | Navigates to user dashboard |
+| History | Opens quiz history page |
+| Chat | Opens chat panel (desktop: side panel that shrinks layout; mobile: full screen) |
+| Settings | Opens settings page |
+| Notifications | Desktop: bell icon at bottom of rail, opens dropdown. Mobile: accessible from avatar/user menu |
+| Avatar | User menu (profile, logout) |
 
 ---
 
 ## Top Bar
 
 ```
-┌────────────────────────────────────────────────────────────┐
-│ [Home]  [Project Name v]              [Bell] [Chat] [Cog] [Avatar] │
-└────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│ [Project Name v]                        [Bell] [Avatar]│
+└──────────────────────────────────────────────────────┘
+```
+
+On mobile, adds hamburger menu on the left:
+
+```
+┌──────────────────────────────────────────────────────┐
+│ [☰] [Project Name v]                                 │
+└──────────────────────────────────────────────────────┘
 ```
 
 | Element | Behavior |
 |---|---|
-| Home button | Navigates to user dashboard |
-| Project dropdown | Select/switch active project (project = workspace, contains collections) |
-| Notification bell | Shows notifications (quiz completions, import status, etc.) |
-| Chat icon | Opens chat view for AI-assisted collection creation |
-| Settings cog | Opens settings page |
+| Hamburger (mobile only) | Opens collection sidebar as a drawer |
+| Project dropdown | Select/switch active project (project = workspace, contains collections). Includes "Move" sub-menu target for context menu |
+| Notification bell (desktop) | Opens notification dropdown |
 | Profile avatar | User menu (profile, logout) |
 
 ---
 
-## Sidebar — Flat Navigation
+## Notifications
 
-Flat list of collections within the selected project. No nesting, no collapsing.
+Notifications are fetched from API and link to relevant collections/quizzes.
+
+### Desktop — Dropdown
+
+Triggered by bell icon in app rail. Grouped by time (Today, Earlier).
+
+```
+┌────────────────────────────┐
+│ Notifications  [Mark all read]│
+│────────────────────────────│
+│ Today                       │
+│ ┌────────────────────────┐ │
+│ │ ● React Basics quiz     │ │
+│ │   ready — 23 questions  │ │
+│ └────────────────────────┘ │
+│ ┌────────────────────────┐ │
+│ │   Import complete       │ │
+│ │   "CSS Layout" — 5 links│ │
+│ └────────────────────────┘ │
+│ Earlier                     │
+│ ┌────────────────────────┐ │
+│ │   Quiz generation failed│ │
+│ │   "Node.js APIs" — retry│ │
+│ └────────────────────────┘ │
+└────────────────────────────┘
+```
+
+### Mobile — Full Screen Overlay
+
+Same content, presented as a full-screen overlay with a close button. Accessible from avatar/user menu.
+
+**Elements:**
+- Grouped by time (Today, Earlier)
+- Unread indicator: dot on item (not bold text)
+- Each notification links to relevant collection or quiz
+- [Mark all as read] action
+- Filterable by type (All | Quizzes | Collections)
+
+---
+
+## Collection Sidebar — Flat Navigation
+
+Flat list of collections within the selected project. No nesting, no collapsing. On mobile, opens as a drawer via hamburger button.
 
 ```
 ┌──────────────┐
@@ -71,56 +194,104 @@ Flat list of collections within the selected project. No nesting, no collapsing.
 |---|---|
 | Search input | Filters collections by name |
 | [+] button | Creates new empty collection, focuses name input |
-| [Import] button | Opens import dialog (Postman-style) |
-| Collection link | Opens collection detail view in main content |
+| [Import] button | Opens import dialog |
+| Collection link | Opens collection view in main content |
 
 ### Import Dialog
 
-Postman-style dialog with a textarea. Supports:
-- Pasting links (one per line or comma-separated)
-- Dragging text/files into the textarea
-- Creates a new collection from the imported links
+Modal dialog for importing links into a new or existing collection.
+
+```
+┌─────────────────────────────────┐
+│ Import Links                     │
+│──────────────────────────────────│
+│ ○ Create new collection          │
+│   [Collection name          ]    │
+│ ○ Add to existing collection     │
+│   [Select collection       v]    │
+│──────────────────────────────────│
+│ ┌──────────────────────────────┐ │
+│ │ Paste links or drag files    │ │
+│ │ here...                      │ │
+│ │                              │ │
+│ │                              │ │
+│ └──────────────────────────────┘ │
+│                                  │
+│            [Cancel] [Import]     │
+└──────────────────────────────────┘
+```
+
+**Elements:**
+- Radio toggle: "Create new collection" (with name input) or "Add to existing collection" (with collection picker dropdown)
+- Textarea for pasting links (one per line or comma-separated)
+- Drag-and-drop zone: supports dragging text or files into the textarea
+- [Cancel] and [Import] buttons
 
 ### Collection Link Interactions
 
 | Action | Behavior |
 |---|---|
-| Click | Opens collection detail in main content |
+| Click | Opens collection view in main content |
 | Drag | Reorder collections (draggable) |
-| Right-click | Context menu: Duplicate, Rename, Move |
+| Right-click | Context menu (see below) |
+
+### Context Menu
+
+```
+Duplicate
+Rename
+Move →  [project picker sub-menu]
+────────
+Delete
+```
+
+- **Duplicate**: Creates a copy of the collection in the same project
+- **Rename**: Focuses inline name edit on the sidebar item
+- **Move**: Opens a sub-menu/dialog with project picker to move collection to a different project
+- **Delete**: Confirmation dialog before deleting. Separated by divider, styled in red/destructive
 
 ---
 
 ## Views
 
-### 1. Collection Detail View
+### 1. Collection View
 
-Shown when a collection is selected in the sidebar.
+Single unified view when a collection is selected. Combines overview stats with URL management — no separate edit view.
 
 ```
 ┌──────────────────────────────────────┐
-│ React Basics              [Edit] │
+│ React Basics                         │
+│ ┌─────┐ 5 links · 23 questions      │
+│ │ 72% │ Quiz: Ready                  │
+│ │  ↑  │                              │
+│ └─────┘ [Start Quiz]                 │
 │──────────────────────────────────────│
-│                                      │
-│  ┌─────────┐   5 links              │
-│  │Progress  │   23 questions         │
-│  │  pie     │                        │
-│  └─────────┘   Quiz: Ready           │
-│                ━━━━━━━━━━━━━━━━━━━━  │
-│                                      │
-│  [Start Quiz]                        │
-│                                      │
+│ Add URL: [https://...         ] [Add]│
+│──────────────────────────────────────│
+│ react.dev/learn           ✅ 5q  [x]│
+│ overreacted.io/...        ⏳      [x]│
+│ kentcdodds.com/...    ❌ [retry] [x]│
+│──────────────────────────────────────│
+│ Questions per article: [5 v]         │
+│ [Regenerate All]                     │
 └──────────────────────────────────────┘
 ```
 
-**Elements:**
-- Collection name (title)
-- Progress pie — visual indicator of quiz completion / scores
-- Link count — number of URLs in the collection
-- Question count — total generated questions
-- Quiz generation status — progress bar or status label (generating / ready / error)
-- [Start Quiz] button — disabled until quiz is generated
-- [Edit] button — navigates to collection edit view to manage URLs
+**Header section:**
+- Collection name (editable inline — click to edit)
+- Progress pie — based on quiz score history. Uses weighted recent average (last 3 attempts weighted 3:2:1). Trend arrow indicator (↑↓→) next to percentage
+- Link count and question count (static display)
+- Quiz generation status — label (generating / ready / partial / error)
+- [Start Quiz] button — disabled until quiz status is `ready`
+
+**URL management section:**
+- URL input + [Add] button
+- List of URLs with:
+  - Title or URL display
+  - Generation status icon (✅ generated with question count, ⏳ generating, ❌ error with retry link)
+  - [x] remove button
+- Questions per article setting (dropdown, default 5)
+- [Regenerate All] button
 
 **Quiz generation statuses:**
 - `generating` — Jina fetch + AI generation in progress (auto-starts on add)
@@ -132,54 +303,16 @@ Shown when a collection is selected in the sidebar.
 
 ---
 
-### 2. Collection Edit View
+### 2. Quiz View
 
-Shown when [Edit] is clicked on a collection detail.
-
-```
-┌──────────────────────────────────────┐
-│ ← Back                               │
-│ [Collection Name              ] [Save]│
-│──────────────────────────────────────│
-│                                      │
-│ Add URL: [https://...         ] [Add]│
-│                                      │
-│ ┌──────────────────────────────────┐ │
-│ │ react.dev/learn            [x]  │ │
-│ │ Quiz: 5 questions               │ │
-│ └──────────────────────────────────┘ │
-│ ┌──────────────────────────────────┐ │
-│ │ overreacted.io/...         [x]  │ │
-│ │ Generating...                    │ │
-│ └──────────────────────────────────┘ │
-│ ┌──────────────────────────────────┐ │
-│ │ kentcdodds.com/...         [x]  │ │
-│ │ Error — retry?                   │ │
-│ └──────────────────────────────────┘ │
-│                                      │
-│ [Regenerate All]                     │
-│                                      │
-└──────────────────────────────────────┘
-```
-
-**Elements:**
-- Collection name (editable)
-- URL input + Add button
-- List of URLs with status and remove [x] button
-- Regenerate All button
-- Questions per article setting (default 5)
-
----
-
-### 3. Quiz View
-
-Full-screen quiz experience. Entered from "Start Quiz" on a collection.
+Full-screen quiz experience. Entered from "Start Quiz" on a collection. Only accessible when quiz status is `ready`. If generation is still in progress or errored, shows a status message instead of questions.
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ React Basics Quiz                                     │
+│ React Basics Quiz                    [🔗 Source] [⛶] │
 │ ━━━━━━━━━━━━━━━━░░░░░░░░░░░░░░░░  3 / 15            │
 │──────────────────────────────────────────────────────│
+│ [Doc | Quiz]                                         │
 │                                                      │
 │ What is the primary purpose of                       │
 │ useEffect in React?                                  │
@@ -190,27 +323,35 @@ Full-screen quiz experience. Entered from "Start Quiz" on a collection.
 │ ○ To create new components                           │
 │                                                      │
 │──────────────────────────────────────────────────────│
-│ [Link] [Doc] [Quiz]       [← Prev] [Next →] [Full]  │
+│                             [← Prev] [Next →]        │
 └──────────────────────────────────────────────────────┘
 ```
 
-**Toolbar buttons:**
-| Button | Behavior |
-|---|---|
-| [Link] | Opens the source article URL in a new browser tab |
-| [Doc] | Shows the article markdown rendered on-site (inline or overlay) |
-| [Quiz] | Returns to the quiz questions (active by default) |
-| [← Prev] | Previous question |
-| [Next →] | Next question |
-| [Full] | Toggle fullscreen mode |
+**Header:**
+- Collection quiz title
+- [Source] icon button — opens the source article URL in a new browser tab
+- [Fullscreen] icon button — toggles fullscreen mode
+- Progress bar with X / Y (current question / total questions)
 
-**Progress bar:** Shows X / Y (current question / total questions).
+**View toggle — Segmented control:**
+- **[Doc]** — Shows the article markdown rendered on-site. Replaces the question area. Allows reading the source material for the current question
+- **[Quiz]** — Shows the quiz questions (active by default)
+
+This separates navigation actions (Source opens new tab) from view toggles (Doc/Quiz swap content in-place).
+
+**Bottom toolbar:**
+- [← Prev] — Previous question
+- [Next →] — Next question
 
 **After answering:**
 - Highlight correct/incorrect
 - Show brief explanation (AI-generated)
 - On wrong answer: [Explain] button — gives deeper AI explanation citing the exact article passage
 - Next button advances
+
+**Not-ready states (when quiz isn't `ready`):**
+- `generating`: "Quiz is being generated... X/Y articles processed" with progress indication
+- `error`: "Quiz generation failed. [Back to Collection]"
 
 **Quiz complete screen:**
 ```
@@ -228,51 +369,58 @@ Full-screen quiz experience. Entered from "Start Quiz" on a collection.
 └──────────────────────────────────────┘
 ```
 
+Quiz attempt is written to history on completion.
+
 ---
 
-### 4. Quiz History View
+### 3. Quiz History View
 
-Shows past quiz attempts for the user.
+Shows past quiz attempts. Accessed via History icon in app rail / bottom tab bar.
 
 ```
 ┌──────────────────────────────────────┐
-│ Quiz History                         │
+│ Quiz History              [Filter v] │
+│ Score trend: ╱‾‾╲╱‾‾‾               │
 │──────────────────────────────────────│
+│ ▾ React Basics (3 attempts)         │
+│ ┌──────────────────────────────────┐ │
+│ │ 80%  ·  Mar 23, 2026   [Review] │ │
+│ └──────────────────────────────────┘ │
+│ ┌──────────────────────────────────┐ │
+│ │ 60%  ·  Mar 19, 2026   [Review] │ │
+│ └──────────────────────────────────┘ │
+│ ┌──────────────────────────────────┐ │
+│ │ 40%  ·  Mar 15, 2026   [Review] │ │
+│ └──────────────────────────────────┘ │
 │                                      │
+│ ▾ System Design (1 attempt)         │
 │ ┌──────────────────────────────────┐ │
-│ │ React Basics        Mar 23, 2026│ │
-│ │ Score: 12/15 (80%)              │ │
-│ │ [Review]                        │ │
-│ └──────────────────────────────────┘ │
-│ ┌──────────────────────────────────┐ │
-│ │ System Design       Mar 21, 2026│ │
-│ │ Score: 8/10 (80%)               │ │
-│ │ [Review]                        │ │
-│ └──────────────────────────────────┘ │
-│ ┌──────────────────────────────────┐ │
-│ │ React Basics        Mar 19, 2026│ │
-│ │ Score: 9/15 (60%)               │ │
-│ │ [Review]                        │ │
+│ │ 80%  ·  Mar 21, 2026   [Review] │ │
 │ └──────────────────────────────────┘ │
 │                                      │
 └──────────────────────────────────────┘
 ```
 
 **Elements:**
-- List of quiz attempts, sorted by date (newest first)
-- Each entry shows: collection name, date, score, percentage
-- [Review] button — opens the quiz results detail (correct/incorrect answers)
-- Filterable by collection
+- Compact sparkline/trend chart at the top showing score trajectory over time
+- Attempts grouped by collection, with expandable sections
+- Each entry shows: score percentage, date, [Review] button
+- [Filter] dropdown: filter by collection
+- [Review] button opens quiz results detail (correct/incorrect answers with explanations)
 
 ---
 
-### 5. Chat View
+### 4. Chat View (Feature Flag)
 
-Conversational interface to create/manage collections. Opened via chat icon in top bar.
+Conversational interface to create/manage collections. Behind a feature flag for MVP.
+
+**Desktop:** Opens as a slide-over panel on the right (~360px), overlaying the main content. Simpler than layout shrinking — no reflow needed.
+
+**Mobile:** Opens as a full-screen view.
 
 ```
 ┌──────────────────────────────────────┐
-│ Chat                                 │
+│ Chat                            [x]  │
 │──────────────────────────────────────│
 │                                      │
 │ AI: Hi! I can help you create       │
@@ -296,10 +444,55 @@ Conversational interface to create/manage collections. Opened via chat icon in t
 └──────────────────────────────────────┘
 ```
 
+**Desktop layout with chat open:**
+
+```
+┌──┬─────────────────────────────────────────────────────────────┐
+│  │ [Project Name v]                              [Bell] [Avatar]│
+│  ├──────────────┬──────────────────────────────────────────────┤
+│🏠│              │                          ┌───────────────────┤
+│📋│  Collection  │    Main Content          │  Chat Panel       │
+│💬│  Sidebar     │    (unchanged)           │  ~360px overlay   │
+│⚙️│              │                          │                   │
+└──┴──────────────┴──────────────────────────┴───────────────────┘
+```
+
 **Capabilities (lean):**
 - Create collection with a topic (AI suggests URLs)
 - Add URLs to existing collection
 - Basic conversation context
+
+---
+
+## Onboarding Flow
+
+Shown on first login after account creation. Guides user to first value.
+
+### Steps
+
+1. **Welcome** — Brief intro to the app
+2. **Create your first project** — Name input, create button
+3. **Create your first collection** — Option to: name a new collection, pick a template, or import links
+4. **Add URLs** — If they chose empty collection: URL input. If template: show pre-filled URLs
+5. **Watch quiz generate** — Show generation progress, celebrate when ready
+
+### Post-Onboarding
+
+A progress checklist persists on the dashboard until completed:
+
+```
+┌──────────────────────────────────┐
+│ Getting Started            2/4 ✓ │
+│──────────────────────────────────│
+│ ✅ Create a project              │
+│ ✅ Create a collection           │
+│ ○  Take your first quiz          │
+│ ○  Review your results           │
+│                    [Dismiss]     │
+└──────────────────────────────────┘
+```
+
+Dismissible after completion or manually.
 
 ---
 
@@ -355,6 +548,15 @@ interface QuizAttempt {
   answers: { questionId: string; selectedIndex: number }[];
   completedAt: string;
 }
+
+interface Notification {
+  id: string;
+  type: 'quiz_ready' | 'import_complete' | 'generation_failed';
+  message: string;
+  linkTo: string;            // route to navigate to
+  read: boolean;
+  createdAt: string;
+}
 ```
 
 ---
@@ -363,13 +565,13 @@ interface QuizAttempt {
 
 | Route | View |
 |---|---|
-| `/` | Dashboard (progress stats + collection templates) |
-| `/collections/:id` | Collection detail |
-| `/collections/:id/edit` | Collection edit (manage URLs) |
+| `/` | Dashboard (progress stats + collection templates + onboarding checklist) |
+| `/collections/:id` | Collection view (overview + URL management) |
 | `/collections/:id/quiz` | Take quiz for collection |
 | `/collections/:id/quiz/results/:attemptId` | Quiz results |
 | `/history` | Quiz history |
-| `/chat` | Chat view |
+| `/chat` | Chat view (mobile full-screen; desktop renders as side panel) |
+| `/onboarding` | Onboarding flow (first-time users) |
 | `/login` | Login |
 | `/register` | Register |
 | `/settings` | Settings |
@@ -378,12 +580,20 @@ interface QuizAttempt {
 
 ## Dashboard View (`/`)
 
-Shows progress stats and collection templates for quick start.
+Shows progress stats, onboarding checklist (if incomplete), and collection templates.
 
 ```
 ┌──────────────────────────────────────┐
 │ Welcome, John                        │
 │──────────────────────────────────────│
+│                                      │
+│ ┌──────────────────────────────────┐ │
+│ │ Getting Started           3/4 ✓ │ │
+│ │ ✅ Create a project             │ │
+│ │ ✅ Create a collection          │ │
+│ │ ✅ Take your first quiz         │ │
+│ │ ○  Review your results          │ │
+│ └──────────────────────────────────┘ │
 │                                      │
 │ ┌──────────┐ ┌──────────┐ ┌────────┐│
 │ │ 12       │ │ 78%      │ │ 3      ││
@@ -404,6 +614,8 @@ Shows progress stats and collection templates for quick start.
 │                                      │
 └──────────────────────────────────────┘
 ```
+
+**Onboarding checklist:** Shown until all steps completed or manually dismissed. Disappears after completion.
 
 **Progress stats:** Quizzes taken, average score, collection count. Simple counters, no charts.
 
@@ -430,6 +642,12 @@ Add URLs to generate quizzes.
 Quiz will be generated automatically when URLs are added.
 ```
 
+**Quiz history empty:**
+```
+No quizzes taken yet.
+Complete a quiz to see your history and track progress.
+```
+
 ---
 
 ## Loading & Processing States
@@ -438,9 +656,10 @@ Quiz will be generated automatically when URLs are added.
 |---|---|
 | Fetching article (Jina) | Spinner on URL item + "Fetching article..." |
 | Generating quiz (AI) | Spinner on URL item + "Generating quiz..." |
-| Collection generation | Progress bar in collection detail + status label |
+| Collection generation | Progress bar in collection header + status label |
 | Taking quiz | Disabled options after selection, brief delay before showing result |
 | Chat thinking | Typing indicator dots |
+| Quiz not ready | Status message on quiz page: generating progress or error |
 
 ---
 
@@ -448,19 +667,22 @@ Quiz will be generated automatically when URLs are added.
 
 ### In scope
 - Projects (workspaces that contain collections)
-- CRUD collections
+- Onboarding flow (project creation → first collection → first quiz)
+- CRUD collections (single unified view, no separate edit page)
 - Add/remove URLs to collections
-- Import dialog (paste links / drag text or file)
+- Import dialog (paste links / drag text or file, new or existing collection)
 - Auto-generate quiz on URL add (Jina fetch + AI generation)
 - Configurable questions-per-article per collection
 - Take quiz, see score
-- Quiz toolbar: link to source, rendered doc view, prev/next, fullscreen
+- Quiz view: segmented Doc/Quiz toggle, source link, prev/next, fullscreen
 - "Explain" button on wrong answers (deeper AI explanation)
 - Dashboard with progress stats (quizzes taken, avg score, collection count)
 - Collection templates (pre-built collections for common topics)
-- Quiz history page
-- Flat sidebar navigation with search, drag reorder, context menu
-- Chat to create collections
+- Quiz history page with trend visualization and collection grouping
+- App rail (desktop) / bottom tab bar (mobile) navigation
+- Flat collection sidebar with search, drag reorder, context menu (duplicate, rename, move, delete)
+- Notifications (dropdown on desktop, full-screen overlay on mobile, grouped by time)
+- Chat to create collections (feature flag)
 - Guest mode (existing)
 - Auth (email/password, existing)
 
@@ -471,4 +693,4 @@ Quiz will be generated automatically when URLs are added.
 - Quiz modes (speed round, review mode)
 - RSS feed integration
 - Export quiz as PDF
-- Mobile-optimized layout
+- Mobile-optimized layout (beyond basic responsive)
