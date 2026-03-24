@@ -1,13 +1,10 @@
 import { Link, useLocation } from 'react-router';
 import { Home, Clock, MessageSquare, Settings, Bell } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { isFeatureEnabled } from '@/lib/feature-flags';
-import type { User } from '@/services/auth/auth-types';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 interface AppRailProps {
-  user: User;
   unreadCount?: number;
 }
 
@@ -20,7 +17,7 @@ const railItems = [
   { href: '/settings', icon: Settings, titleKey: 'nav.settings' },
 ];
 
-export function AppRail({ user, unreadCount = 0 }: AppRailProps) {
+export function AppRail({ unreadCount = 0 }: AppRailProps) {
   const location = useLocation();
   const { t } = useTranslation();
 
@@ -29,7 +26,7 @@ export function AppRail({ user, unreadCount = 0 }: AppRailProps) {
       {railItems.map((item) => {
         const isActive =
           item.href === '/'
-            ? location.pathname === '/'
+            ? location.pathname === '/' || location.pathname.startsWith('/projects/')
             : location.pathname.startsWith(item.href);
 
         return (
@@ -57,15 +54,6 @@ export function AppRail({ user, unreadCount = 0 }: AppRailProps) {
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive" />
         )}
       </div>
-
-      <Avatar className="h-7 w-7">
-        {user.image && <AvatarImage src={user.image} />}
-        <AvatarFallback className="bg-sidebar-accent text-xs text-sidebar-foreground">
-          {user.isGuest
-            ? 'G'
-            : `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
     </nav>
   );
 }

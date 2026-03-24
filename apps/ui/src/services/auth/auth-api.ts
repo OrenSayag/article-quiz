@@ -1,6 +1,16 @@
 import { apiClient } from '@/services/api/api-client';
 import type { LoginResponse, RegisterResponse, MeResponse, GuestLoginResponse } from './auth-types';
 
+export interface UpdatePreferencesRequest {
+  lastProjectId?: string;
+  lastCollectionId?: string | null;
+}
+
+export interface UpdatePreferencesResponse {
+  defaultProjectId: string | null;
+  lastCollectionId: string | null;
+}
+
 export function login(email: string, password: string): Promise<LoginResponse> {
   return apiClient.post<LoginResponse>('/auth/login', { email, password }, { skipAuthRedirect: true });
 }
@@ -20,6 +30,10 @@ export function getMe(): Promise<MeResponse> {
 
 export function guestLogin(guestId: string): Promise<GuestLoginResponse> {
   return apiClient.post<GuestLoginResponse>('/guest/login', { guestId }, { skipAuthRedirect: true });
+}
+
+export function updatePreferences(data: UpdatePreferencesRequest): Promise<UpdatePreferencesResponse> {
+  return apiClient.patch<UpdatePreferencesResponse>('/user/preferences', data);
 }
 
 export async function logout(): Promise<void> {

@@ -42,29 +42,29 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Users can create, view, rename, delete, reorder, and browse collections in the sidebar.
 
 ### Backend
-- [ ] Collections module: list collections for project (ordered by `sort_order`)
-- [ ] Collections module: create collection
-- [ ] Collections module: update collection (name, questionsPerArticle)
-- [ ] Collections module: delete collection
-- [ ] Collections module: reorder collections (batch `sort_order` update)
-- [ ] Collections module: duplicate collection
-- [ ] Collections module: move collection to different project
+- [x] Collections module: list collections for project (ordered by `sort_order`)
+- [x] Collections module: create collection
+- [x] Collections module: update collection (name, questionsPerArticle)
+- [x] Collections module: delete collection
+- [x] Collections module: reorder collections (batch `sort_order` update)
+- [x] Collections module: duplicate collection
+- [x] Collections module: move collection to different project
 
 ### Frontend
-- [ ] Create `services/collections/` (collection-queries.ts, collection-types.ts)
-- [ ] Create `CollectionSidebar` component
-  - [ ] Flat list of collections
-  - [ ] Search input (client-side filter)
-  - [ ] [+] new collection button (inline name input)
-  - [ ] Selected state (left border + background tint)
-  - [ ] Drag reorder with @dnd-kit (optimistic reorder mutation)
-  - [ ] Context menu (right-click desktop / long-press mobile): Duplicate, Rename, Move, Delete
-  - [ ] Mobile: render as drawer via hamburger
-- [ ] Create `CollectionPage` (placeholder — shows collection name, edit pencil, empty URL list)
-- [ ] Create `InlineEdit` component (pencil icon → input field → save/cancel)
-- [ ] Delete confirmation dialog
-- [ ] Move collection dialog (project picker)
-- [ ] Wire sidebar to route: clicking collection navigates to `/collections/:id`
+- [x] Create `services/collections/` (collection-queries.ts, collection-types.ts)
+- [x] Create `CollectionSidebar` component
+  - [x] Flat list of collections
+  - [x] Search input (client-side filter)
+  - [x] [+] new collection button (inline name input)
+  - [x] Selected state (left border + background tint)
+  - [x] Drag reorder with @dnd-kit (optimistic reorder mutation)
+  - [x] Context menu (right-click desktop / long-press mobile): Duplicate, Rename, Move, Delete
+  - [x] Mobile: render as drawer via hamburger
+- [x] Create `CollectionPage` (placeholder — shows collection name, edit pencil, empty URL list)
+- [x] Create `InlineEdit` component (pencil icon → input field → save/cancel)
+- [x] Delete confirmation dialog
+- [x] Move collection dialog (project picker)
+- [x] Wire sidebar to route: clicking collection navigates to `/collections/:id`
 
 **Deliverable:** Users can create collections, see them in sidebar, reorder via drag, rename inline, delete, duplicate, move between projects. Clicking a collection shows a placeholder detail view.
 

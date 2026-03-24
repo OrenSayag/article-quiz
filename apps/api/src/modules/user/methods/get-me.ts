@@ -15,5 +15,6 @@ export async function getMe(userId: string, email: string | null) {
     image: dbUser?.image || null,
     isGuest: dbUser?.isGuest || false,
     defaultProjectId: dbUser?.defaultProjectId || null,
+    lastCollectionId: dbUser?.lastCollectionId || null,
   };
 }

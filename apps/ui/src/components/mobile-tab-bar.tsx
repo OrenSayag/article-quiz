@@ -23,7 +23,7 @@ export function MobileTabBar() {
       {tabItems.map((item) => {
         const isActive =
           item.href === '/'
-            ? location.pathname === '/'
+            ? location.pathname === '/' || location.pathname.startsWith('/projects/')
             : location.pathname.startsWith(item.href);
 
         return (

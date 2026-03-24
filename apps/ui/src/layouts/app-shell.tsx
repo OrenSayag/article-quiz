@@ -1,39 +1,62 @@
 import { AppRail } from '@/components/app-rail';
 import { MobileTabBar } from '@/components/mobile-tab-bar';
 import { TopBar } from '@/components/top-bar';
+import { CollectionSidebar } from '@/components/collection-sidebar';
+import { DeleteCollectionDialog } from '@/components/delete-collection-dialog';
+import { MoveCollectionDialog } from '@/components/move-collection-dialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useProjects, useCreateProject, useUpdateProject, useDeleteProject } from '@/services/projects';
+import { useDeleteCollection, useMoveCollection } from '@/services/collections';
+import type { Collection } from '@/services/collections';
+import { useUpdatePreferences } from '@/services/user';
 import { useAuthUser } from '@/layouts/authenticated-layout';
-import { useCallback, useState } from 'react';
-import { Outlet } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Outlet, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Library } from 'lucide-react';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 
 export default function AppShell() {
   const isMobile = useIsMobile();
-  const { user, activeProjectId, setActiveProjectId, handleLogout } = useAuthUser();
+  const navigate = useNavigate();
+  const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
+  const { user, handleLogout } = useAuthUser();
   const {
     projects,
     handleCreateProject,
     handleRenameProject,
     handleDeleteProject,
-  } = useAppShellProjects();
+  } = useAppShellProjects(projectId ?? null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { collectionToDelete, collectionToMove, dialogHandlers } =
+    useCollectionDialogs(projectId ?? null, collectionId ?? null);
+
+  useSyncPreferences(projectId ?? null, collectionId ?? null);
+
+  const handleProjectSelect = useCallback((id: string) => {
+    navigate(`/projects/${id}`);
+  }, [navigate]);
+
+  const sidebarContent = projectId ? (
+    <CollectionSidebar
+      projectId={projectId}
+      onDeleteCollection={dialogHandlers.openDeleteDialog}
+      onMoveCollection={dialogHandlers.openMoveDialog}
+    />
+  ) : null;
 
   return (
     <div className="flex min-h-screen">
-      {!isMobile && <AppRail user={user} />}
+      {!isMobile && <AppRail />}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar spans over sidebar + main content */}
         <TopBar
           user={user}
           projects={projects}
-          activeProjectId={activeProjectId}
+          activeProjectId={projectId ?? null}
           isMobile={isMobile}
-          onProjectSelect={setActiveProjectId}
+          onProjectSelect={handleProjectSelect}
           onCreateProject={handleCreateProject}
           onRenameProject={handleRenameProject}
           onDeleteProject={handleDeleteProject}
@@ -42,9 +65,9 @@ export default function AppShell() {
         />
 
         <div className="flex min-h-0 flex-1">
-          {!isMobile && (
-            <aside className="hidden w-60 shrink-0 border-r border-border bg-muted/40 lg:flex lg:flex-col">
-              <SidebarPlaceholder />
+          {!isMobile && projectId && (
+            <aside className="hidden w-60 shrink-0 border-r border-border bg-muted/40 md:flex md:flex-col">
+              {sidebarContent}
             </aside>
           )}
           <main className={`flex-1 overflow-y-auto bg-background p-6 ${isMobile ? 'pb-20' : ''}`}>
@@ -53,14 +76,56 @@ export default function AppShell() {
         </div>
       </div>
 
-      {isMobile && <MobileTabBar />}
+      {isMobile && (
+        <>
+          <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+            <SheetContent side="left" className="w-72 p-0">
+              {sidebarContent}
+            </SheetContent>
+          </Sheet>
+          <MobileTabBar />
+        </>
+      )}
+
+      <DeleteCollectionDialog
+        collection={collectionToDelete}
+        onConfirm={dialogHandlers.confirmDelete}
+        onCancel={dialogHandlers.cancelDelete}
+      />
+
+      <MoveCollectionDialog
+        collection={collectionToMove}
+        projects={projects}
+        currentProjectId={projectId ?? null}
+        onConfirm={dialogHandlers.confirmMove}
+        onCancel={dialogHandlers.cancelMove}
+      />
     </div>
   );
 }
 
-function useAppShellProjects() {
+function useSyncPreferences(projectId: string | null, collectionId: string | null) {
+  const updatePreferences = useUpdatePreferences();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => {
+    if (!projectId) return;
+
+    clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      updatePreferences.mutate({
+        lastProjectId: projectId,
+        lastCollectionId: collectionId ?? null,
+      });
+    }, 500);
+
+    return () => clearTimeout(timeoutRef.current);
+  }, [projectId, collectionId]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+function useAppShellProjects(activeProjectId: string | null) {
   const { t } = useTranslation();
-  const { setActiveProjectId } = useAuthUser();
+  const navigate = useNavigate();
   const { data: projects = [] } = useProjects();
   const createProject = useCreateProject();
   const updateProject = useUpdateProject();
@@ -69,19 +134,19 @@ function useAppShellProjects() {
   const handleCreateProject = useCallback(async (name: string) => {
     try {
       const project = await createProject.mutateAsync({ name });
-      setActiveProjectId(project.id);
+      navigate(`/projects/${project.id}`);
       toast.success(t('project.created'));
     } catch {
-      toast.error(t('project.createFailed'));
+      // Global mutation error handler shows toast
     }
-  }, [createProject, t, setActiveProjectId]);
+  }, [createProject, t, navigate]);
 
   const handleRenameProject = useCallback(async (id: string, name: string) => {
     try {
       await updateProject.mutateAsync({ id, name });
       toast.success(t('project.renamed'));
     } catch {
-      toast.error(t('project.renameFailed'));
+      // Global mutation error handler shows toast
     }
   }, [updateProject, t]);
 
@@ -90,28 +155,72 @@ function useAppShellProjects() {
       await deleteProject.mutateAsync(id);
       toast.success(t('project.deleted'));
 
-      // Switch to another project or clear
       const remaining = projects.filter((p) => p.id !== id);
       if (remaining.length > 0) {
-        setActiveProjectId(remaining[0].id);
+        navigate(`/projects/${remaining[0].id}`);
       }
     } catch {
-      toast.error(t('project.deleteFailed'));
+      // Global mutation error handler shows toast
     }
-  }, [deleteProject, t, projects, setActiveProjectId]);
+  }, [deleteProject, t, projects, navigate]);
 
   return { projects, handleCreateProject, handleRenameProject, handleDeleteProject };
 }
 
-function SidebarPlaceholder() {
+function useCollectionDialogs(projectId: string | null, activeCollectionId: string | null) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-      <Library className="h-8 w-8 text-muted-foreground/40" />
-      <p className="text-sm text-muted-foreground">
-        {t('sidebar.emptyCollections')}
-      </p>
-    </div>
-  );
+  const [collectionToDelete, setCollectionToDelete] = useState<Collection | null>(null);
+  const [collectionToMove, setCollectionToMove] = useState<Collection | null>(null);
+
+  const deleteCollectionMutation = useDeleteCollection();
+  const moveCollectionMutation = useMoveCollection();
+
+  const confirmDelete = useCallback(async () => {
+    if (!collectionToDelete) return;
+    try {
+      await deleteCollectionMutation.mutateAsync(collectionToDelete.id);
+      toast.success(t('collection.deleted'));
+
+      if (activeCollectionId === collectionToDelete.id && projectId) {
+        navigate(`/projects/${projectId}`);
+      }
+    } catch {
+      // Global mutation error handler shows toast
+    }
+    setCollectionToDelete(null);
+  }, [collectionToDelete, deleteCollectionMutation, t, navigate, activeCollectionId, projectId]);
+
+  const confirmMove = useCallback(async (targetProjectId: string) => {
+    if (!collectionToMove || !projectId) return;
+    try {
+      await moveCollectionMutation.mutateAsync({
+        id: collectionToMove.id,
+        targetProjectId,
+        sourceProjectId: projectId,
+      });
+      toast.success(t('collection.moved'));
+
+      if (activeCollectionId === collectionToMove.id) {
+        navigate(`/projects/${projectId}`);
+      }
+    } catch {
+      // Global mutation error handler shows toast
+    }
+    setCollectionToMove(null);
+  }, [collectionToMove, moveCollectionMutation, t, navigate, activeCollectionId, projectId]);
+
+  return {
+    collectionToDelete,
+    collectionToMove,
+    dialogHandlers: {
+      openDeleteDialog: setCollectionToDelete,
+      cancelDelete: () => setCollectionToDelete(null),
+      confirmDelete,
+      openMoveDialog: setCollectionToMove,
+      cancelMove: () => setCollectionToMove(null),
+      confirmMove,
+    },
+  };
 }

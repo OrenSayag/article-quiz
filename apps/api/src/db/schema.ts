@@ -27,6 +27,7 @@ export const users = pgTable(
     isGuest: boolean('is_guest').notNull().default(false),
     guestId: text('guest_id').unique(),
     defaultProjectId: text('default_project_id'),
+    lastCollectionId: text('last_collection_id'),
     lastActiveAt: timestamp('last_active_at', { withTimezone: true }),
     hasReviewed: boolean('has_reviewed').notNull().default(false),
     onboardingDismissed: boolean('onboarding_dismissed')

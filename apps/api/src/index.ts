@@ -10,6 +10,7 @@ import { user } from './modules/user/index.js';
 import { health } from './modules/health/index.js';
 import { guest } from './modules/guest/index.js';
 import { projects } from './modules/projects/index.js';
+import { collectionsModule } from './modules/collections/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { logger } from './utils/logger.js';
 
@@ -36,6 +37,8 @@ app.use('/user/*', requireAuth());
 app.route('/user', user);
 app.use('/projects/*', requireAuth());
 app.route('/projects', projects);
+app.use('/collections/*', requireAuth());
+app.route('/', collectionsModule);
 
 // Auth.js built-in routes (handles /api/auth/session, /api/auth/callback, etc.)
 app.use('/auth/*', authHandler());
@@ -45,8 +48,8 @@ app.doc('/doc', {
   openapi: '3.1.0',
   info: {
     version: '1.0.0',
-    title: 'My App API',
-    description: 'My App API with authentication',
+    title: 'Article Quiz API',
+    description: 'Article Quiz API with authentication',
   },
 });
 app.get('/ui', swaggerUI({ url: '/api/doc' }));

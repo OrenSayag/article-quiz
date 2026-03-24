@@ -3,7 +3,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ApiError } from '@/services/api/api-client';
 import { getMe, logout } from '@/services/auth/auth-api';
 import type { User } from '@/services/auth/auth-types';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -11,8 +11,6 @@ import { toast } from 'sonner';
 interface AuthContextValue {
   user: User;
   setUser: (user: User) => void;
-  activeProjectId: string | null;
-  setActiveProjectId: (id: string) => void;
   handleLogout: () => void;
 }
 
@@ -26,15 +24,15 @@ export function useAuthUser(): AuthContextValue {
 
 export default function AuthenticatedLayout() {
   const { t } = useTranslation();
-  const { user, setUser, error, isLoading, retry, handleLogout, activeProjectId, setActiveProjectId } =
+  const { user, setUser, error, isLoading, retry, handleLogout } =
     useAuthCheck();
 
   const contextValue = useMemo<AuthContextValue | null>(
     () =>
       user
-        ? { user, setUser, activeProjectId, setActiveProjectId, handleLogout }
+        ? { user, setUser, handleLogout }
         : null,
-    [user, setUser, activeProjectId, setActiveProjectId, handleLogout],
+    [user, setUser, handleLogout],
   );
 
   if (isLoading) {
@@ -70,17 +68,6 @@ function useAuthCheck() {
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeProjectId, setActiveProjectIdState] = useState<string | null>(
-    () => localStorage.getItem('article-quiz-active-project'),
-  );
-
-  const activeProjectIdRef = useRef(activeProjectId);
-  activeProjectIdRef.current = activeProjectId;
-
-  const setActiveProjectId = useCallback((id: string) => {
-    setActiveProjectIdState(id);
-    localStorage.setItem('article-quiz-active-project', id);
-  }, []);
 
   const fetchUser = useCallback(async () => {
     setIsLoading(true);
@@ -89,10 +76,6 @@ function useAuthCheck() {
     try {
       const response = await getMe();
       setUser(response.user);
-
-      if (!activeProjectIdRef.current && response.user.defaultProjectId) {
-        setActiveProjectId(response.user.defaultProjectId);
-      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return;
       setError(
@@ -101,7 +84,7 @@ function useAuthCheck() {
     } finally {
       setIsLoading(false);
     }
-  }, [t, setActiveProjectId]);
+  }, [t]);
 
   useEffect(() => {
     fetchUser();
@@ -113,7 +96,6 @@ function useAuthCheck() {
     } catch {
       toast.error(t('auth.logoutFailed'));
     }
-    localStorage.removeItem('article-quiz-active-project');
     navigate('/login');
   }, [navigate, t]);
 
@@ -124,7 +106,5 @@ function useAuthCheck() {
     isLoading,
     retry: fetchUser,
     handleLogout,
-    activeProjectId,
-    setActiveProjectId,
   };
 }

@@ -15,6 +15,13 @@
       "when": 1774261640566,
       "tag": "0001_add-quiz-tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1774344755425,
+      "tag": "0002_add-last-collection-id",
+      "breakpoints": true
     }
   ]
 }

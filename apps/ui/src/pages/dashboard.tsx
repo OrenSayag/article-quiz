@@ -1,39 +1,32 @@
-import { useTranslation } from 'react-i18next';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import { useAuthUser } from '@/layouts/authenticated-layout';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { useProjects } from '@/services/projects';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function DashboardPage() {
-  const { t } = useTranslation();
+  const navigate = useNavigate();
   const { user } = useAuthUser();
+  const { data: projects = [] } = useProjects();
+
+  useEffect(() => {
+    if (!projects.length) return;
+
+    const targetProjectId =
+      user.defaultProjectId && projects.some((p) => p.id === user.defaultProjectId)
+        ? user.defaultProjectId
+        : projects[0].id;
+
+    const path = user.lastCollectionId
+      ? `/projects/${targetProjectId}/collections/${user.lastCollectionId}`
+      : `/projects/${targetProjectId}`;
+
+    navigate(path, { replace: true });
+  }, [projects, user.defaultProjectId, user.lastCollectionId, navigate]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">
-          {user.isGuest
-            ? t('dashboard.welcomeGuest')
-            : t('dashboard.welcomeName', { name: user.firstName })}
-        </h1>
-        <p className="text-muted-foreground">{t('dashboard.subtitle')}</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('dashboard.welcome')}</CardTitle>
-          <CardDescription>{t('dashboard.subtitle')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t('dashboard.getStarted')}
-          </p>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-32 items-center justify-center">
+      <Spinner className="h-6 w-6" />
     </div>
   );
 }

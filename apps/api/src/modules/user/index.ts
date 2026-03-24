@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { getMeRoute } from './openapi.js';
+import { getMeRoute, updatePreferencesRoute } from './openapi.js';
 import { getMe } from './methods/get-me.js';
+import { updatePreferences } from './methods/update-preferences.js';
 import type { AuthContext } from '../../middleware/require-auth.js';
 import { logger } from '../../utils/logger.js';
 
@@ -15,6 +16,18 @@ user.openapi(getMeRoute, async (c) => {
     return c.json({ user: userData }, 200);
   } catch (error) {
     logger.error({ error }, 'Error getting current user');
+    return c.json({ error: 'Internal server error' }, 500);
+  }
+});
+
+user.openapi(updatePreferencesRoute, async (c) => {
+  try {
+    const { userId } = c.get('auth');
+    const body = c.req.valid('json');
+    const result = await updatePreferences(userId, body);
+    return c.json(result, 200);
+  } catch (error) {
+    logger.error({ error }, 'Error updating preferences');
     return c.json({ error: 'Internal server error' }, 500);
   }
 });

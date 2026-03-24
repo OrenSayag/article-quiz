@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "last_collection_id" text;

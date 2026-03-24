@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { en } from './en';
 import { he } from './he';
 
-const STORAGE_KEY = 'my-app-language';
+const STORAGE_KEY = 'article-quiz-language';
 
 i18n.use(initReactI18next).init({
   resources: {

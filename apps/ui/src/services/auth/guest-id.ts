@@ -1,4 +1,4 @@
-const GUEST_ID_KEY = 'my-app-guest-id';
+const GUEST_ID_KEY = 'article-quiz-guest-id';
 
 export function getOrCreateGuestId(): string {
   const existing = localStorage.getItem(GUEST_ID_KEY);

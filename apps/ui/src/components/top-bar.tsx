@@ -99,60 +99,62 @@ export function TopBar({
     <>
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background px-4">
         <div className="flex items-center gap-2">
-          {isMobile && onToggleSidebar && (
+          {isMobile && onToggleSidebar && activeProjectId && (
             <Button variant="ghost" size="icon" onClick={onToggleSidebar}>
               <Menu className="h-5 w-5" />
             </Button>
           )}
 
-          {user.isGuest ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="inline-flex" tabIndex={0}>
-                  <Button variant="ghost" className="pointer-events-none gap-1.5 text-sm font-medium opacity-70">
+          {activeProjectId && (
+            user.isGuest ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex" tabIndex={0}>
+                    <Button variant="ghost" className="pointer-events-none gap-1.5 text-sm font-medium opacity-70">
+                      {activeProject?.name ?? t('project.select')}
+                      <Lock className="h-3 w-3 text-muted-foreground" />
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{t('project.guestTooltip')}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="gap-1.5 text-sm font-medium">
                     {activeProject?.name ?? t('project.select')}
-                    <Lock className="h-3 w-3 text-muted-foreground" />
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{t('project.guestTooltip')}</TooltipContent>
-            </Tooltip>
-          ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-1.5 text-sm font-medium">
-                  {activeProject?.name ?? t('project.select')}
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                {projects.map((project) => (
-                  <DropdownMenuItem
-                    key={project.id}
-                    onClick={() => onProjectSelect(project.id)}
-                    className={cn(
-                      activeProjectId === project.id && 'font-medium',
-                    )}
-                  >
-                    {activeProjectId === project.id && (
-                      <span className="mr-2 text-primary">✓</span>
-                    )}
-                    {project.name}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-56">
+                  {projects.map((project) => (
+                    <DropdownMenuItem
+                      key={project.id}
+                      onClick={() => onProjectSelect(project.id)}
+                      className={cn(
+                        activeProjectId === project.id && 'font-medium',
+                      )}
+                    >
+                      {activeProjectId === project.id && (
+                        <span className="mr-2 text-primary">✓</span>
+                      )}
+                      {project.name}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleOpenCreate}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    {t('project.new')}
                   </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleOpenCreate}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  {t('project.new')}
-                </DropdownMenuItem>
-                {activeProject && (
-                  <DropdownMenuItem onClick={handleOpenSettings}>
-                    <Settings className="mr-2 h-4 w-4" />
-                    {t('project.settings')}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  {activeProject && (
+                    <DropdownMenuItem onClick={handleOpenSettings}>
+                      <Settings className="mr-2 h-4 w-4" />
+                      {t('project.settings')}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )
           )}
         </div>
 
@@ -225,9 +227,15 @@ export function TopBar({
               variant="destructive"
               onClick={() => setDeleteOpen(true)}
               className="w-full"
+              disabled={projects.length <= 1}
             >
               {t('project.delete')}
             </Button>
+            {projects.length <= 1 && (
+              <p className="text-xs text-muted-foreground">
+                {t('project.deleteLastWarning')}
+              </p>
+            )}
           </div>
         </DialogContent>
       </Dialog>
