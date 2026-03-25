@@ -20,5 +20,6 @@ export interface CollectionUrl {
   status: CollectionUrlStatus;
   errorMessage: string | null;
   questionCount: number;
+  sortOrder: number;
   addedAt: string;
 }

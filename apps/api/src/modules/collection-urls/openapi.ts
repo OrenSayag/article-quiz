@@ -3,6 +3,7 @@ import {
   collectionUrlListResponseSchema,
   collectionUrlResponseSchema,
   addUrlRequestSchema,
+  reorderUrlsRequestSchema,
   collectionIdParamSchema,
   urlIdParamSchema,
   errorResponseSchema,
@@ -130,4 +131,32 @@ export const regenerateAllRoute = createRoute({
   tags: ['Collection URLs'],
   summary: 'Regenerate all',
   description: 'Re-generates quizzes for all URLs in the collection',
+});
+
+export const reorderUrlsRoute = createRoute({
+  method: 'patch',
+  path: '/collections/{collectionId}/urls/reorder',
+  request: {
+    params: collectionIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: reorderUrlsRequestSchema } },
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: collectionUrlListResponseSchema } },
+      description: 'URLs reordered',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Collection not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Collection URLs'],
+  summary: 'Reorder URLs',
+  description: 'Updates the sort order of URLs in a collection',
 });

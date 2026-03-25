@@ -112,6 +112,7 @@ export const collectionUrls = pgTable(
     status: text('status').notNull().default('processing'),
     errorMessage: text('error_message'),
     articleMarkdown: text('article_markdown'),
+    sortOrder: integer('sort_order').notNull().default(0),
     addedAt: timestamp('added_at', { withTimezone: true }).defaultNow(),
   },
   (table) => [

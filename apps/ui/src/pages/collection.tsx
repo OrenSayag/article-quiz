@@ -16,6 +16,7 @@ import {
   useAddUrl,
   useRemoveUrl,
   useRetryUrl,
+  useReorderUrls,
   useRegenerateAll,
   type CollectionUrl,
   type CollectionStatus,
@@ -135,6 +136,7 @@ export default function CollectionPage() {
           urls={urls}
           onRetry={handlers.handleRetry}
           onRemove={handlers.handleRemove}
+          onReorder={handlers.handleReorder}
         />
       </div>
     </div>
@@ -178,6 +180,7 @@ function useCollectionView(projectId: string, collectionId: string | null) {
   const addUrl = useAddUrl();
   const removeUrl = useRemoveUrl();
   const retryUrl = useRetryUrl();
+  const reorderUrls = useReorderUrls();
   const regenerateAll = useRegenerateAll();
 
   const collection = collectionId
@@ -257,6 +260,14 @@ function useCollectionView(projectId: string, collectionId: string | null) {
     [collectionId, retryUrl],
   );
 
+  const handleReorder = useCallback(
+    (orderedIds: string[]) => {
+      if (!collectionId) return;
+      reorderUrls.mutate({ collectionId, orderedIds });
+    },
+    [collectionId, reorderUrls],
+  );
+
   const handleRegenerateAll = useCallback(() => {
     if (!collectionId) return;
     if (window.confirm(t('collection.regenerateConfirm'))) {
@@ -274,6 +285,7 @@ function useCollectionView(projectId: string, collectionId: string | null) {
       handleAddUrl,
       handleRemove,
       handleRetry,
+      handleReorder,
       handleRegenerateAll,
     },
   };

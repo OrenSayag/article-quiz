@@ -1,4 +1,4 @@
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, asc, inArray } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import { collectionUrls, collections, quizzes, questions } from '../../../db/schema.js';
 import { NotFoundException } from '../../../utils/exceptions.js';
@@ -17,7 +17,7 @@ export async function listUrls(userId: string, collectionId: string) {
 
   const urls = await db.query.collectionUrls.findMany({
     where: eq(collectionUrls.collectionId, collectionId),
-    orderBy: collectionUrls.addedAt,
+    orderBy: [asc(collectionUrls.sortOrder), asc(collectionUrls.addedAt)],
   });
 
   if (urls.length === 0) return [];

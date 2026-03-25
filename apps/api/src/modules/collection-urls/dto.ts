@@ -18,6 +18,7 @@ export const collectionUrlResponseSchema = z.object({
   status: urlStatusSchema,
   errorMessage: z.string().nullable(),
   questionCount: z.number(),
+  sortOrder: z.number(),
   addedAt: z.string(),
 });
 
@@ -35,4 +36,9 @@ export const urlIdParamSchema = z.object({
   id: z.string().openapi({ example: '550e8400-e29b-41d4-a716-446655440000' }),
 });
 
+export const reorderUrlsRequestSchema = z.object({
+  orderedIds: z.array(z.string()).min(1),
+});
+
 export type AddUrlRequest = z.infer<typeof addUrlRequestSchema>;
+export type ReorderUrlsRequest = z.infer<typeof reorderUrlsRequestSchema>;

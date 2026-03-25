@@ -1,6 +1,19 @@
 import { useState, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { Search, Link2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { UrlListItem } from '@/components/url-list-item';
@@ -10,24 +23,45 @@ interface UrlListProps {
   urls: CollectionUrl[];
   onRetry: (urlId: string) => void;
   onRemove: (urlId: string) => void;
+  onReorder: (orderedIds: string[]) => void;
 }
 
 const ROW_HEIGHT = 72;
 const VIRTUAL_THRESHOLD = 30;
 
-export function UrlList({ urls, onRetry, onRemove }: UrlListProps) {
+export function UrlList({ urls, onRetry, onRemove, onReorder }: UrlListProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const isSearching = search.trim().length > 0;
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
 
   const filtered = useMemo(() => {
-    if (!search.trim()) return urls;
+    if (!isSearching) return urls;
     const q = search.toLowerCase();
     return urls.filter(
       (u) =>
         u.url.toLowerCase().includes(q) ||
         u.title?.toLowerCase().includes(q),
     );
-  }, [urls, search]);
+  }, [urls, search, isSearching]);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = urls.findIndex((u) => u.id === active.id);
+    const newIndex = urls.findIndex((u) => u.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = [...urls];
+    const [moved] = reordered.splice(oldIndex, 1);
+    reordered.splice(newIndex, 0, moved);
+    onReorder(reordered.map((u) => u.id));
+  };
 
   if (urls.length === 0) {
     return (
@@ -53,7 +87,7 @@ export function UrlList({ urls, onRetry, onRemove }: UrlListProps) {
               className="pl-9"
             />
           </div>
-          {search && (
+          {isSearching && (
             <span className="shrink-0 text-xs text-muted-foreground">
               {t('collection.urlsShowing', {
                 shown: filtered.length,
@@ -67,16 +101,27 @@ export function UrlList({ urls, onRetry, onRemove }: UrlListProps) {
       {filtered.length >= VIRTUAL_THRESHOLD ? (
         <VirtualUrlList urls={filtered} onRetry={onRetry} onRemove={onRemove} />
       ) : (
-        <div className="flex flex-col gap-2">
-          {filtered.map((url) => (
-            <UrlListItem
-              key={url.id}
-              url={url}
-              onRetry={onRetry}
-              onRemove={onRemove}
-            />
-          ))}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={filtered.map((u) => u.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="flex flex-col gap-2">
+              {filtered.map((url) => (
+                <UrlListItem
+                  key={url.id}
+                  url={url}
+                  onRetry={onRetry}
+                  onRemove={onRemove}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
     </div>
   );
@@ -86,7 +131,7 @@ function VirtualUrlList({
   urls,
   onRetry,
   onRemove,
-}: UrlListProps) {
+}: Omit<UrlListProps, 'onReorder'>) {
   const parentRef = useRef<HTMLDivElement>(null);
 
   const virtualizer = useVirtualizer({

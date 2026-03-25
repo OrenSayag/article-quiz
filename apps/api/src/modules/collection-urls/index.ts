@@ -6,12 +6,14 @@ import {
   removeUrlRoute,
   retryUrlRoute,
   regenerateAllRoute,
+  reorderUrlsRoute,
 } from './openapi.js';
 import { listUrls } from './methods/list-urls.js';
 import { addUrl } from './methods/add-url.js';
 import { removeUrl } from './methods/remove-url.js';
 import { retryUrl } from './methods/retry-url.js';
 import { regenerateAll } from './methods/regenerate-all.js';
+import { reorderUrls } from './methods/reorder-urls.js';
 import { jobQueue } from '../../services/job-queue.js';
 import { NotFoundException, ConflictException } from '../../utils/exceptions.js';
 import { logger } from '../../utils/logger.js';
@@ -31,6 +33,7 @@ function serializeUrl(u: {
   title: string | null;
   status: string;
   errorMessage: string | null;
+  sortOrder: number;
   addedAt: Date | null;
   questionCount?: number;
 }) {
@@ -42,6 +45,7 @@ function serializeUrl(u: {
     status: u.status as UrlStatus,
     errorMessage: u.errorMessage,
     questionCount: u.questionCount ?? 0,
+    sortOrder: u.sortOrder,
     addedAt: u.addedAt?.toISOString() ?? new Date().toISOString(),
   };
 }
@@ -129,7 +133,23 @@ collectionUrlsModule.openapi(retryUrlRoute, async (ctx) => {
   }
 });
 
-// Static path before parameterized routes
+// Static paths before parameterized routes
+collectionUrlsModule.openapi(reorderUrlsRoute, async (ctx) => {
+  try {
+    const { userId } = ctx.get('auth');
+    const { collectionId } = ctx.req.valid('param');
+    const { orderedIds } = ctx.req.valid('json');
+    const result = await reorderUrls(userId, collectionId, orderedIds);
+    return ctx.json(result.map(serializeUrl), 200);
+  } catch (error) {
+    if (error instanceof NotFoundException) {
+      return ctx.json({ error: error.message }, 404);
+    }
+    logger.error({ error }, 'Error reordering URLs');
+    return ctx.json({ error: 'Failed to reorder URLs' }, 500);
+  }
+});
+
 collectionUrlsModule.openapi(regenerateAllRoute, async (ctx) => {
   try {
     const { userId } = ctx.get('auth');

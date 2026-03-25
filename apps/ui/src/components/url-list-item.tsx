@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, CheckCircle2, XCircle, Trash2, RotateCw } from 'lucide-react';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { Loader2, CheckCircle2, XCircle, Trash2, RotateCw, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { CollectionUrl } from '@/services/collection-urls';
@@ -19,8 +21,37 @@ export const UrlListItem = memo(function UrlListItem({
   const { t } = useTranslation();
   const isProcessing = ['processing', 'fetching', 'generating'].includes(url.status);
 
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: url.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center gap-3 rounded-lg border border-border px-3 py-2 ${
+        isDragging ? 'z-10 opacity-50' : ''
+      }`}
+    >
+      <button
+        type="button"
+        className="shrink-0 cursor-grab touch-none text-muted-foreground/50 hover:text-muted-foreground"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+
       <StatusIcon status={url.status} questionCount={url.questionCount} />
 
       <div className="min-w-0 flex-1">

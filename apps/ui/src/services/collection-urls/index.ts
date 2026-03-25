@@ -4,5 +4,6 @@ export {
   useAddUrl,
   useRemoveUrl,
   useRetryUrl,
+  useReorderUrls,
   useRegenerateAll,
 } from './collection-url-queries';

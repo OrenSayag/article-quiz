@@ -39,6 +39,7 @@ export const useAddUrl = () => {
         status: 'processing',
         errorMessage: null,
         questionCount: 0,
+        sortOrder: (previous ?? []).length,
         addedAt: new Date().toISOString(),
       };
       queryClient.setQueryData(
@@ -104,6 +105,46 @@ export const useRetryUrl = () => {
     mutationFn: ({ urlId }: { urlId: string; collectionId: string }) =>
       apiClient.post<CollectionUrl>(`/collection-urls/${urlId}/retry`),
     onSuccess: (_data, { collectionId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ['collection-urls', collectionId],
+      });
+    },
+  });
+};
+
+export const useReorderUrls = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { collectionId: string; orderedIds: string[] }) =>
+      apiClient.patch<CollectionUrl[]>(
+        `/collections/${data.collectionId}/urls/reorder`,
+        { orderedIds: data.orderedIds },
+      ),
+    onMutate: async ({ collectionId, orderedIds }) => {
+      await queryClient.cancelQueries({
+        queryKey: ['collection-urls', collectionId],
+      });
+      const previous = queryClient.getQueryData<CollectionUrl[]>([
+        'collection-urls',
+        collectionId,
+      ]);
+      if (previous) {
+        const reordered = orderedIds
+          .map((id) => previous.find((u) => u.id === id)!)
+          .filter(Boolean);
+        queryClient.setQueryData(['collection-urls', collectionId], reordered);
+      }
+      return { previous, collectionId };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(
+          ['collection-urls', context.collectionId],
+          context.previous,
+        );
+      }
+    },
+    onSettled: (_data, _err, { collectionId }) => {
       queryClient.invalidateQueries({
         queryKey: ['collection-urls', collectionId],
       });

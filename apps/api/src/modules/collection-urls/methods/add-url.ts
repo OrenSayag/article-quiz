@@ -1,4 +1,4 @@
-import { eq, and } from 'drizzle-orm';
+import { eq, and, count } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import { collectionUrls, collections, projects } from '../../../db/schema.js';
 import { NotFoundException, ConflictException } from '../../../utils/exceptions.js';
@@ -29,12 +29,18 @@ export async function addUrl(userId: string, collectionId: string, rawUrl: strin
     throw new ConflictException('URL already exists in this collection');
   }
 
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(collectionUrls)
+    .where(eq(collectionUrls.collectionId, collectionId));
+
   const [inserted] = await db
     .insert(collectionUrls)
     .values({
       collectionId,
       url,
       status: 'processing',
+      sortOrder: total,
     })
     .returning();
 
