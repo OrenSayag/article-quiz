@@ -29,7 +29,29 @@ function getClient(): Anthropic {
   return client;
 }
 
-const SYSTEM_PROMPT = `You are a quiz generator. Given an article, create multiple-choice questions that test comprehension of the key concepts.
+const DIFFICULTY_INSTRUCTIONS: Record<string, string> = {
+  easy: `- Questions should test direct recall of facts explicitly stated in the text
+- The correct answer should be obvious to someone who read the article
+- Wrong options should be clearly distinguishable from the correct answer
+- Avoid inference or synthesis — stick to what is directly stated`,
+  medium: `- Questions should require understanding, not just recall
+- Some questions should require connecting ideas from different parts of the article
+- Wrong options should be plausible but distinguishable with careful reading
+- Mix recall and inference questions`,
+  hard: `- Questions should require synthesis across multiple concepts in the article
+- Wrong options should be highly plausible — subtle distinctions matter
+- Include questions that test nuanced understanding and edge cases
+- Require the reader to draw inferences not explicitly stated
+- At least one question should require understanding implications or consequences`,
+};
+
+function buildSystemPrompt(difficulty: string): string {
+  const difficultyGuide = DIFFICULTY_INSTRUCTIONS[difficulty] ?? DIFFICULTY_INSTRUCTIONS.medium;
+
+  return `You are a quiz generator. Given an article, create multiple-choice questions that test comprehension of the key concepts.
+
+Difficulty level: ${difficulty.toUpperCase()}
+${difficultyGuide}
 
 Each question must:
 - Have exactly 4 answer options
@@ -37,7 +59,6 @@ Each question must:
 - Include an explanation of why the correct answer is right
 - Include an exact quote from the article that supports the correct answer
 - Cover different parts of the article (don't cluster questions around one section)
-- Range in difficulty from recall to inference
 
 Output ONLY valid JSON matching this schema:
 {
@@ -51,21 +72,23 @@ Output ONLY valid JSON matching this schema:
     }
   ]
 }`;
+}
 
 export async function generateQuizQuestions(
   markdown: string,
   questionsPerArticle: number,
+  difficulty: string = 'medium',
 ): Promise<GeneratedQuestion[]> {
   const anthropic = getClient();
 
   const message = await anthropic.messages.create({
     model: 'claude-sonnet-4-20250514',
     max_tokens: 4096,
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(difficulty),
     messages: [
       {
         role: 'user',
-        content: `Generate exactly ${questionsPerArticle} questions from this article:\n\n${markdown}`,
+        content: `Generate exactly ${questionsPerArticle} ${difficulty}-difficulty questions from this article:\n\n${markdown}`,
       },
     ],
   });

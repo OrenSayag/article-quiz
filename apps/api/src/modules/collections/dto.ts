@@ -7,6 +7,7 @@ export const collectionResponseSchema = z.object({
   projectId: z.string(),
   name: z.string().openapi({ example: 'React Basics' }),
   questionsPerArticle: z.number().openapi({ example: 5 }),
+  difficulty: z.enum(['easy', 'medium', 'hard']).openapi({ example: 'medium' }),
   sortOrder: z.number().openapi({ example: 0 }),
   createdAt: z.string().openapi({ example: '2026-03-23T00:00:00Z' }),
   updatedAt: z.string().openapi({ example: '2026-03-23T00:00:00Z' }),
@@ -21,6 +22,7 @@ export const createCollectionRequestSchema = z.object({
 export const updateCollectionRequestSchema = z.object({
   name: z.string().min(1).max(200).optional().openapi({ example: 'React Advanced' }),
   questionsPerArticle: z.number().min(1).max(20).optional().openapi({ example: 5 }),
+  difficulty: z.enum(['easy', 'medium', 'hard']).optional().openapi({ example: 'medium' }),
 });
 
 export const projectIdParamSchema = z.object({

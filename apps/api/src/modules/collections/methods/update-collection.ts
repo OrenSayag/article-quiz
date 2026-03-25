@@ -23,6 +23,7 @@ export async function updateCollection(
   if (input.name !== undefined) updates.name = input.name;
   if (input.questionsPerArticle !== undefined)
     updates.questionsPerArticle = input.questionsPerArticle;
+  if (input.difficulty !== undefined) updates.difficulty = input.difficulty;
 
   const [collection] = await db
     .update(collections)

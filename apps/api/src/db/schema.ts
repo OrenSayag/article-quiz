@@ -79,6 +79,7 @@ export const collections = pgTable(
     projectId: text('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     questionsPerArticle: integer('questions_per_article').notNull().default(5),
+    difficulty: text('difficulty').notNull().default('medium'),
     sortOrder: integer('sort_order').notNull().default(0),
     isTemplate: boolean('is_template').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
@@ -139,10 +140,11 @@ export const quizzes = pgTable(
     url: text('url').notNull(),
     urlHash: text('url_hash').notNull(),
     questionsPerArticle: integer('questions_per_article').notNull(),
+    difficulty: text('difficulty').notNull().default('medium'),
     generatedAt: timestamp('generated_at', { withTimezone: true }).defaultNow(),
   },
   (table) => [
-    uniqueIndex('quizzes_url_hash_questions_idx').on(table.urlHash, table.questionsPerArticle),
+    uniqueIndex('quizzes_url_hash_questions_difficulty_idx').on(table.urlHash, table.questionsPerArticle, table.difficulty),
   ],
 );
 

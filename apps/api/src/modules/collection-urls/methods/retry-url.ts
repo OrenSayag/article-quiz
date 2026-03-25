@@ -22,5 +22,6 @@ export async function retryUrl(userId: string, urlId: string) {
   return {
     collectionUrl: updated,
     questionsPerArticle: urlRow.collection.questionsPerArticle,
+    difficulty: urlRow.collection.difficulty,
   };
 }

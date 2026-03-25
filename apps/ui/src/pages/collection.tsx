@@ -24,6 +24,7 @@ import {
 
 export default function CollectionPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const { collection, urls, collectionStatus, handlers } = useCollectionView(
@@ -97,14 +98,31 @@ export default function CollectionPage() {
               </SelectContent>
             </Select>
           </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs">{t('collection.difficulty')}:</span>
+            <Select
+              value={collection.difficulty}
+              onValueChange={(v) => handlers.handleDifficulty(v as 'easy' | 'medium' | 'hard')}
+            >
+              <SelectTrigger className="h-7 w-24">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(['easy', 'medium', 'hard'] as const).map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {t(`collection.difficulty_${d}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Button
             disabled={!canStartQuiz}
-            onClick={() => {
-              // Phase 3 will implement quiz navigation
-            }}
+            onClick={() => navigate(`/projects/${projectId}/collections/${collectionId}/quiz`)}
           >
             {t('collection.startQuiz')}
           </Button>
@@ -217,6 +235,21 @@ function useCollectionView(projectId: string, collectionId: string | null) {
     [collectionId, updateCollection],
   );
 
+  const handleDifficulty = useCallback(
+    async (value: 'easy' | 'medium' | 'hard') => {
+      if (!collectionId) return;
+      try {
+        await updateCollection.mutateAsync({
+          id: collectionId,
+          difficulty: value,
+        });
+      } catch {
+        // Global mutation error handler shows toast
+      }
+    },
+    [collectionId, updateCollection],
+  );
+
   const handleAddUrl = useCallback(
     (url: string) => {
       if (!collectionId) return;
@@ -282,6 +315,7 @@ function useCollectionView(projectId: string, collectionId: string | null) {
     handlers: {
       handleRename,
       handleQuestionsPerArticle,
+      handleDifficulty,
       handleAddUrl,
       handleRemove,
       handleRetry,

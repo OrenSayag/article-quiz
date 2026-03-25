@@ -72,7 +72,7 @@ collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
     const { userId } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
     const { url } = ctx.req.valid('json');
-    const { collectionUrl, questionsPerArticle } = await addUrl(userId, collectionId, url);
+    const { collectionUrl, questionsPerArticle, difficulty } = await addUrl(userId, collectionId, url);
 
     // Enqueue generation job
     jobQueue.enqueue(userId, {
@@ -80,6 +80,7 @@ collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
       collectionId,
       url: collectionUrl.url,
       questionsPerArticle,
+      difficulty,
     });
 
     return ctx.json(serializeUrl(collectionUrl), 201);
@@ -114,13 +115,14 @@ collectionUrlsModule.openapi(retryUrlRoute, async (ctx) => {
   try {
     const { userId } = ctx.get('auth');
     const { id } = ctx.req.valid('param');
-    const { collectionUrl, questionsPerArticle } = await retryUrl(userId, id);
+    const { collectionUrl, questionsPerArticle, difficulty } = await retryUrl(userId, id);
 
     jobQueue.enqueue(userId, {
       collectionUrlId: collectionUrl.id,
       collectionId: collectionUrl.collectionId,
       url: collectionUrl.url,
       questionsPerArticle,
+      difficulty,
     });
 
     return ctx.json(serializeUrl(collectionUrl), 200);
@@ -154,7 +156,7 @@ collectionUrlsModule.openapi(regenerateAllRoute, async (ctx) => {
   try {
     const { userId } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
-    const { urls, questionsPerArticle } = await regenerateAll(userId, collectionId);
+    const { urls, questionsPerArticle, difficulty } = await regenerateAll(userId, collectionId);
 
     for (const u of urls) {
       jobQueue.enqueue(userId, {
@@ -162,6 +164,7 @@ collectionUrlsModule.openapi(regenerateAllRoute, async (ctx) => {
         collectionId,
         url: u.url,
         questionsPerArticle,
+        difficulty,
       });
     }
 

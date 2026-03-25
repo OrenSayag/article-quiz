@@ -12,6 +12,7 @@ export interface GenerateQuizJobData {
   collectionId: string;
   url: string;
   questionsPerArticle: number;
+  difficulty: string;
 }
 
 async function updateStatus(
@@ -47,7 +48,7 @@ export async function executeGenerateQuizJob(
   userId: string,
   data: GenerateQuizJobData,
 ) {
-  const { collectionUrlId, collectionId, url, questionsPerArticle } = data;
+  const { collectionUrlId, collectionId, url, questionsPerArticle, difficulty } = data;
 
   try {
     // Step 1: Fetch article
@@ -70,15 +71,15 @@ export async function executeGenerateQuizJob(
     });
 
     // Check cache first
-    const cached = await findCachedQuiz(url, questionsPerArticle);
+    const cached = await findCachedQuiz(url, questionsPerArticle, difficulty);
     let questionCount: number;
 
     if (cached) {
       questionCount = cached.questions.length;
-      logger.info({ url, questionCount }, 'Quiz found in cache');
+      logger.info({ url, questionCount, difficulty }, 'Quiz found in cache');
     } else {
-      const generatedQuestions = await generateQuizQuestions(markdown, questionsPerArticle);
-      const result = await cacheQuiz(url, questionsPerArticle, generatedQuestions);
+      const generatedQuestions = await generateQuizQuestions(markdown, questionsPerArticle, difficulty);
+      const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions);
       questionCount = result.questionCount;
       logger.info({ url, questionCount }, 'Quiz generated and cached');
     }

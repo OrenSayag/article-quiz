@@ -116,33 +116,33 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Users can take a quiz, answer questions, see results, and review answers.
 
 ### Backend
-- [ ] Quiz module: start quiz (snapshot questions, randomize, return attempt)
-- [ ] Quiz module: submit answer
-- [ ] Quiz module: complete quiz (calculate score)
-- [ ] Quiz module: get attempt (for review)
-- [ ] DB migration: `deep_explanations` table
-- [ ] Quiz module: deep explain (Claude API call, cached in `deep_explanations`)
+- [x] Quiz module: start quiz (snapshot questions, randomize, return attempt)
+- [x] Quiz module: submit answer
+- [x] Quiz module: complete quiz (calculate score)
+- [x] Quiz module: get attempt (for review)
+- [x] DB migration: `deep_explanations` table
+- [x] Quiz module: deep explain (Claude API call, cached in `deep_explanations`)
 
 ### Frontend
-- [ ] Create `services/quiz/` (quiz-queries.ts, quiz-types.ts)
-- [ ] Create `QuizPage`:
-  - [ ] Full-screen layout (shell hidden)
-  - [ ] [← Exit] button with confirmation dialog
-  - [ ] Progress bar (X / Y)
-  - [ ] Question display with radio button options
-  - [ ] Answer submission → highlight correct/incorrect + show explanation + source quote
-  - [ ] [Explain] button on wrong answers (skeleton loading → cached deep explanation)
-  - [ ] Prev/Next navigation
-  - [ ] Segmented control: Doc / Quiz toggle
-  - [ ] Doc view: rendered article markdown for current question's source
-  - [ ] [Source] button: open URL in new tab
-  - [ ] [Fullscreen] toggle
-  - [ ] Keyboard shortcuts (1-4, arrows, D, S, F, Esc, Enter, ?)
-  - [ ] [?] keyboard shortcut overlay
-  - [ ] Quiz complete screen (score, per-article breakdown)
-- [ ] Create `QuizReviewPage` (read-only quiz view, all answers visible)
-- [ ] Create `useKeyboardShortcut` hook
-- [ ] Update `CollectionPage` progress pie: calculate from quiz history (weighted average, trend arrow)
+- [x] Create `services/quiz/` (quiz-queries.ts, quiz-types.ts)
+- [x] Create `QuizPage`:
+  - [x] Full-screen layout (shell hidden)
+  - [x] [← Exit] button with confirmation dialog
+  - [x] Progress bar (X / Y)
+  - [x] Question display with radio button options
+  - [x] Answer submission → highlight correct/incorrect + show explanation + source quote
+  - [x] [Explain] button on wrong answers (skeleton loading → cached deep explanation)
+  - [x] Prev/Next navigation
+  - [x] ~~Segmented control: Doc / Quiz toggle~~ (dropped — source quote in answer feedback + link to original is sufficient)
+  - [x] ~~Doc view~~ (dropped — article markdown rendering unreliable, users open source URL instead)
+  - [x] [Source] button: open URL in new tab
+  - [x] [Fullscreen] toggle
+  - [x] Keyboard shortcuts (1-4, arrows, S, F, Esc, Enter, ?)
+  - [x] [?] keyboard shortcut overlay
+  - [x] Quiz complete screen (score, per-article breakdown)
+- [x] Create `QuizReviewPage` (read-only quiz view, all answers visible)
+- [x] Create `useKeyboardShortcut` hook
+- [x] ~~Update `CollectionPage` progress pie~~ (deferred to Phase 4 — depends on quiz history data)
 
 **Deliverable:** Full quiz flow: start → answer → explain → complete → review. Keyboard shortcuts work. Progress pie reflects score history.
 

@@ -47,5 +47,6 @@ export async function addUrl(userId: string, collectionId: string, rawUrl: strin
   return {
     collectionUrl: inserted,
     questionsPerArticle: collection.questionsPerArticle,
+    difficulty: collection.difficulty,
   };
 }

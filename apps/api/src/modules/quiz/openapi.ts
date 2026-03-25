@@ -1,0 +1,138 @@
+import { createRoute } from '@hono/zod-openapi';
+import {
+  collectionIdParamSchema,
+  attemptIdParamSchema,
+  startQuizResponseSchema,
+  submitAnswerRequestSchema,
+  submitAnswerResponseSchema,
+  completeQuizResponseSchema,
+  getAttemptResponseSchema,
+  deepExplainRequestSchema,
+  deepExplainResponseSchema,
+  errorResponseSchema,
+} from './dto.js';
+
+export const startQuizRoute = createRoute({
+  method: 'post',
+  path: '/collections/{collectionId}/quiz/start',
+  request: { params: collectionIdParamSchema },
+  responses: {
+    201: {
+      content: { 'application/json': { schema: startQuizResponseSchema } },
+      description: 'Quiz started',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Collection not found or no generated questions',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Start quiz',
+  description: 'Starts a new quiz attempt for the given collection',
+});
+
+export const submitAnswerRoute = createRoute({
+  method: 'post',
+  path: '/quiz-attempts/{attemptId}/answer',
+  request: {
+    params: attemptIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: submitAnswerRequestSchema } },
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: submitAnswerResponseSchema } },
+      description: 'Answer submitted',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Attempt or question not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Submit answer',
+  description: 'Submits an answer to a question and returns the correct answer',
+});
+
+export const completeQuizRoute = createRoute({
+  method: 'post',
+  path: '/quiz-attempts/{attemptId}/complete',
+  request: { params: attemptIdParamSchema },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: completeQuizResponseSchema } },
+      description: 'Quiz completed',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Attempt not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Complete quiz',
+  description: 'Marks the quiz attempt as completed and calculates the score',
+});
+
+export const getAttemptRoute = createRoute({
+  method: 'get',
+  path: '/quiz-attempts/{attemptId}',
+  request: { params: attemptIdParamSchema },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: getAttemptResponseSchema } },
+      description: 'Attempt details',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Attempt not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Get attempt',
+  description: 'Returns full attempt data with questions and deep explanations',
+});
+
+export const deepExplainRoute = createRoute({
+  method: 'post',
+  path: '/quiz-attempts/{attemptId}/explain',
+  request: {
+    params: attemptIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: deepExplainRequestSchema } },
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: deepExplainResponseSchema } },
+      description: 'Deep explanation generated',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Attempt or question not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Deep explain',
+  description: 'Generates a detailed educational explanation for a question using AI',
+});

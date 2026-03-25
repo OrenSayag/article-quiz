@@ -37,6 +37,7 @@ function serializeCollection(c: {
     projectId: c.projectId,
     name: c.name,
     questionsPerArticle: c.questionsPerArticle,
+    difficulty: c.difficulty as 'easy' | 'medium' | 'hard',
     sortOrder: c.sortOrder,
     createdAt: c.createdAt?.toISOString() ?? new Date().toISOString(),
     updatedAt: c.updatedAt?.toISOString() ?? new Date().toISOString(),

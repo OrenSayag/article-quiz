@@ -4,13 +4,14 @@ import { quizzes, questions } from '../db/schema.js';
 import { hashUrl } from '../utils/url-hash.js';
 import type { GeneratedQuestion } from './claude-client.js';
 
-export async function findCachedQuiz(url: string, questionsPerArticle: number) {
+export async function findCachedQuiz(url: string, questionsPerArticle: number, difficulty: string) {
   const urlHash = hashUrl(url);
 
   const quiz = await db.query.quizzes.findFirst({
     where: and(
       eq(quizzes.urlHash, urlHash),
       eq(quizzes.questionsPerArticle, questionsPerArticle),
+      eq(quizzes.difficulty, difficulty),
     ),
     with: { questions: true },
   });
@@ -21,15 +22,16 @@ export async function findCachedQuiz(url: string, questionsPerArticle: number) {
 export async function cacheQuiz(
   url: string,
   questionsPerArticle: number,
+  difficulty: string,
   generatedQuestions: GeneratedQuestion[],
 ) {
   const urlHash = hashUrl(url);
 
   const [quiz] = await db
     .insert(quizzes)
-    .values({ url, urlHash, questionsPerArticle })
+    .values({ url, urlHash, questionsPerArticle, difficulty })
     .onConflictDoUpdate({
-      target: [quizzes.urlHash, quizzes.questionsPerArticle],
+      target: [quizzes.urlHash, quizzes.questionsPerArticle, quizzes.difficulty],
       set: { generatedAt: new Date() },
     })
     .returning();

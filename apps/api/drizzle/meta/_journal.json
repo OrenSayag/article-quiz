@@ -36,6 +36,13 @@
       "when": 1774423125973,
       "tag": "0004_real_starfox",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1774437238641,
+      "tag": "0005_silent_genesis",
+      "breakpoints": true
     }
   ]
 }

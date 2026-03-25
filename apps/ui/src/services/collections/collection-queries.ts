@@ -43,6 +43,7 @@ export const useUpdateCollection = () => {
       id: string;
       name?: string;
       questionsPerArticle?: number;
+      difficulty?: 'easy' | 'medium' | 'hard';
     }) => apiClient.patch<Collection>(`/collections/${id}`, body),
     onSuccess: (data) => {
       queryClient.invalidateQueries({

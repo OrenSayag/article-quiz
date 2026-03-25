@@ -26,5 +26,6 @@ export async function regenerateAll(userId: string, collectionId: string) {
   return {
     urls,
     questionsPerArticle: collection.questionsPerArticle,
+    difficulty: collection.difficulty,
   };
 }
