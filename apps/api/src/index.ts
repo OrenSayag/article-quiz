@@ -11,6 +11,8 @@ import { health } from './modules/health/index.js';
 import { guest } from './modules/guest/index.js';
 import { projects } from './modules/projects/index.js';
 import { collectionsModule } from './modules/collections/index.js';
+import { collectionUrlsModule } from './modules/collection-urls/index.js';
+import { eventsModule } from './modules/events/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { logger } from './utils/logger.js';
 
@@ -39,6 +41,10 @@ app.use('/projects/*', requireAuth());
 app.route('/projects', projects);
 app.use('/collections/*', requireAuth());
 app.route('/', collectionsModule);
+app.use('/collection-urls/*', requireAuth());
+app.route('/', collectionUrlsModule);
+app.use('/events', requireAuth());
+app.route('/events', eventsModule);
 
 // Auth.js built-in routes (handles /api/auth/session, /api/auth/callback, etc.)
 app.use('/auth/*', authHandler());

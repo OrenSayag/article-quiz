@@ -1,0 +1,62 @@
+import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { SSEClient } from './sse-client';
+import type { CollectionUrl } from '@/services/collection-urls';
+
+interface UrlStatusEvent {
+  collectionId: string;
+  urlId: string;
+  status: string;
+  title?: string;
+  questionCount?: number;
+  errorMessage?: string;
+}
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+export function useSSESync() {
+  const queryClient = useQueryClient();
+  const clientRef = useRef<SSEClient | null>(null);
+
+  useEffect(() => {
+    const client = new SSEClient();
+    clientRef.current = client;
+
+    const removeHandler = client.onEvent((eventType, data) => {
+      if (eventType === 'url_status_changed') {
+        const event = data as UrlStatusEvent;
+
+        // Targeted cache update
+        queryClient.setQueryData<CollectionUrl[]>(
+          ['collection-urls', event.collectionId],
+          (old) => {
+            if (!old) return old;
+            return old.map((u) =>
+              u.id === event.urlId
+                ? {
+                    ...u,
+                    status: event.status as CollectionUrl['status'],
+                    title: event.title ?? u.title,
+                    questionCount: event.questionCount ?? u.questionCount,
+                    errorMessage: event.errorMessage ?? null,
+                  }
+                : u,
+            );
+          },
+        );
+      }
+
+      if (eventType === 'collection_status_changed') {
+        // Invalidate collections to refresh any computed status
+        queryClient.invalidateQueries({ queryKey: ['collections'] });
+      }
+    });
+
+    client.connect(`${API_BASE}/events`);
+
+    return () => {
+      removeHandler();
+      client.disconnect();
+    };
+  }, [queryClient]);
+}

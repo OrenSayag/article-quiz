@@ -14,6 +14,8 @@ const env = cleanEnv(process.env, {
   AUTH_RATE_LIMIT_WINDOW_MS: num({ default: 900000 }),
   AUTH_RATE_LIMIT_MAX_REQUESTS: num({ default: 10 }),
   SESSION_MAX_AGE_SECONDS: num({ default: 30 * 24 * 60 * 60 }),
+  JINA_API_KEY: str({ default: '' }),
+  ANTHROPIC_API_KEY: str({ default: '' }),
 });
 
 export const config = {
@@ -41,5 +43,11 @@ export const config = {
   authRateLimit: {
     windowMs: env.AUTH_RATE_LIMIT_WINDOW_MS,
     maxRequests: env.AUTH_RATE_LIMIT_MAX_REQUESTS,
+  },
+  jina: {
+    apiKey: env.JINA_API_KEY,
+  },
+  anthropic: {
+    apiKey: env.ANTHROPIC_API_KEY,
   },
 };

@@ -164,7 +164,6 @@ export const questions = pgTable(
     explanation: text('explanation').notNull(),
     sourceQuote: text('source_quote').notNull(),
     sourceUrl: text('source_url').notNull(),
-    sortOrder: integer('sort_order').notNull().default(0),
   },
   (table) => [
     index('questions_quiz_id_idx').on(table.quizId),

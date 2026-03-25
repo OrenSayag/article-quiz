@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useSSESync } from '@/services/events/use-sse-sync';
 
 interface AuthContextValue {
   user: User;
@@ -57,9 +58,15 @@ export default function AuthenticatedLayout() {
 
   return (
     <AuthContext value={contextValue}>
+      <SSESyncBridge />
       <Outlet />
     </AuthContext>
   );
+}
+
+function SSESyncBridge() {
+  useSSESync();
+  return null;
 }
 
 function useAuthCheck() {

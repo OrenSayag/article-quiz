@@ -1,0 +1,104 @@
+import { eq } from 'drizzle-orm';
+import { db } from '../db/index.js';
+import { collectionUrls, collections } from '../db/schema.js';
+import { fetchArticle } from './jina-reader.js';
+import { generateQuizQuestions } from './claude-client.js';
+import { findCachedQuiz, cacheQuiz } from './quiz-cache.js';
+import { eventBus } from './event-bus.js';
+import { logger } from '../utils/logger.js';
+
+export interface GenerateQuizJobData {
+  collectionUrlId: string;
+  collectionId: string;
+  url: string;
+  questionsPerArticle: number;
+}
+
+async function updateStatus(
+  urlId: string,
+  status: string,
+  extra: Record<string, unknown> = {},
+) {
+  await db
+    .update(collectionUrls)
+    .set({ status, ...extra })
+    .where(eq(collectionUrls.id, urlId));
+}
+
+function resolveCollectionStatus(statuses: string[]): string {
+  if (statuses.length === 0) return 'empty';
+  if (statuses.every((s) => s === 'generated')) return 'ready';
+  if (statuses.some((s) => ['processing', 'fetching', 'generating'].includes(s))) return 'generating';
+  if (statuses.some((s) => s === 'error') && statuses.some((s) => s === 'generated')) return 'partial';
+  return 'error';
+}
+
+async function emitCollectionStatus(userId: string, collectionId: string) {
+  const urls = await db.query.collectionUrls.findMany({
+    where: eq(collectionUrls.collectionId, collectionId),
+    columns: { status: true },
+  });
+
+  const status = resolveCollectionStatus(urls.map((u) => u.status));
+  eventBus.emitCollectionStatusChanged({ userId, collectionId, status });
+}
+
+export async function executeGenerateQuizJob(
+  userId: string,
+  data: GenerateQuizJobData,
+) {
+  const { collectionUrlId, collectionId, url, questionsPerArticle } = data;
+
+  try {
+    // Step 1: Fetch article
+    await updateStatus(collectionUrlId, 'fetching');
+    eventBus.emitUrlStatusChanged({
+      userId, collectionId, urlId: collectionUrlId, status: 'fetching',
+    });
+
+    const { markdown, title } = await fetchArticle(url);
+
+    await updateStatus(collectionUrlId, 'fetching', {
+      title,
+      articleMarkdown: markdown,
+    });
+
+    // Step 2: Generate quiz
+    await updateStatus(collectionUrlId, 'generating');
+    eventBus.emitUrlStatusChanged({
+      userId, collectionId, urlId: collectionUrlId, status: 'generating', title,
+    });
+
+    // Check cache first
+    const cached = await findCachedQuiz(url, questionsPerArticle);
+    let questionCount: number;
+
+    if (cached) {
+      questionCount = cached.questions.length;
+      logger.info({ url, questionCount }, 'Quiz found in cache');
+    } else {
+      const generatedQuestions = await generateQuizQuestions(markdown, questionsPerArticle);
+      const result = await cacheQuiz(url, questionsPerArticle, generatedQuestions);
+      questionCount = result.questionCount;
+      logger.info({ url, questionCount }, 'Quiz generated and cached');
+    }
+
+    // Step 3: Mark as generated
+    await updateStatus(collectionUrlId, 'generated');
+    eventBus.emitUrlStatusChanged({
+      userId, collectionId, urlId: collectionUrlId, status: 'generated', title, questionCount,
+    });
+  } catch (error) {
+    const rawMessage = error instanceof Error ? error.message : 'Unknown error';
+    logger.error({ error, url, collectionUrlId }, 'Quiz generation failed');
+    const errorMessage = 'Failed to generate quiz. Please try again later.';
+
+    await updateStatus(collectionUrlId, 'error', { errorMessage });
+    eventBus.emitUrlStatusChanged({
+      userId, collectionId, urlId: collectionUrlId, status: 'error', errorMessage,
+    });
+  }
+
+  // Always emit collection status after a URL completes
+  await emitCollectionStatus(userId, collectionId);
+}

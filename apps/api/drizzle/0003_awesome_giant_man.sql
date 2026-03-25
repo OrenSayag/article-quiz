@@ -1,0 +1,1 @@
+ALTER TABLE "questions" DROP COLUMN "sort_order";

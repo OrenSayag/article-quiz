@@ -75,37 +75,37 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Users can add URLs to collections and see quizzes auto-generate.
 
 ### Backend
-- [ ] Collection URLs module: list URLs with statuses
-- [ ] Collection URLs module: add URL (format validation, duplicate check)
-- [ ] Collection URLs module: remove URL
-- [ ] Collection URLs module: retry failed generation
-- [ ] Collection URLs module: regenerate all
-- [ ] In-process job queue (`services/job-queue.ts`)
-- [ ] Job: Jina Reader API integration (fetch article markdown)
-- [ ] Job: Claude API integration (generate quiz questions from markdown)
-- [ ] Quiz generation prompt (multiple choice, source quotes, explanations)
-- [ ] Quiz cache: check `quizzes` table by URL hash before generating
-- [ ] Job: update `collection_url` status on completion/failure
-- [ ] Collection status derivation (computed from URL statuses)
-- [ ] SSE endpoint (`/api/events`) — user-scoped event stream
-- [ ] Emit `url_status_changed` and `collection_status_changed` events
+- [x] Collection URLs module: list URLs with statuses
+- [x] Collection URLs module: add URL (format validation, duplicate check)
+- [x] Collection URLs module: remove URL
+- [x] Collection URLs module: retry failed generation
+- [x] Collection URLs module: regenerate all
+- [x] In-process job queue (`services/job-queue.ts`)
+- [x] Job: Jina Reader API integration (fetch article markdown)
+- [x] Job: Claude API integration (generate quiz questions from markdown)
+- [x] Quiz generation prompt (multiple choice, source quotes, explanations)
+- [x] Quiz cache: check `quizzes` table by URL hash before generating
+- [x] Job: update `collection_url` status on completion/failure
+- [x] Collection status derivation (computed from URL statuses)
+- [x] SSE endpoint (`/api/events`) — user-scoped event stream
+- [x] Emit `url_status_changed` and `collection_status_changed` events
 
 ### Frontend
-- [ ] Create `services/collection-urls/` (collection-url-queries.ts, collection-url-types.ts)
-- [ ] Create `services/events/sse-client.ts` (SSE connection manager)
-- [ ] SSE → React Query invalidation bridge in `AuthenticatedLayout`
-- [ ] Complete `CollectionPage`:
-  - [ ] URL add input with inline validation (format, duplicate)
-  - [ ] Optimistic URL add (appears immediately with ⏳)
-  - [ ] URL list with status icons (✅ generated + count, ⏳ generating, ❌ error + retry)
-  - [ ] URL remove with undo toast (5s)
-  - [ ] URL search/filter input with count label
-  - [ ] Virtual scrolling for 30+ URLs
-  - [ ] Questions per article dropdown
-  - [ ] Regenerate All button
-  - [ ] Collection status label in header (generating/ready/partial/error)
-  - [ ] Progress pie placeholder (shows "Not started" — no quiz data yet)
-  - [ ] Start Quiz button (disabled until `ready`)
+- [x] Create `services/collection-urls/` (collection-url-queries.ts, collection-url-types.ts)
+- [x] Create `services/events/sse-client.ts` (SSE connection manager)
+- [x] SSE → React Query invalidation bridge in `AuthenticatedLayout`
+- [x] Complete `CollectionPage`:
+  - [x] URL add input with inline validation (format, duplicate)
+  - [x] Optimistic URL add (appears immediately with ⏳)
+  - [x] URL list with status icons (✅ generated + count, ⏳ generating, ❌ error + retry)
+  - [x] URL remove with undo toast (5s)
+  - [x] URL search/filter input with count label
+  - [x] Virtual scrolling for 30+ URLs
+  - [x] Questions per article dropdown
+  - [x] Regenerate All button
+  - [x] Collection status label in header (generating/ready/partial/error)
+  - [x] Progress pie placeholder (shows "Not started" — no quiz data yet)
+  - [x] Start Quiz button (disabled until `ready`)
 
 **Deliverable:** Users add URLs, see real-time generation progress via SSE, view generated question counts per URL. Full URL management (add/remove/retry/regenerate). Collection shows computed status.
 
