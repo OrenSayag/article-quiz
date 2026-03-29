@@ -318,6 +318,38 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 
 ---
 
+## Phase 11 — BullMQ + Redis Job Queue
+
+**Goal:** Replace the in-process job queue with BullMQ + Redis for durability, concurrency control, and crash resilience.
+
+### Backend
+- [ ] Install `bullmq` and `ioredis` dependencies
+- [ ] Redis connection config (`services/redis.ts`) — read `REDIS_URL` from env
+- [ ] Create BullMQ queue definitions (`services/queue/queues.ts`):
+  - [ ] `fetch-article` queue (Jina Reader fetch)
+  - [ ] `generate-quiz` queue (Claude API generation)
+  - [ ] `check-collection-completion` queue (status derivation + notifications)
+- [ ] Create BullMQ workers (`services/queue/workers/`):
+  - [ ] `fetch-article.worker.ts` — migrate existing Jina fetch logic from job-queue.ts
+  - [ ] `generate-quiz.worker.ts` — migrate existing Claude generation logic
+  - [ ] `check-completion.worker.ts` — migrate collection completion check + notification creation
+- [ ] Configure retry strategies: 3 retries with exponential backoff per job type
+- [ ] Configure concurrency: parallel across users, sequential per-user URL processing
+- [ ] Wire `add-url`, `import-urls`, `retry-generation`, `regenerate-all` to enqueue BullMQ jobs instead of in-process queue
+- [ ] Preserve SSE event emission from workers (`url_status_changed`, `collection_status_changed`)
+- [ ] Remove old in-process job queue (`services/job-queue.ts`)
+- [ ] Add BullMQ dashboard route (Bull Board) behind admin auth for job monitoring
+- [ ] Graceful shutdown: drain queues on SIGTERM
+- [ ] Add `REDIS_URL` to env config and `.env.example`
+
+### Infrastructure
+- [ ] Provision Redis instance (Upstash via Vercel Marketplace or self-hosted)
+- [ ] Add `REDIS_URL` environment variable to Vercel project
+
+**Deliverable:** Quiz generation pipeline survives server restarts, supports concurrent processing with per-user ordering, and has visibility into job status via Bull Board. No user-facing changes — same SSE events, same API contracts.
+
+---
+
 ## Phase Summary
 
 | Phase | Feature | Backend | Frontend | Depends On |
@@ -333,16 +365,18 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 | 8 | Offline Resilience | Sync endpoint | localStorage + offline UX | 3 |
 | 9 | Chat | Chat API + Claude tools | Chat panel + feature flag | 2 |
 | 10 | Guest Polish | Cleanup cron + migration | Guest UX restrictions + banner | 7 |
+| 11 | BullMQ + Redis Queue | BullMQ workers + Redis | Bull Board (admin) | 2 |
 
 ### Parallel Tracks
 
-Phases 5, 6, 8, 9 can run in parallel once their dependencies are met:
+Phases 5, 6, 8, 9, 11 can run in parallel once their dependencies are met:
 
 ```
 Phase 0 → Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 7 → Phase 10
                          ↓         ↓
                      Phase 5    Phase 8
                      Phase 6    Phase 9
+                     Phase 11
 ```
 
 ### Critical Path
