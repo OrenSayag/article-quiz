@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Link2, FileQuestion, RefreshCw } from 'lucide-react';
+import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,8 @@ import { InlineEdit } from '@/components/inline-edit';
 import { UrlAddInput } from '@/components/url-add-input';
 import { UrlList } from '@/components/url-list';
 import { useCollections, useUpdateCollection } from '@/services/collections';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   useCollectionUrls,
   useAddUrl,
@@ -21,6 +23,7 @@ import {
   type CollectionUrl,
   type CollectionStatus,
 } from '@/services/collection-urls';
+import { useStats } from '@/services/history';
 
 export default function CollectionPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -33,14 +36,7 @@ export default function CollectionPage() {
   );
 
   if (!collectionId) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-        <Link2 className="h-10 w-10 text-muted-foreground/40" />
-        <p className="text-sm text-muted-foreground">
-          {t('collection.selectOrCreate')}
-        </p>
-      </div>
-    );
+    return <ProjectOverview />;
   }
 
   if (!collection) {
@@ -179,6 +175,54 @@ function CollectionStatusBadge({ status }: { status: CollectionStatus }) {
   };
 
   return <Badge variant={variants[status]}>{labels[status]}</Badge>;
+}
+
+function ProjectOverview() {
+  const { t } = useTranslation();
+  const { data: stats, isLoading } = useStats();
+
+  const cards = [
+    {
+      label: t('dashboard.stats.quizzesTaken'),
+      value: stats?.quizzesTaken.toString() ?? '0',
+      icon: BookOpen,
+    },
+    {
+      label: t('dashboard.stats.averageScore'),
+      value: stats?.averageScore !== null && stats?.averageScore !== undefined
+        ? `${stats.averageScore}%`
+        : t('dashboard.stats.noData'),
+      icon: Target,
+    },
+    {
+      label: t('dashboard.stats.collections'),
+      value: stats?.collectionCount.toString() ?? '0',
+      icon: FolderOpen,
+    },
+  ];
+
+  return (
+    <div className="mx-auto max-w-lg space-y-6 py-8">
+      <div className="grid grid-cols-3 gap-4">
+        {cards.map((card) => (
+          <Card key={card.label}>
+            <CardContent className="flex flex-col items-center gap-1 py-4">
+              <card.icon className="h-5 w-5 text-muted-foreground" />
+              {isLoading ? (
+                <Skeleton className="h-7 w-12" />
+              ) : (
+                <span className="text-xl font-bold text-foreground">{card.value}</span>
+              )}
+              <span className="text-center text-xs text-muted-foreground">{card.label}</span>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <p className="text-center text-sm text-muted-foreground">
+        {t('collection.selectOrCreate')}
+      </p>
+    </div>
+  );
 }
 
 function deriveCollectionStatus(urls: CollectionUrl[]): CollectionStatus {

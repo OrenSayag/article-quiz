@@ -14,6 +14,7 @@ import { collectionsModule } from './modules/collections/index.js';
 import { collectionUrlsModule } from './modules/collection-urls/index.js';
 import { eventsModule } from './modules/events/index.js';
 import { quizModule } from './modules/quiz/index.js';
+import { historyModule } from './modules/history/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { logger } from './utils/logger.js';
 
@@ -48,6 +49,9 @@ app.use('/events', requireAuth());
 app.route('/events', eventsModule);
 app.use('/quiz-attempts/*', requireAuth());
 app.route('/', quizModule);
+app.use('/history/*', requireAuth());
+app.use('/history', requireAuth());
+app.route('/', historyModule);
 
 // Auth.js built-in routes (handles /api/auth/session, /api/auth/callback, etc.)
 app.use('/auth/*', authHandler());

@@ -1,6 +1,6 @@
 import Markdown from 'react-markdown';
 import { useParams, useNavigate } from 'react-router';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
@@ -35,6 +35,16 @@ export default function QuizReviewPage() {
     handlers,
   } = useQuizReview(attemptId!);
 
+  const exitUrl = '/history';
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') navigate(exitUrl);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigate, exitUrl]);
+
   if (isLoading || !attempt) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -60,7 +70,7 @@ export default function QuizReviewPage() {
             variant="ghost"
             size="icon"
             className="shrink-0"
-            onClick={() => navigate(`/projects/${projectId}/collections/${collectionId}`)}
+            onClick={() => navigate(exitUrl)}
           >
             <X className="h-5 w-5" />
           </Button>
@@ -266,6 +276,15 @@ function useQuizReview(attemptId: string) {
     },
     [attempt, deepExplanations, deepExplain],
   );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') goNext();
+      else if (e.key === 'ArrowLeft') goPrev();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [goNext, goPrev]);
 
   return {
     attempt,

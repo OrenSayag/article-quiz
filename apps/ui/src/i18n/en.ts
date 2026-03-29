@@ -153,7 +153,19 @@ export const en = {
   'collection.difficulty_medium': 'Medium',
   'collection.difficulty_hard': 'Hard',
   'history.title': 'Quiz History',
-  'history.placeholder': 'Coming soon',
+  'history.empty': 'No quizzes completed yet.',
+  'history.emptyGuest': 'Take a quiz to see your history here.',
+  'history.filterAll': 'All Collections',
+  'history.score': '{{score}}/{{total}}',
+  'history.review': 'Review',
+  'history.attempts_one': '{{count}} attempt',
+  'history.attempts_other': '{{count}} attempts',
+
+  // Dashboard stats
+  'dashboard.stats.quizzesTaken': 'Quizzes Taken',
+  'dashboard.stats.averageScore': 'Average Score',
+  'dashboard.stats.collections': 'Collections Quizzed',
+  'dashboard.stats.noData': '-',
   'onboarding.title': 'Welcome',
   'onboarding.placeholder': 'Onboarding — coming soon',
   // Quiz

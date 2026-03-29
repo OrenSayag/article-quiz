@@ -153,24 +153,21 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Users can view past quiz attempts and see progress on the dashboard.
 
 ### Backend
-- [ ] History module: list completed attempts grouped by collection
-- [ ] History module: dashboard stats (quizzes taken, avg score, collection count)
-- [ ] History module: score trend data (for sparkline)
+- [x] History module: list completed attempts grouped by collection
+- [x] History module: dashboard stats (quizzes taken, avg score, collection count)
+- [ ] ~~History module: score trend data (for sparkline)~~ — removed, no chart
 
 ### Frontend
-- [ ] Create `services/history/` (history-queries.ts, history-types.ts)
-- [ ] Install sparkline dependency (`recharts` or `@visx/sparkline`)
-- [ ] Create `HistoryPage`:
-  - [ ] Sparkline trend chart at top
-  - [ ] Attempts grouped by collection (expandable sections)
-  - [ ] Each entry: score %, date, [Review] button
-  - [ ] Filter dropdown by collection
-  - [ ] Empty state (authenticated vs guest)
-- [ ] Update `DashboardPage`:
-  - [ ] Progress stat cards (quizzes taken, avg score, collection count)
-  - [ ] Remove existing placeholder content
+- [x] Create `services/history/` (history-queries.ts, history-types.ts)
+- [x] Create `HistoryPage`:
+  - [x] Attempts grouped by collection (expandable sections)
+  - [x] Each entry: score %, date, [Review] button
+  - [x] Filter dropdown by collection
+  - [x] Empty state (authenticated vs guest)
+- [x] Update collection page empty state with stats cards:
+  - [x] Progress stat cards (quizzes taken, avg score, collection count)
 
-**Deliverable:** Users see quiz history with trend visualization. Dashboard shows real progress stats.
+**Deliverable:** Users see quiz history with trend visualization. Collection overview shows real progress stats.
 
 ---
 
