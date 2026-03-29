@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import type { AuthContext } from '../../middleware/require-auth.js';
-import { eventBus, type UrlStatusChangedEvent, type CollectionStatusChangedEvent } from '../../services/event-bus.js';
+import { eventBus, type UrlStatusChangedEvent, type CollectionStatusChangedEvent, type NotificationCreatedEvent } from '../../services/event-bus.js';
 import { logger } from '../../utils/logger.js';
 
 type Variables = {
@@ -34,8 +34,18 @@ eventsModule.get('/', async (ctx) => {
       }).catch(() => {});
     };
 
+    const onNotification = (event: NotificationCreatedEvent) => {
+      if (event.userId !== userId) return;
+      stream.writeSSE({
+        event: 'notification_created',
+        data: JSON.stringify(event.notification),
+        id: String(++id),
+      }).catch(() => {});
+    };
+
     const removeUrlListener = eventBus.onUrlStatusChanged(onUrlStatus);
     const removeCollectionListener = eventBus.onCollectionStatusChanged(onCollectionStatus);
+    const removeNotificationListener = eventBus.onNotificationCreated(onNotification);
 
     logger.debug({ userId }, 'SSE client connected');
 
@@ -52,6 +62,7 @@ eventsModule.get('/', async (ctx) => {
       clearInterval(heartbeat);
       removeUrlListener();
       removeCollectionListener();
+      removeNotificationListener();
       logger.debug({ userId }, 'SSE client disconnected');
     });
 

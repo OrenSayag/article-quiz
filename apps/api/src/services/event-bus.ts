@@ -16,6 +16,18 @@ export interface CollectionStatusChangedEvent {
   status: string;
 }
 
+export interface NotificationCreatedEvent {
+  userId: string;
+  notification: {
+    id: string;
+    type: string;
+    message: string;
+    linkTo: string;
+    read: boolean;
+    createdAt: string;
+  };
+}
+
 class AppEventBus extends EventEmitter {
   emitUrlStatusChanged(event: UrlStatusChangedEvent) {
     this.emit('url_status_changed', event);
@@ -23,6 +35,10 @@ class AppEventBus extends EventEmitter {
 
   emitCollectionStatusChanged(event: CollectionStatusChangedEvent) {
     this.emit('collection_status_changed', event);
+  }
+
+  emitNotificationCreated(event: NotificationCreatedEvent) {
+    this.emit('notification_created', event);
   }
 
   onUrlStatusChanged(handler: (event: UrlStatusChangedEvent) => void) {
@@ -33,6 +49,11 @@ class AppEventBus extends EventEmitter {
   onCollectionStatusChanged(handler: (event: CollectionStatusChangedEvent) => void) {
     this.on('collection_status_changed', handler);
     return () => this.off('collection_status_changed', handler);
+  }
+
+  onNotificationCreated(handler: (event: NotificationCreatedEvent) => void) {
+    this.on('notification_created', handler);
+    return () => this.off('notification_created', handler);
   }
 }
 

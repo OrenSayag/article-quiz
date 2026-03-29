@@ -1,12 +1,8 @@
 import { Link, useLocation } from 'react-router';
-import { Home, Clock, MessageSquare, Settings, Bell } from 'lucide-react';
+import { Home, Clock, MessageSquare, Settings } from 'lucide-react';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
-
-interface AppRailProps {
-  unreadCount?: number;
-}
 
 const railItems = [
   { href: '/', icon: Home, titleKey: 'nav.home' },
@@ -17,7 +13,7 @@ const railItems = [
   { href: '/settings', icon: Settings, titleKey: 'nav.settings' },
 ];
 
-export function AppRail({ unreadCount = 0 }: AppRailProps) {
+export function AppRail() {
   const location = useLocation();
   const { t } = useTranslation();
 
@@ -45,15 +41,6 @@ export function AppRail({ unreadCount = 0 }: AppRailProps) {
           </Link>
         );
       })}
-
-      <div className="flex-1" />
-
-      <div className="relative flex h-10 w-10 items-center justify-center">
-        <Bell className="h-5 w-5 text-sidebar-foreground/60" />
-        {unreadCount > 0 && (
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive" />
-        )}
-      </div>
     </nav>
   );
 }

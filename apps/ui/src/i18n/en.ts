@@ -228,6 +228,13 @@ export const en = {
   'import.submit': 'Import',
   'import.importing': 'Importing...',
 
+  // Notifications
+  'notifications.title': 'Notifications',
+  'notifications.empty': 'No notifications',
+  'notifications.markAllRead': 'Mark all read',
+  'notifications.today': 'Today',
+  'notifications.earlier': 'Earlier',
+
   // Templates
   'templates.title': 'Quick Start Templates',
   'templates.articles_one': '{{count}} article',

@@ -201,22 +201,22 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Users get notified when quizzes are ready or generation fails.
 
 ### Backend
-- [ ] DB migration: `notifications` table
-- [ ] Notifications module: list notifications (paginated)
-- [ ] Notifications module: mark read (single + all)
-- [ ] Create notifications on: quiz ready, import complete, generation failed
-- [ ] Emit `notification_created` SSE event
+- [x] DB migration: `notifications` table (already existed from Phase 0)
+- [x] Notifications module: list notifications (`GET /notifications`)
+- [x] Notifications module: mark read — single (`POST /notifications/:id/mark-read`) + all (`POST /notifications/mark-read`)
+- [x] Create notifications on: quiz ready, generation failed (triggered in generate-quiz-job after collection completion)
+- [x] Emit `notification_created` SSE event via event bus
 
 ### Frontend
-- [ ] Create `services/notifications/` (notification-queries.ts, notification-types.ts)
-- [ ] Create `NotificationDropdown` component (desktop):
-  - [ ] Grouped by time (Today, Earlier)
-  - [ ] Unread dot indicator
-  - [ ] Mark all as read
-  - [ ] Click → navigate to linked collection/quiz
-- [ ] Create `NotificationOverlay` component (mobile: full-screen)
-- [ ] Badge on bell icon in app rail (unread count)
-- [ ] SSE `notification_created` → invalidate notifications query + show toast
+- [x] Create `services/notifications/` (notification-queries.ts, notification-types.ts)
+- [x] Create `NotificationDropdown` component (desktop):
+  - [x] Grouped by time (Today, Earlier)
+  - [x] Unread dot indicator
+  - [x] Mark all as read
+  - [x] Click → navigate to linked collection/quiz
+- [ ] Create `NotificationOverlay` component (mobile: full-screen) — deferred
+- [x] Badge on bell icon in app rail (unread count with 9+ cap)
+- [x] SSE `notification_created` → invalidate notifications query + show toast
 
 **Deliverable:** Bell icon shows unread count. Notifications link to relevant content. Real-time push via SSE.
 

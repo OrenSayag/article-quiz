@@ -5,6 +5,7 @@ import { fetchArticle } from './jina-reader.js';
 import { generateQuizQuestions } from './claude-client.js';
 import { findCachedQuiz, cacheQuiz } from './quiz-cache.js';
 import { eventBus } from './event-bus.js';
+import { createNotification } from './create-notification.js';
 import { logger } from '../utils/logger.js';
 
 export interface GenerateQuizJobData {
@@ -102,4 +103,44 @@ export async function executeGenerateQuizJob(
 
   // Always emit collection status after a URL completes
   await emitCollectionStatus(userId, collectionId);
+
+  // Create notification if all URLs in collection are resolved
+  await checkCollectionCompletion(userId, collectionId);
+}
+
+async function checkCollectionCompletion(userId: string, collectionId: string) {
+  const urls = await db.query.collectionUrls.findMany({
+    where: eq(collectionUrls.collectionId, collectionId),
+    columns: { status: true },
+  });
+
+  const statuses = urls.map((u) => u.status);
+  const hasProcessing = statuses.some((s) => ['processing', 'fetching', 'generating'].includes(s));
+  if (hasProcessing) return; // Still in progress
+
+  const collection = await db.query.collections.findFirst({
+    where: eq(collections.id, collectionId),
+    columns: { name: true, projectId: true },
+  });
+  if (!collection) return;
+
+  const linkTo = `/projects/${collection.projectId}/collections/${collectionId}`;
+  const allGenerated = statuses.every((s) => s === 'generated');
+  const hasErrors = statuses.some((s) => s === 'error');
+
+  if (allGenerated) {
+    await createNotification({
+      userId,
+      type: 'quiz_ready',
+      message: `${collection.name} quiz ready — ${urls.length} articles`,
+      linkTo,
+    });
+  } else if (hasErrors) {
+    await createNotification({
+      userId,
+      type: 'generation_failed',
+      message: `Quiz generation failed for ${collection.name}`,
+      linkTo,
+    });
+  }
 }

@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { SSEClient } from './sse-client';
 import type { CollectionUrl } from '@/services/collection-urls';
+import type { Notification } from '@/services/notifications';
 
 interface UrlStatusEvent {
   collectionId: string;
@@ -47,8 +49,13 @@ export function useSSESync() {
       }
 
       if (eventType === 'collection_status_changed') {
-        // Invalidate collections to refresh any computed status
         queryClient.invalidateQueries({ queryKey: ['collections'] });
+      }
+
+      if (eventType === 'notification_created') {
+        const notification = data as Notification;
+        queryClient.invalidateQueries({ queryKey: ['notifications'] });
+        toast(notification.message);
       }
     });
 

@@ -228,6 +228,13 @@ export const he: Record<TranslationKey, string> = {
   'import.submit': 'ייבוא',
   'import.importing': 'מייבא...',
 
+  // Notifications
+  'notifications.title': 'התראות',
+  'notifications.empty': 'אין התראות',
+  'notifications.markAllRead': 'סמן הכל כנקרא',
+  'notifications.today': 'היום',
+  'notifications.earlier': 'קודם',
+
   // Templates
   'templates.title': 'תבניות להתחלה מהירה',
   'templates.articles_one': 'מאמר {{count}}',

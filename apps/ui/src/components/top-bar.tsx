@@ -1,4 +1,5 @@
 import { ChevronDown, Plus, LogOut, Settings, Menu, Lock } from 'lucide-react';
+import { NotificationDropdown } from '@/components/notification-dropdown';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -158,7 +159,9 @@ export function TopBar({
           )}
         </div>
 
-        <DropdownMenu>
+        <div className="flex items-center gap-1">
+          <NotificationDropdown />
+          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
               <Avatar className="h-8 w-8">
@@ -178,6 +181,7 @@ export function TopBar({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </header>
 
       {/* Create Project Dialog */}
