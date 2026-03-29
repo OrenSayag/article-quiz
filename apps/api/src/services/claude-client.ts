@@ -60,6 +60,12 @@ Each question must:
 - Include an exact quote from the article that supports the correct answer
 - Cover different parts of the article (don't cluster questions around one section)
 
+IMPORTANT — answer length bias:
+- Users instinctively pick the longest answer option as correct, and it often IS correct. You MUST counteract this.
+- Make ALL four options similar in length and detail. If the correct answer is long, make the wrong answers equally long. If the correct answer is short, keep the wrong answers short too.
+- Do NOT make the correct answer more specific or detailed than the distractors — this is a dead giveaway.
+- Vary which position (0-3) holds the correct answer across questions — do not cluster correct answers in one position.
+
 Output ONLY valid JSON matching this schema:
 {
   "questions": [

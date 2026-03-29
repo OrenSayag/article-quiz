@@ -54,15 +54,14 @@ export async function startQuiz(userId: string, collectionId: string) {
     throw new NotFoundException('No generated questions available for this collection');
   }
 
-  // Build url-to-hash lookup for matching questions to source URLs
-  const hashToUrl = new Map<string, string>();
-  for (const u of urls) {
-    hashToUrl.set(hashUrl(u.url), u.url);
-  }
+  // Index quizzes by urlHash for ordered lookup
+  const quizByHash = new Map(quizRows.map((q) => [q.urlHash, q]));
 
+  // Build questions in URL order (collection_urls insertion order)
   const allQuestions: QuestionSnapshot[] = [];
-  for (const quiz of quizRows) {
-    const sourceUrl = hashToUrl.get(quiz.urlHash) ?? quiz.url;
+  for (const u of urls) {
+    const quiz = quizByHash.get(hashUrl(u.url));
+    if (!quiz) continue;
     for (const q of quiz.questions) {
       allQuestions.push({
         id: q.id,
@@ -71,12 +70,21 @@ export async function startQuiz(userId: string, collectionId: string) {
         correctIndex: q.correctIndex,
         explanation: q.explanation,
         sourceQuote: q.sourceQuote,
-        sourceUrl,
+        sourceUrl: u.url,
       });
     }
   }
 
-  const shuffledQuestions = shuffleArray(allQuestions);
+  // Shuffle answer options within each question (not question order)
+  const questionsWithShuffledOptions = allQuestions.map((q) => {
+    const indexedOptions = q.options.map((opt, i) => ({ opt, wasCorrect: i === q.correctIndex }));
+    const shuffled = shuffleArray(indexedOptions);
+    return {
+      ...q,
+      options: shuffled.map((o) => o.opt),
+      correctIndex: shuffled.findIndex((o) => o.wasCorrect),
+    };
+  });
 
   // Build articles map for doc view
   const articles: Record<string, { title: string | null; markdown: string | null }> = {};
@@ -89,9 +97,9 @@ export async function startQuiz(userId: string, collectionId: string) {
     .values({
       userId,
       collectionId,
-      questionsSnapshot: shuffledQuestions,
+      questionsSnapshot: questionsWithShuffledOptions,
       answers: [],
-      total: shuffledQuestions.length,
+      total: questionsWithShuffledOptions.length,
       status: 'in_progress',
     })
     .returning();
