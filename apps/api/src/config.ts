@@ -6,7 +6,6 @@ const env = cleanEnv(process.env, {
   AUTH_SECRET: str(),
   AUTH_URL: str(),
   FRONTEND_URL: str(),
-  PORT: num(),
   NODE_ENV: str({ default: 'development' }),
   LOG_LEVEL: str({ default: 'info' }),
   RATE_LIMIT_WINDOW_MS: num({ default: 900000 }),
@@ -28,7 +27,6 @@ export const config = {
     sessionMaxAgeSeconds: env.SESSION_MAX_AGE_SECONDS,
   },
   server: {
-    port: env.PORT,
     frontendUrl: env.FRONTEND_URL,
     internalUrl: env.AUTH_URL,
     isProduction: env.NODE_ENV === 'production',
