@@ -215,6 +215,28 @@ export const he: Record<TranslationKey, string> = {
   'review.backToCollection': 'חזרה לאוסף',
   'review.loading': 'טוען סקירה...',
 
+  // Import
+  'import.title': 'ייבוא קישורים',
+  'import.newCollection': 'אוסף חדש',
+  'import.existingCollection': 'אוסף קיים',
+  'import.selectCollection': 'בחר אוסף',
+  'import.urls': 'קישורים',
+  'import.urlsPlaceholder': 'הדבק קישורים כאן, אחד בכל שורה...',
+  'import.dragDrop': 'או גרור קובץ לכאן',
+  'import.urlCount_one': 'קישור {{count}} תקין',
+  'import.urlCount_other': '{{count}} קישורים תקינים',
+  'import.submit': 'ייבוא',
+  'import.importing': 'מייבא...',
+
+  // Templates
+  'templates.title': 'תבניות להתחלה מהירה',
+  'templates.articles_one': 'מאמר {{count}}',
+  'templates.articles_other': '{{count}} מאמרים',
+  'templates.questions_one': 'שאלה {{count}}',
+  'templates.questions_other': '{{count}} שאלות',
+  'templates.use': 'השתמש בתבנית',
+  'templates.cloned': 'התבנית נוספה לפרויקט שלך',
+
   // Auth actions
   'auth.logout': 'התנתקות',
   'auth.logoutFailed': 'ההתנתקות נכשלה',

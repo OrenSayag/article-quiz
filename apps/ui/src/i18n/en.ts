@@ -215,6 +215,28 @@ export const en = {
   'review.backToCollection': 'Back to Collection',
   'review.loading': 'Loading review...',
 
+  // Import
+  'import.title': 'Import URLs',
+  'import.newCollection': 'New collection',
+  'import.existingCollection': 'Existing collection',
+  'import.selectCollection': 'Select a collection',
+  'import.urls': 'URLs',
+  'import.urlsPlaceholder': 'Paste URLs here, one per line...',
+  'import.dragDrop': 'or drag & drop a file',
+  'import.urlCount_one': '{{count}} valid URL',
+  'import.urlCount_other': '{{count}} valid URLs',
+  'import.submit': 'Import',
+  'import.importing': 'Importing...',
+
+  // Templates
+  'templates.title': 'Quick Start Templates',
+  'templates.articles_one': '{{count}} article',
+  'templates.articles_other': '{{count}} articles',
+  'templates.questions_one': '{{count}} question',
+  'templates.questions_other': '{{count}} questions',
+  'templates.use': 'Use Template',
+  'templates.cloned': 'Template added to your project',
+
   // Auth actions
   'auth.logout': 'Log out',
   'auth.logoutFailed': 'Logout failed',

@@ -24,6 +24,7 @@ import {
   type CollectionStatus,
 } from '@/services/collection-urls';
 import { useStats } from '@/services/history';
+import { useTemplates, useCloneTemplate } from '@/services/templates';
 
 export default function CollectionPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -179,9 +180,27 @@ function CollectionStatusBadge({ status }: { status: CollectionStatus }) {
 
 function ProjectOverview() {
   const { t } = useTranslation();
-  const { data: stats, isLoading } = useStats();
+  const { projectId } = useParams<{ projectId: string }>();
+  const navigate = useNavigate();
+  const { data: stats, isLoading: statsLoading } = useStats();
+  const { data: templates = [] } = useTemplates();
+  const cloneTemplate = useCloneTemplate();
 
-  const cards = [
+  const handleClone = useCallback(
+    async (templateId: string) => {
+      if (!projectId) return;
+      try {
+        const result = await cloneTemplate.mutateAsync({ templateId, projectId });
+        toast.success(t('templates.cloned'));
+        navigate(`/projects/${projectId}/collections/${result.id}`);
+      } catch {
+        // Global mutation error handler shows toast
+      }
+    },
+    [projectId, cloneTemplate, navigate, t],
+  );
+
+  const statCards = [
     {
       label: t('dashboard.stats.quizzesTaken'),
       value: stats?.quizzesTaken.toString() ?? '0',
@@ -204,11 +223,11 @@ function ProjectOverview() {
   return (
     <div className="mx-auto max-w-lg space-y-6 py-8">
       <div className="grid grid-cols-3 gap-4">
-        {cards.map((card) => (
+        {statCards.map((card) => (
           <Card key={card.label}>
             <CardContent className="flex flex-col items-center gap-1 py-4">
               <card.icon className="h-5 w-5 text-muted-foreground" />
-              {isLoading ? (
+              {statsLoading ? (
                 <Skeleton className="h-7 w-12" />
               ) : (
                 <span className="text-xl font-bold text-foreground">{card.value}</span>
@@ -218,6 +237,35 @@ function ProjectOverview() {
           </Card>
         ))}
       </div>
+
+      {templates.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-sm font-medium text-muted-foreground">{t('templates.title')}</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {templates.map((tmpl) => (
+              <Card key={tmpl.id}>
+                <CardContent className="flex flex-col gap-2 py-4">
+                  <span className="font-medium text-foreground">{tmpl.name}</span>
+                  <div className="flex gap-3 text-xs text-muted-foreground">
+                    <span>{t('templates.articles', { count: tmpl.articleCount })}</span>
+                    <span>{t('templates.questions', { count: tmpl.questionCount })}</span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-1 self-start"
+                    onClick={() => handleClone(tmpl.id)}
+                    disabled={cloneTemplate.isPending}
+                  >
+                    {t('templates.use')}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
       <p className="text-center text-sm text-muted-foreground">
         {t('collection.selectOrCreate')}
       </p>

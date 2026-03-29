@@ -152,6 +152,22 @@ export const useReorderUrls = () => {
   });
 };
 
+export const useImportUrls = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { collectionId: string; urls: string[] }) =>
+      apiClient.post<{ imported: CollectionUrl[]; skipped: number }>(
+        `/collections/${data.collectionId}/urls/import`,
+        { urls: data.urls },
+      ),
+    onSuccess: (_data, { collectionId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ['collection-urls', collectionId],
+      });
+    },
+  });
+};
+
 export const useRegenerateAll = () => {
   const queryClient = useQueryClient();
   return useMutation({

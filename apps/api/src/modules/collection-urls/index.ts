@@ -3,6 +3,7 @@ import type { AuthContext } from '../../middleware/require-auth.js';
 import {
   listUrlsRoute,
   addUrlRoute,
+  importUrlsRoute,
   removeUrlRoute,
   retryUrlRoute,
   regenerateAllRoute,
@@ -10,6 +11,7 @@ import {
 } from './openapi.js';
 import { listUrls } from './methods/list-urls.js';
 import { addUrl } from './methods/add-url.js';
+import { importUrls } from './methods/import-urls.js';
 import { removeUrl } from './methods/remove-url.js';
 import { retryUrl } from './methods/retry-url.js';
 import { regenerateAll } from './methods/regenerate-all.js';
@@ -93,6 +95,33 @@ collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
     }
     logger.error({ error }, 'Error adding URL');
     return ctx.json({ error: 'Failed to add URL' }, 500);
+  }
+});
+
+collectionUrlsModule.openapi(importUrlsRoute, async (ctx) => {
+  try {
+    const { userId } = ctx.get('auth');
+    const { collectionId } = ctx.req.valid('param');
+    const { urls } = ctx.req.valid('json');
+    const { inserted, skipped, questionsPerArticle, difficulty } = await importUrls(userId, collectionId, urls);
+
+    for (const u of inserted) {
+      jobQueue.enqueue(userId, {
+        collectionUrlId: u.id,
+        collectionId,
+        url: u.url,
+        questionsPerArticle,
+        difficulty,
+      });
+    }
+
+    return ctx.json({ imported: inserted.map(serializeUrl), skipped }, 201);
+  } catch (error) {
+    if (error instanceof NotFoundException) {
+      return ctx.json({ error: error.message }, 404);
+    }
+    logger.error({ error }, 'Error importing URLs');
+    return ctx.json({ error: 'Failed to import URLs' }, 500);
   }
 });
 

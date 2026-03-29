@@ -15,6 +15,7 @@ import { collectionUrlsModule } from './modules/collection-urls/index.js';
 import { eventsModule } from './modules/events/index.js';
 import { quizModule } from './modules/quiz/index.js';
 import { historyModule } from './modules/history/index.js';
+import { templatesModule } from './modules/templates/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { logger } from './utils/logger.js';
 
@@ -35,6 +36,8 @@ app.use('*', initAuth);
 app.route('/health', health);
 app.route('/auth', auth);
 app.route('/guest', guest);
+app.use('/templates/*/clone', requireAuth());
+app.route('/', templatesModule);
 
 // Protected routes
 app.use('/user/*', requireAuth());

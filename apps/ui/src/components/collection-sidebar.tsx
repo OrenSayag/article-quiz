@@ -19,7 +19,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Plus, Search, Library } from 'lucide-react';
+import { GripVertical, Plus, Search, Library, Upload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -47,6 +47,8 @@ import {
   useUpdateCollection,
 } from '@/services/collections';
 import type { Collection } from '@/services/collections';
+import { useImportUrls } from '@/services/collection-urls';
+import { ImportDialog } from '@/components/import-dialog';
 
 interface CollectionSidebarProps {
   projectId: string;
@@ -77,6 +79,10 @@ export function CollectionSidebar({
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createName, setCreateName] = useState('');
+  const [importOpen, setImportOpen] = useState(false);
+  const importUrls = useImportUrls();
+  const createCollection = useCreateCollection();
+  const navigate = useNavigate();
 
   const openCreateDialog = () => {
     setCreateName('');
@@ -90,10 +96,29 @@ export function CollectionSidebar({
     setCreateOpen(false);
   };
 
+  const handleImport = useCallback(
+    async (
+      target: { type: 'new'; name: string } | { type: 'existing'; collectionId: string },
+      urls: string[],
+    ) => {
+      let collectionId: string;
+      if (target.type === 'new') {
+        const created = await createCollection.mutateAsync({ projectId, name: target.name });
+        collectionId = created.id;
+      } else {
+        collectionId = target.collectionId;
+      }
+      await importUrls.mutateAsync({ collectionId, urls });
+      setImportOpen(false);
+      navigate(`/projects/${projectId}/collections/${collectionId}`);
+    },
+    [projectId, createCollection, importUrls, navigate],
+  );
+
   if (!collections.length && !searchQuery) {
     return (
       <div className="flex flex-1 flex-col">
-        <SidebarActions onAdd={openCreateDialog} isCreating={isCreating} />
+        <SidebarActions onAdd={openCreateDialog} onImport={() => setImportOpen(true)} isCreating={isCreating} />
         <div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
           <Library className="h-8 w-8 text-muted-foreground/40" />
           <p className="text-sm text-muted-foreground">
@@ -106,6 +131,14 @@ export function CollectionSidebar({
           onNameChange={setCreateName}
           onConfirm={handleCreateSubmit}
           onCancel={() => setCreateOpen(false)}
+        />
+        <ImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          collections={collections}
+          currentCollectionId={null}
+          onImport={handleImport}
+          isPending={importUrls.isPending || createCollection.isPending}
         />
       </div>
     );
@@ -123,7 +156,7 @@ export function CollectionSidebar({
             className="h-8 pl-8 text-sm"
           />
         </div>
-        <SidebarActions onAdd={openCreateDialog} isCreating={isCreating} />
+        <SidebarActions onAdd={openCreateDialog} onImport={() => setImportOpen(true)} isCreating={isCreating} />
       </div>
 
       <ScrollArea className="flex-1">
@@ -160,30 +193,51 @@ export function CollectionSidebar({
         onConfirm={handleCreateSubmit}
         onCancel={() => setCreateOpen(false)}
       />
+      <ImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        collections={collections}
+        currentCollectionId={null}
+        onImport={handleImport}
+        isPending={importUrls.isPending || createCollection.isPending}
+      />
     </div>
   );
 }
 
 function SidebarActions({
   onAdd,
+  onImport,
   isCreating,
 }: {
   onAdd: () => void;
+  onImport: () => void;
   isCreating: boolean;
 }) {
   const { t } = useTranslation();
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="h-8 w-full justify-start gap-2 text-sm"
-      onClick={onAdd}
-      disabled={isCreating}
-    >
-      <Plus className="h-4 w-4" />
-      {t('collection.new')}
-    </Button>
+    <div className="flex gap-1">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-8 flex-1 justify-start gap-2 text-sm"
+        onClick={onAdd}
+        disabled={isCreating}
+      >
+        <Plus className="h-4 w-4" />
+        {t('collection.new')}
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 shrink-0"
+        onClick={onImport}
+        title={t('import.title')}
+      >
+        <Upload className="h-4 w-4" />
+      </Button>
+    </div>
   );
 }
 

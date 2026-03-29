@@ -3,6 +3,8 @@ import {
   collectionUrlListResponseSchema,
   collectionUrlResponseSchema,
   addUrlRequestSchema,
+  importUrlsRequestSchema,
+  importUrlsResponseSchema,
   reorderUrlsRequestSchema,
   collectionIdParamSchema,
   urlIdParamSchema,
@@ -62,6 +64,34 @@ export const addUrlRoute = createRoute({
   tags: ['Collection URLs'],
   summary: 'Add URL',
   description: 'Adds a URL to the collection and triggers quiz generation',
+});
+
+export const importUrlsRoute = createRoute({
+  method: 'post',
+  path: '/collections/{collectionId}/urls/import',
+  request: {
+    params: collectionIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: importUrlsRequestSchema } },
+    },
+  },
+  responses: {
+    201: {
+      content: { 'application/json': { schema: importUrlsResponseSchema } },
+      description: 'URLs imported',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Collection not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Collection URLs'],
+  summary: 'Import URLs',
+  description: 'Bulk import URLs into a collection and trigger quiz generation for each',
 });
 
 export const removeUrlRoute = createRoute({

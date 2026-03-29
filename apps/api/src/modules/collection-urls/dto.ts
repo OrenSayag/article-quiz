@@ -40,5 +40,17 @@ export const reorderUrlsRequestSchema = z.object({
   orderedIds: z.array(z.string()).min(1),
 });
 
+export const importUrlsRequestSchema = z.object({
+  urls: z.array(z.string().url()).min(1).max(50).openapi({
+    example: ['https://example.com/article-1', 'https://example.com/article-2'],
+  }),
+});
+
+export const importUrlsResponseSchema = z.object({
+  imported: z.array(collectionUrlResponseSchema),
+  skipped: z.number(),
+});
+
 export type AddUrlRequest = z.infer<typeof addUrlRequestSchema>;
+export type ImportUrlsRequest = z.infer<typeof importUrlsRequestSchema>;
 export type ReorderUrlsRequest = z.infer<typeof reorderUrlsRequestSchema>;

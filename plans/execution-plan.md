@@ -176,24 +176,23 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Users can bulk-import URLs and quick-start from templates.
 
 ### Backend
-- [ ] Collection URLs module: bulk import endpoint
-- [ ] Templates module: list templates (public)
-- [ ] Templates module: clone template into user's project
+- [x] Collection URLs module: bulk import endpoint (`POST /collections/:id/urls/import`)
+- [x] Templates module: list templates (public) (`GET /templates`)
+- [x] Templates module: clone template into user's project (`POST /templates/:id/clone`)
 - [ ] Seed template data (admin-curated collections with pre-generated quizzes)
 
 ### Frontend
-- [ ] Create `ImportDialog` component:
-  - [ ] Radio: new collection (name input) / existing collection (picker dropdown)
-  - [ ] Textarea for pasting links
-  - [ ] Drag-and-drop zone
-  - [ ] Cancel / Import buttons
-- [ ] Create `services/templates/` (template-queries.ts, template-types.ts)
-- [ ] Update `DashboardPage`:
-  - [ ] Template cards (name, article count, question count)
-  - [ ] [Use Template] button → clone mutation → navigate to collection
-- [ ] Wire [Import] button in sidebar to `ImportDialog`
+- [x] Create `ImportDialog` component:
+  - [x] Radio: new collection (name input) / existing collection (picker dropdown)
+  - [x] Textarea for pasting links
+  - [x] Drag-and-drop zone (files + text)
+  - [x] Cancel / Import buttons
+- [x] Create `services/templates/` (template-queries.ts, template-types.ts)
+- [x] Template cards on project overview (name, article count, question count)
+- [x] [Use Template] button → clone mutation → navigate to collection
+- [x] Wire [Import] button in sidebar to `ImportDialog`
 
-**Deliverable:** Users can bulk-import URLs from clipboard/files. Dashboard shows templates for quick start.
+**Deliverable:** Users can bulk-import URLs from clipboard/files. Project overview shows templates for quick start.
 
 ---
 
