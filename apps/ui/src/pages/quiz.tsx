@@ -16,6 +16,7 @@ import {
   Loader2,
   Trophy,
 } from 'lucide-react';
+import Markdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -399,7 +400,9 @@ function AnswerFeedback({ result, deepExplanation, isExplaining, onExplainMore }
       {deepExplanation && (
         <div>
           <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.explainMore')}</h4>
-          <p className="mt-1 text-sm text-foreground">{deepExplanation}</p>
+          <div className="prose prose-sm dark:prose-invert mt-1 max-w-none text-foreground">
+            <Markdown>{deepExplanation}</Markdown>
+          </div>
         </div>
       )}
 

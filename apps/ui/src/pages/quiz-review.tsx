@@ -1,3 +1,4 @@
+import Markdown from 'react-markdown';
 import { useParams, useNavigate } from 'react-router';
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -136,7 +137,9 @@ export default function QuizReviewPage() {
           {deepExplanation && (
             <div>
               <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.explainMore')}</h4>
-              <p className="mt-1 text-sm text-foreground">{deepExplanation}</p>
+              <div className="prose prose-sm dark:prose-invert mt-1 max-w-none text-foreground">
+                <Markdown>{deepExplanation}</Markdown>
+              </div>
             </div>
           )}
 
