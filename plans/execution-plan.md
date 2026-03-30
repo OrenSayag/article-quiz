@@ -273,30 +273,54 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 
 ---
 
-## Phase 9 — Chat (Feature Flag)
+## ~~Phase 9 — Chat~~ (removed from MVP)
 
-**Goal:** AI-assisted collection creation via conversational interface.
+---
+
+## Phase 9 — AI Docs Discovery
+
+**Goal:** User pastes a documentation root URL, an AI agent discovers all pages in that documentation and populates the collection.
+
+### How It Works
+
+The agent receives a seed URL (e.g. `https://docs.anthropic.com/en/docs/build-with-claude/tool-use`). It uses web search scoped to the same site to discover all documentation pages — not random articles from other domains. The user reviews the discovered list and selects which pages to import.
 
 ### Backend
-- [ ] Chat module: send message endpoint
-- [ ] Claude tool-use integration (create_collection, add_urls, search_articles)
-- [ ] Search API integration (Tavily or similar) for article discovery
+- [ ] Search API integration (Tavily or similar — supports `site:` scoping)
+- [ ] AI agent endpoint: `POST /collections/:id/discover` (accepts `{ url: string }`)
+- [ ] Agent logic using AI SDK:
+  - Extract the site's base docs path from the seed URL
+  - Use web search tool with site-scoped queries to find all pages under that path
+  - Optionally fetch the seed page to find sitemap/index links as a starting point
+  - Return deduplicated list of `{ url, title, description }[]`
+- [ ] Rate limiting / cost guard (cap search tool calls per discovery run)
 
 ### Frontend
-- [ ] Create `services/chat/` (chat-api.ts, chat-types.ts)
-- [ ] Create `ChatPanel` component:
-  - [ ] Desktop: ~360px slide-over panel (right side, overlay)
-  - [ ] Mobile: full-screen view
-  - [ ] Message list with AI/User bubbles
-  - [ ] Context-aware greeting (current project + collection)
-  - [ ] Input + Send button
-  - [ ] Typing indicator while AI responds
-  - [ ] Action results inline (created collection, added URLs)
-  - [ ] [View Collection] links in AI responses
-- [ ] Wire chat icon in app rail to toggle panel
-- [ ] Gate behind `VITE_FF_CHAT` feature flag
+- [ ] "Discover docs" button on collection page (next to URL input)
+- [ ] Discovery dialog:
+  - [ ] URL input for the seed page
+  - [ ] Loading state while agent runs (streaming progress: "Found X pages...")
+  - [ ] Results list with checkboxes (select all / deselect)
+  - [ ] Title + URL preview for each discovered page
+  - [ ] "Add Selected" button → bulk import into collection
+- [ ] Wire into existing bulk import pipeline (reuse `POST /collections/:id/urls/import`)
 
-**Deliverable:** Users can create collections and add URLs via natural language. Chat knows current context.
+### Agent Strategy
+
+```
+System: You are a documentation site crawler. Given a starting URL from a
+documentation site, find ALL pages that belong to this documentation.
+
+Rules:
+- Only return URLs from the same documentation site (same domain + docs path prefix)
+- Use web search with site-scoped queries (e.g. site:docs.example.com/api)
+- Start by searching for the site's index/table of contents
+- Then search for subsections and individual pages
+- Do NOT return URLs from other domains or unrelated blog posts
+- Return every documentation page you can find — be thorough
+```
+
+**Deliverable:** User pastes one docs URL, AI discovers all pages in that documentation, user picks which to import. Entire docs site becomes a quiz collection in seconds.
 
 ---
 
@@ -364,7 +388,7 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 | 6 | Notifications | Notifications API + SSE events | Bell + dropdown + overlay | 2 |
 | 7 | Onboarding | Onboarding API | Onboarding flow + checklist | 4 |
 | 8 | Offline Resilience | Sync endpoint | localStorage + offline UX | 3 |
-| 9 | Chat | Chat API + Claude tools | Chat panel + feature flag | 2 |
+| 9 | AI Docs Discovery | AI agent + search API | Discovery dialog + bulk import | 2, 5 |
 | 10 | Guest Polish | Cleanup cron + migration | Guest UX restrictions + banner | 7 |
 | 11 | BullMQ + Redis Queue | BullMQ workers + Redis | Bull Board (admin) | 2 |
 
@@ -376,7 +400,7 @@ Phases 5, 6, 8, 9, 11 can run in parallel once their dependencies are met:
 Phase 0 → Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 7 → Phase 10
                          ↓         ↓
                      Phase 5    Phase 8
-                     Phase 6    Phase 9
+                     Phase 6    Phase 9 (needs 5)
                      Phase 11
 ```
 
