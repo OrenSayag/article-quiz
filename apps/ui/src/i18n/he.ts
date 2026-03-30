@@ -219,6 +219,12 @@ export const he: Record<TranslationKey, string> = {
   'quiz.reviewAnswers': 'סקירת תשובות',
   'quiz.backToCollection': 'חזרה לאוסף',
   'quiz.startFailed': 'התחלת החידון נכשלה',
+  'quiz.offlineExplain': 'הסבר מעמיק אינו זמין במצב לא מקוון.',
+  'quiz.offlineSubmitQueued': 'התשובה נשמרה מקומית. היא תסונכרן כשתתחברו מחדש.',
+  'quiz.resumeTitle': 'חידון בתהליך',
+  'quiz.resumeDescription': 'יש לכם חידון בתהליך עם {{answered}} מתוך {{total}} שאלות שנענו.',
+  'quiz.resumeContinue': 'המשך',
+  'quiz.resumeStartOver': 'התחל מחדש',
 
   // Review
   'review.title': 'סקירת תשובות',
@@ -254,6 +260,11 @@ export const he: Record<TranslationKey, string> = {
   'templates.questions_other': '{{count}} שאלות',
   'templates.use': 'השתמש בתבנית',
   'templates.cloned': 'התבנית נוספה לפרויקט שלך',
+
+  // Offline
+  'offline.banner': 'אתם לא מחוברים — חלק מהתכונות לא זמינות.',
+  'offline.reconnected': 'חזרתם לאינטרנט — ההתקדמות סונכרנה.',
+  'offline.syncFailed': 'סנכרון ההתקדמות נכשל.',
 
   // Auth actions
   'auth.logout': 'התנתקות',

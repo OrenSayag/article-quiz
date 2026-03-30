@@ -33,7 +33,7 @@ const answerSchema = z.object({
   correct: z.boolean(),
 });
 
-const attemptStatusSchema = z.enum(['in_progress', 'completed']);
+const attemptStatusSchema = z.enum(['in_progress', 'completed', 'abandoned']);
 
 export const startQuizResponseSchema = z.object({
   id: z.string(),
@@ -91,6 +91,48 @@ export const deepExplainRequestSchema = z.object({
 
 export const deepExplainResponseSchema = z.object({
   explanation: z.string(),
+});
+
+export const syncAnswersRequestSchema = z.object({
+  answers: z.array(
+    z.object({
+      questionId: z.string(),
+      selectedIndex: z.number().int().min(0).max(3),
+    }),
+  ).min(1).openapi({ description: 'Answers collected offline to sync with server' }),
+});
+
+export const syncAnswersResponseSchema = z.object({
+  synced: z.number(),
+  answers: z.array(
+    z.object({
+      questionId: z.string(),
+      selectedIndex: z.number(),
+      correct: z.boolean(),
+      correctIndex: z.number(),
+      explanation: z.string(),
+      sourceQuote: z.string(),
+    }),
+  ),
+});
+
+const answeredQuestionSchema = z.object({
+  questionId: z.string(),
+  selectedIndex: z.number(),
+  correct: z.boolean(),
+  correctIndex: z.number(),
+  explanation: z.string(),
+  sourceQuote: z.string(),
+});
+
+export const getCurrentAttemptResponseSchema = z.object({
+  id: z.string(),
+  collectionId: z.string(),
+  questionsSnapshot: z.array(safeQuestionSchema),
+  answeredQuestions: z.array(answeredQuestionSchema),
+  total: z.number(),
+  status: z.literal('in_progress'),
+  startedAt: z.string(),
 });
 
 export type QuestionSnapshot = z.infer<typeof questionSnapshotSchema>;

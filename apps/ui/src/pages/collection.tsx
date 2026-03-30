@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X } from 'lucide-react';
@@ -23,9 +23,12 @@ import {
   type CollectionUrl,
   type CollectionStatus,
 } from '@/services/collection-urls';
+import { useStartQuiz, type CurrentAttemptResponse } from '@/services/quiz';
 import { useStats } from '@/services/history';
 import { useTemplates, useCloneTemplate } from '@/services/templates';
 import { useOnboardingStatus, useDismissOnboarding } from '@/services/onboarding';
+import { ResumeQuizDialog } from '@/components/resume-quiz-dialog';
+import { apiClient, ApiError } from '@/services/api/api-client';
 
 export default function CollectionPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -36,6 +39,39 @@ export default function CollectionPage() {
     projectId!,
     collectionId ?? null,
   );
+
+  const startQuizMutation = useStartQuiz();
+  const [isChecking, setIsChecking] = useState(false);
+  const [resumeDialog, setResumeDialog] = useState<{
+    open: boolean;
+    answeredCount: number;
+    totalCount: number;
+  }>({ open: false, answeredCount: 0, totalCount: 0 });
+
+  const handleStartQuiz = useCallback(() => {
+    if (!collectionId || isChecking) return;
+    setIsChecking(true);
+    apiClient
+      .get<CurrentAttemptResponse>(`/collections/${collectionId}/quiz/current`)
+      .then((data) => {
+        if (data.answeredQuestions.length === 0) {
+          // No answers yet — just resume silently, no dialog needed
+          navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+          return;
+        }
+        setResumeDialog({
+          open: true,
+          answeredCount: data.answeredQuestions.length,
+          totalCount: data.total,
+        });
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) {
+          navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+        }
+      })
+      .finally(() => setIsChecking(false));
+  }, [collectionId, projectId, isChecking, navigate]);
 
   if (!collectionId) {
     return <ProjectOverview />;
@@ -119,8 +155,8 @@ export default function CollectionPage() {
 
         <div className="flex items-center gap-2">
           <Button
-            disabled={!canStartQuiz}
-            onClick={() => navigate(`/projects/${projectId}/collections/${collectionId}/quiz`)}
+            disabled={!canStartQuiz || isChecking}
+            onClick={handleStartQuiz}
           >
             {t('collection.startQuiz')}
           </Button>
@@ -155,6 +191,26 @@ export default function CollectionPage() {
           onReorder={handlers.handleReorder}
         />
       </div>
+
+      <ResumeQuizDialog
+        open={resumeDialog.open}
+        answeredCount={resumeDialog.answeredCount}
+        totalCount={resumeDialog.totalCount}
+        onContinue={() => {
+          setResumeDialog((d) => ({ ...d, open: false }));
+          navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+        }}
+        onStartOver={() => {
+          setResumeDialog((d) => ({ ...d, open: false }));
+          // Start fresh — abandons old attempt server-side, then navigate
+          startQuizMutation.mutate(collectionId!, {
+            onSuccess: () => {
+              navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+            },
+          });
+        }}
+        onCancel={() => setResumeDialog((d) => ({ ...d, open: false }))}
+      />
     </div>
   );
 }

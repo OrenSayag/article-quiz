@@ -1,4 +1,4 @@
-export type AttemptStatus = 'in_progress' | 'completed';
+export type AttemptStatus = 'in_progress' | 'completed' | 'abandoned';
 
 export interface QuizQuestion {
   id: string;
@@ -38,6 +38,25 @@ export interface SubmitAnswerResponse {
 
 export interface DeepExplanation {
   explanation: string;
+}
+
+export interface AnsweredQuestion {
+  questionId: string;
+  selectedIndex: number;
+  correct: boolean;
+  correctIndex: number;
+  explanation: string;
+  sourceQuote: string;
+}
+
+export interface CurrentAttemptResponse {
+  id: string;
+  collectionId: string;
+  questionsSnapshot: QuizQuestion[];
+  answeredQuestions: AnsweredQuestion[];
+  total: number;
+  status: 'in_progress';
+  startedAt: string;
 }
 
 // For the review page - attempt with deep explanations merged

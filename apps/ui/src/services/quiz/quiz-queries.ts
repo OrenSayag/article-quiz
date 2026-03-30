@@ -5,6 +5,7 @@ import type {
   SubmitAnswerResponse,
   ReviewAttempt,
   DeepExplanation,
+  CurrentAttemptResponse,
 } from './quiz-types';
 
 export const quizQueries = {
@@ -18,6 +19,27 @@ export const quizQueries = {
 
 export const useGetAttempt = (attemptId: string) => {
   return useQuery(quizQueries.attempt(attemptId));
+};
+
+export const useCheckCurrentAttempt = () => {
+  return useMutation({
+    mutationFn: (collectionId: string) =>
+      apiClient.get<CurrentAttemptResponse>(
+        `/collections/${collectionId}/quiz/current`,
+      ),
+  });
+};
+
+export const useGetCurrentAttempt = (collectionId: string, enabled: boolean) => {
+  return useQuery({
+    queryKey: ['quiz-current', collectionId] as const,
+    queryFn: () =>
+      apiClient.get<CurrentAttemptResponse>(
+        `/collections/${collectionId}/quiz/current`,
+      ),
+    enabled,
+    retry: false,
+  });
 };
 
 export const useStartQuiz = () => {
@@ -58,6 +80,35 @@ export const useDeepExplain = () => {
       apiClient.post<DeepExplanation>(
         `/quiz-attempts/${data.attemptId}/explain`,
         { questionId: data.questionId },
+      ),
+  });
+};
+
+export interface SyncAnswerInput {
+  questionId: string;
+  selectedIndex: number;
+}
+
+export interface SyncAnswerResult {
+  questionId: string;
+  selectedIndex: number;
+  correct: boolean;
+  correctIndex: number;
+  explanation: string;
+  sourceQuote: string;
+}
+
+export interface SyncAnswersResponse {
+  synced: number;
+  answers: SyncAnswerResult[];
+}
+
+export const useSyncAnswers = () => {
+  return useMutation({
+    mutationFn: (data: { attemptId: string; answers: SyncAnswerInput[] }) =>
+      apiClient.patch<SyncAnswersResponse>(
+        `/quiz-attempts/${data.attemptId}/sync`,
+        { answers: data.answers },
       ),
   });
 };

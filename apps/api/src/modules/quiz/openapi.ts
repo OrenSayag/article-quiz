@@ -7,10 +7,36 @@ import {
   submitAnswerResponseSchema,
   completeQuizResponseSchema,
   getAttemptResponseSchema,
+  getCurrentAttemptResponseSchema,
   deepExplainRequestSchema,
   deepExplainResponseSchema,
+  syncAnswersRequestSchema,
+  syncAnswersResponseSchema,
   errorResponseSchema,
 } from './dto.js';
+
+export const getCurrentAttemptRoute = createRoute({
+  method: 'get',
+  path: '/collections/{collectionId}/quiz/current',
+  request: { params: collectionIdParamSchema },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: getCurrentAttemptResponseSchema } },
+      description: 'Current in-progress attempt',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'No in-progress attempt found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Get current attempt',
+  description: 'Returns the current in-progress quiz attempt for a collection, if any',
+});
 
 export const startQuizRoute = createRoute({
   method: 'post',
@@ -107,6 +133,34 @@ export const getAttemptRoute = createRoute({
   tags: ['Quiz'],
   summary: 'Get attempt',
   description: 'Returns full attempt data with questions and deep explanations',
+});
+
+export const syncAnswersRoute = createRoute({
+  method: 'patch',
+  path: '/quiz-attempts/{attemptId}/sync',
+  request: {
+    params: attemptIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: syncAnswersRequestSchema } },
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: syncAnswersResponseSchema } },
+      description: 'Answers synced',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Attempt not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['Quiz'],
+  summary: 'Sync offline answers',
+  description: 'Syncs answers collected while offline with the server state',
 });
 
 export const deepExplainRoute = createRoute({

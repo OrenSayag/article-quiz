@@ -1,4 +1,4 @@
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, inArray, desc } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import {
   collections,
@@ -20,6 +20,18 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export async function startQuiz(userId: string, collectionId: string) {
+  // Abandon any existing in-progress attempt for this collection
+  await db
+    .update(quizAttempts)
+    .set({ status: 'abandoned', completedAt: new Date() })
+    .where(
+      and(
+        eq(quizAttempts.userId, userId),
+        eq(quizAttempts.collectionId, collectionId),
+        eq(quizAttempts.status, 'in_progress'),
+      ),
+    );
+
   const collection = await db.query.collections.findFirst({
     where: eq(collections.id, collectionId),
     with: { project: true },

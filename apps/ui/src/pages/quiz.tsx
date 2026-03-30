@@ -15,12 +15,12 @@ import {
   Lightbulb,
   Loader2,
   Trophy,
+  WifiOff,
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import {
   useStartQuiz,
@@ -29,7 +29,11 @@ import {
   useDeepExplain,
   type QuizAttempt,
   type SubmitAnswerResponse,
+  type CurrentAttemptResponse,
 } from '@/services/quiz';
+import { apiClient, ApiError } from '@/services/api/api-client';
+import { useLocalQuizSync, saveOfflineAnswer, clearOfflineAnswers } from '@/hooks/use-local-quiz-sync';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 
 export default function QuizPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -40,9 +44,9 @@ export default function QuizPage() {
     attempt,
     currentIndex,
     selectedIndex,
-    answerResult,
     answersMap,
     deepExplanations,
+    pendingOfflineAnswers,
     showExitDialog,
     showShortcuts,
     quizContainerRef,
@@ -73,8 +77,11 @@ export default function QuizPage() {
 
   const question = attempt.questionsSnapshot[currentIndex];
   const existingAnswer = answersMap.get(question.id);
-  const isAnswered = !!existingAnswer;
-  const answeredCount = answersMap.size;
+  const offlineSelectedIndex = pendingOfflineAnswers.get(question.id);
+  const isOfflinePending = offlineSelectedIndex !== undefined;
+  const isAnswered = !!existingAnswer || isOfflinePending;
+  const offlinePendingCount = [...pendingOfflineAnswers.keys()].filter((id) => !answersMap.has(id)).length;
+  const answeredCount = answersMap.size + offlinePendingCount;
 
   return (
     <div ref={quizContainerRef} className="flex min-h-screen flex-col bg-background">
@@ -115,13 +122,22 @@ export default function QuizPage() {
               index={i}
               text={option}
               isSelected={selectedIndex === i}
-              isAnswered={isAnswered}
-              isCorrect={existingAnswer?.correctIndex === i}
-              wasSelected={existingAnswer?.selectedIndex === i}
+              isAnswered={!!existingAnswer}
+              isCorrect={existingAnswer ? existingAnswer.correctIndex === i : false}
+              wasSelected={existingAnswer ? existingAnswer.selectedIndex === i : false}
+              isPendingOffline={isOfflinePending && offlineSelectedIndex === i}
               onClick={() => handlers.selectOption(i)}
             />
           ))}
         </div>
+
+        {/* Offline pending indicator */}
+        {isOfflinePending && !existingAnswer && (
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+            <WifiOff className="h-4 w-4 shrink-0" />
+            {t('quiz.offlineSubmitQueued')}
+          </div>
+        )}
 
         {/* Answer Feedback */}
         {isAnswered && existingAnswer && (
@@ -317,13 +333,15 @@ interface OptionCardProps {
   isAnswered: boolean;
   isCorrect: boolean;
   wasSelected: boolean;
+  isPendingOffline?: boolean;
   onClick: () => void;
 }
 
-function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelected, onClick }: OptionCardProps) {
+function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelected, isPendingOffline, onClick }: OptionCardProps) {
   const labels = ['A', 'B', 'C', 'D'];
   let borderClass = 'border-border';
   let bgClass = '';
+  const disabled = isAnswered || !!isPendingOffline;
 
   if (isAnswered) {
     if (isCorrect) {
@@ -333,6 +351,9 @@ function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelecte
       borderClass = 'border-destructive';
       bgClass = 'bg-destructive/10';
     }
+  } else if (isPendingOffline) {
+    borderClass = 'border-yellow-500';
+    bgClass = 'bg-yellow-500/10';
   } else if (isSelected) {
     borderClass = 'border-primary';
     bgClass = 'bg-primary/5';
@@ -342,9 +363,9 @@ function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelecte
     <button
       type="button"
       onClick={onClick}
-      disabled={isAnswered}
+      disabled={disabled}
       className={`flex items-start gap-3 rounded-lg border-2 px-4 py-3 text-left transition-colors ${borderClass} ${bgClass} ${
-        !isAnswered ? 'cursor-pointer hover:border-primary/50 hover:bg-muted/50' : 'cursor-default'
+        !disabled ? 'cursor-pointer hover:border-primary/50 hover:bg-muted/50' : 'cursor-default'
       }`}
     >
       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-foreground">
@@ -353,6 +374,7 @@ function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelecte
       <span className="text-sm text-foreground">{text}</span>
       {isAnswered && isCorrect && <CheckCircle2 className="ml-auto h-5 w-5 shrink-0 text-green-500" />}
       {isAnswered && wasSelected && !isCorrect && <XCircle className="ml-auto h-5 w-5 shrink-0 text-destructive" />}
+      {isPendingOffline && <WifiOff className="ml-auto h-4 w-4 shrink-0 text-yellow-500" />}
     </button>
   );
 }
@@ -460,8 +482,8 @@ function ShortcutsList() {
 // ─── Hook ───────────────────────────────────────────────────────────────────
 
 function useQuizPage(projectId: string, collectionId: string) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
+  const isOnline = useOnlineStatus();
 
   const startQuiz = useStartQuiz();
   const submitAnswer = useSubmitAnswer();
@@ -473,14 +495,68 @@ function useQuizPage(projectId: string, collectionId: string) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [answersMap, setAnswersMap] = useState<Map<string, SubmitAnswerResponse & { selectedIndex: number }>>(new Map());
   const [deepExplanations, setDeepExplanations] = useState<Map<string, string>>(new Map());
+  const [pendingOfflineAnswers, setPendingOfflineAnswers] = useState<Map<string, number>>(new Map());
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
 
-  // Start quiz on mount
-  useEffect(() => {
+  // Offline sync hook — syncs buffered answers on reconnect
+  useLocalQuizSync(
+    attempt?.id ?? null,
+    (response) => {
+      setAnswersMap((prev) => {
+        const next = new Map(prev);
+        for (const ans of response.answers) {
+          if (!next.has(ans.questionId)) {
+            next.set(ans.questionId, {
+              correct: ans.correct,
+              correctIndex: ans.correctIndex,
+              explanation: ans.explanation,
+              sourceQuote: ans.sourceQuote,
+              selectedIndex: ans.selectedIndex,
+            });
+          }
+        }
+        return next;
+      });
+      setPendingOfflineAnswers(new Map());
+    },
+  );
+
+  const populateFromCurrentAttempt = useCallback((data: import('@/services/quiz').CurrentAttemptResponse) => {
+    setAttempt({
+      id: data.id,
+      collectionId: data.collectionId,
+      questionsSnapshot: data.questionsSnapshot,
+      answers: [],
+      score: null,
+      total: data.total,
+      status: 'in_progress',
+      startedAt: data.startedAt,
+      completedAt: null,
+    });
+
+    const map = new Map<string, SubmitAnswerResponse & { selectedIndex: number }>();
+    for (const aq of data.answeredQuestions) {
+      map.set(aq.questionId, {
+        correct: aq.correct,
+        correctIndex: aq.correctIndex,
+        explanation: aq.explanation,
+        sourceQuote: aq.sourceQuote,
+        selectedIndex: aq.selectedIndex,
+      });
+    }
+    setAnswersMap(map);
+
+    const answeredIds = new Set(data.answeredQuestions.map((a) => a.questionId));
+    const firstUnanswered = data.questionsSnapshot.findIndex((q) => !answeredIds.has(q.id));
+    setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : 0);
+  }, []);
+
+  const startFreshQuiz = useCallback(() => {
     startQuiz.mutate(collectionId, {
       onSuccess: (data) => {
         if (data.total === 0) {
@@ -492,7 +568,31 @@ function useQuizPage(projectId: string, collectionId: string) {
       onError: () => {
         setError(t('quiz.startFailed'));
       },
+      onSettled: () => {
+        setIsInitializing(false);
+      },
     });
+  }, [collectionId, startQuiz, t]);
+
+  // On mount: always check for existing in-progress attempt, fall back to fresh start
+  useEffect(() => {
+    apiClient
+      .get<CurrentAttemptResponse>(
+        `/collections/${collectionId}/quiz/current`,
+      )
+      .then((data) => {
+        populateFromCurrentAttempt(data);
+        setIsInitializing(false);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) {
+          // No in-progress attempt — start fresh
+          startFreshQuiz();
+        } else {
+          setError(t('quiz.startFailed'));
+          setIsInitializing(false);
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collectionId]);
 
@@ -516,15 +616,25 @@ function useQuizPage(projectId: string, collectionId: string) {
       if (!attempt) return;
       const question = attempt.questionsSnapshot[currentIndex];
       if (answersMap.has(question.id)) return;
+      if (pendingOfflineAnswers.has(question.id)) return;
       setSelectedIndex(index);
     },
-    [attempt, currentIndex, answersMap],
+    [attempt, currentIndex, answersMap, pendingOfflineAnswers],
   );
 
   const handleSubmitAnswer = useCallback(() => {
     if (!attempt || selectedIndex === null) return;
     const question = attempt.questionsSnapshot[currentIndex];
     if (answersMap.has(question.id)) return;
+    if (pendingOfflineAnswers.has(question.id)) return;
+
+    if (!isOnline) {
+      // Buffer offline — just questionId + selectedIndex
+      saveOfflineAnswer(attempt.id, question.id, selectedIndex);
+      setPendingOfflineAnswers((prev) => new Map(prev).set(question.id, selectedIndex));
+      toast.info(t('quiz.offlineSubmitQueued'));
+      return;
+    }
 
     submitAnswer.mutate(
       { attemptId: attempt.id, questionId: question.id, selectedIndex },
@@ -538,7 +648,7 @@ function useQuizPage(projectId: string, collectionId: string) {
         },
       },
     );
-  }, [attempt, currentIndex, selectedIndex, answersMap, submitAnswer]);
+  }, [attempt, currentIndex, selectedIndex, answersMap, pendingOfflineAnswers, isOnline, submitAnswer, t]);
 
   const handleCompleteQuiz = useCallback(() => {
     if (!attempt) return;
@@ -546,6 +656,7 @@ function useQuizPage(projectId: string, collectionId: string) {
       onSuccess: (data) => {
         setAttempt(data);
         setIsComplete(true);
+        clearOfflineAnswers(attempt.id);
       },
     });
   }, [attempt, completeQuiz]);
@@ -588,6 +699,10 @@ function useQuizPage(projectId: string, collectionId: string) {
   const requestDeepExplain = useCallback(
     (questionId: string) => {
       if (!attempt || deepExplanations.has(questionId)) return;
+      if (!isOnline) {
+        toast.warning(t('quiz.offlineExplain'));
+        return;
+      }
       deepExplain.mutate(
         { attemptId: attempt.id, questionId },
         {
@@ -601,11 +716,13 @@ function useQuizPage(projectId: string, collectionId: string) {
         },
       );
     },
-    [attempt, deepExplanations, deepExplain],
+    [attempt, deepExplanations, deepExplain, isOnline, t],
   );
 
   const currentQuestion = attempt?.questionsSnapshot[currentIndex];
-  const currentAnswered = currentQuestion ? answersMap.has(currentQuestion.id) : false;
+  const currentAnswered = currentQuestion
+    ? answersMap.has(currentQuestion.id) || pendingOfflineAnswers.has(currentQuestion.id)
+    : false;
 
   // Keyboard shortcuts — use ref so listener is stable but always calls latest state
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -689,15 +806,15 @@ function useQuizPage(projectId: string, collectionId: string) {
     attempt,
     currentIndex,
     selectedIndex,
-    answerResult: currentQuestion ? answersMap.get(currentQuestion.id) ?? null : null,
     answersMap,
     deepExplanations,
+    pendingOfflineAnswers,
     showExitDialog,
     showShortcuts,
     isFullscreen,
     isComplete,
     quizContainerRef,
-    isLoading: startQuiz.isPending,
+    isLoading: isInitializing,
     error,
     handlers: {
       goNext,

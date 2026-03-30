@@ -5,6 +5,7 @@ import { CollectionSidebar } from '@/components/collection-sidebar';
 import { DeleteCollectionDialog } from '@/components/delete-collection-dialog';
 import { MoveCollectionDialog } from '@/components/move-collection-dialog';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useProjects, useCreateProject, useUpdateProject, useDeleteProject } from '@/services/projects';
 import { useDeleteCollection, useMoveCollection } from '@/services/collections';
 import type { Collection } from '@/services/collections';
@@ -15,12 +16,15 @@ import { Outlet, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { WifiOff } from 'lucide-react';
 
 export default function AppShell() {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
   const { user, handleLogout } = useAuthUser();
+  const isOnline = useOnlineStatus();
   const {
     projects,
     handleCreateProject,
@@ -33,6 +37,15 @@ export default function AppShell() {
     useCollectionDialogs(projectId ?? null, collectionId ?? null);
 
   useSyncPreferences(projectId ?? null, collectionId ?? null);
+
+  // Toast on reconnect
+  const prevOnlineRef = useRef(isOnline);
+  useEffect(() => {
+    if (isOnline && !prevOnlineRef.current) {
+      toast.success(t('offline.reconnected'));
+    }
+    prevOnlineRef.current = isOnline;
+  }, [isOnline, t]);
 
   const handleProjectSelect = useCallback((id: string) => {
     navigate(`/projects/${id}`);
@@ -51,6 +64,12 @@ export default function AppShell() {
       {!isMobile && <AppRail />}
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {!isOnline && (
+          <div className="flex items-center justify-center gap-2 border-b border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-700 dark:text-yellow-400">
+            <WifiOff className="h-4 w-4 shrink-0" />
+            {t('offline.banner')}
+          </div>
+        )}
         <TopBar
           user={user}
           projects={projects}

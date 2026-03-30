@@ -219,6 +219,12 @@ export const en = {
   'quiz.reviewAnswers': 'Review Answers',
   'quiz.backToCollection': 'Back to Collection',
   'quiz.startFailed': 'Failed to start quiz',
+  'quiz.offlineExplain': 'Deep explanations are unavailable offline.',
+  'quiz.offlineSubmitQueued': 'Answer saved locally. It will sync when you reconnect.',
+  'quiz.resumeTitle': 'Quiz In Progress',
+  'quiz.resumeDescription': 'You have a quiz in progress with {{answered}} of {{total}} questions answered.',
+  'quiz.resumeContinue': 'Continue',
+  'quiz.resumeStartOver': 'Start Over',
 
   // Review
   'review.title': 'Review Answers',
@@ -254,6 +260,11 @@ export const en = {
   'templates.questions_other': '{{count}} questions',
   'templates.use': 'Use Template',
   'templates.cloned': 'Template added to your project',
+
+  // Offline
+  'offline.banner': "You're offline — some features may be unavailable.",
+  'offline.reconnected': 'Back online — progress synced.',
+  'offline.syncFailed': 'Failed to sync offline progress.',
 
   // Auth actions
   'auth.logout': 'Log out',
