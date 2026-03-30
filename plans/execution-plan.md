@@ -227,24 +227,24 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** New users are guided to their first quiz.
 
 ### Backend
-- [ ] Onboarding module: get status (computed from user data)
-- [ ] Onboarding module: dismiss checklist
+- [x] Onboarding module: get status (`GET /onboarding/status` — computed from user data)
+- [x] Onboarding module: dismiss checklist (`POST /onboarding/dismiss`)
+- [x] Mark `hasReviewed` when user views quiz review page
 
 ### Frontend
-- [ ] Create `services/onboarding/` (onboarding-queries.ts, onboarding-types.ts)
-- [ ] Create `OnboardingPage` (multi-step flow):
-  - [ ] Step 1: Welcome
-  - [ ] Step 2: Create project (name input)
-  - [ ] Step 3: Create collection (new / template / import)
-  - [ ] Step 4: Add URLs (or show pre-filled template)
-  - [ ] Step 5: Watch quiz generate (progress, celebration)
-- [ ] Update `DashboardPage`: onboarding checklist card
-  - [ ] Computed steps (create project, create collection, take quiz, review results)
-  - [ ] Dismiss button
-- [ ] Redirect to `/onboarding` on first login (no projects exist)
-- [ ] Skip onboarding for converted guests
+- [x] Create `services/onboarding/` (onboarding-queries.ts, onboarding-types.ts)
+- [x] Create `OnboardingPage` (2-step flow):
+  - [x] Step 1: Welcome with user greeting
+  - [x] Step 2: Create first collection (name input → navigates to collection)
+  - [x] Skip button on all steps
+- [x] Onboarding checklist card on project overview:
+  - [x] Computed steps (create collection, take quiz, review results)
+  - [x] Dismiss button (X)
+  - [x] Completed steps shown with strikethrough
+- [x] Redirect to `/onboarding` on first login (non-guest, not dismissed, not all completed)
+- [x] Skip onboarding for guests (redirect logic checks `isGuest`)
 
-**Deliverable:** New users go through guided onboarding. Dashboard shows progress checklist until completed.
+**Deliverable:** New users go through guided onboarding. Project overview shows progress checklist until completed or dismissed.
 
 ---
 

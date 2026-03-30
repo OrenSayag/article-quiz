@@ -17,6 +17,7 @@ import { quizModule } from './modules/quiz/index.js';
 import { historyModule } from './modules/history/index.js';
 import { templatesModule } from './modules/templates/index.js';
 import { notificationsModule } from './modules/notifications/index.js';
+import { onboardingModule } from './modules/onboarding/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { logger } from './utils/logger.js';
 
@@ -59,6 +60,9 @@ app.route('/', historyModule);
 app.use('/notifications/*', requireAuth());
 app.use('/notifications', requireAuth());
 app.route('/', notificationsModule);
+app.use('/onboarding/*', requireAuth());
+app.use('/onboarding', requireAuth());
+app.route('/', onboardingModule);
 
 // Auth.js built-in routes (handles /api/auth/session, /api/auth/callback, etc.)
 app.use('/auth/*', authHandler());

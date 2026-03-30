@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen } from 'lucide-react';
+import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +25,7 @@ import {
 } from '@/services/collection-urls';
 import { useStats } from '@/services/history';
 import { useTemplates, useCloneTemplate } from '@/services/templates';
+import { useOnboardingStatus, useDismissOnboarding } from '@/services/onboarding';
 
 export default function CollectionPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -185,6 +186,8 @@ function ProjectOverview() {
   const { data: stats, isLoading: statsLoading } = useStats();
   const { data: templates = [] } = useTemplates();
   const cloneTemplate = useCloneTemplate();
+  const { data: onboarding } = useOnboardingStatus();
+  const dismissOnboarding = useDismissOnboarding();
 
   const handleClone = useCallback(
     async (templateId: string) => {
@@ -237,6 +240,36 @@ function ProjectOverview() {
           </Card>
         ))}
       </div>
+
+      {onboarding && !onboarding.dismissed && !onboarding.allCompleted && (
+        <Card>
+          <CardContent className="flex flex-col gap-3 py-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-medium text-foreground">{t('onboarding.checklistTitle')}</h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={() => dismissOnboarding.mutate()}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+            {onboarding.steps.map((step) => (
+              <div key={step.key} className="flex items-center gap-2">
+                {step.completed ? (
+                  <Check className="h-4 w-4 text-green-500" />
+                ) : (
+                  <Circle className="h-4 w-4 text-muted-foreground/40" />
+                )}
+                <span className={`text-sm ${step.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+                  {t(`onboarding.step.${step.key}`)}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {templates.length > 0 && (
         <div className="space-y-3">

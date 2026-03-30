@@ -2,15 +2,23 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuthUser } from '@/layouts/authenticated-layout';
 import { useProjects } from '@/services/projects';
+import { useOnboardingStatus } from '@/services/onboarding';
 import { Spinner } from '@/components/ui/spinner';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuthUser();
   const { data: projects = [] } = useProjects();
+  const { data: onboarding } = useOnboardingStatus();
 
   useEffect(() => {
-    if (!projects.length) return;
+    if (!projects.length || !onboarding) return;
+
+    const hasCollection = onboarding.steps.find((s) => s.key === 'create_collection')?.completed;
+    if (!onboarding.dismissed && !hasCollection && !user.isGuest) {
+      navigate('/onboarding', { replace: true });
+      return;
+    }
 
     const targetProjectId =
       user.defaultProjectId && projects.some((p) => p.id === user.defaultProjectId)
@@ -22,7 +30,7 @@ export default function DashboardPage() {
       : `/projects/${targetProjectId}`;
 
     navigate(path, { replace: true });
-  }, [projects, user.defaultProjectId, user.lastCollectionId, navigate]);
+  }, [projects, user.defaultProjectId, user.lastCollectionId, user.isGuest, onboarding, navigate]);
 
   return (
     <div className="flex min-h-32 items-center justify-center">
