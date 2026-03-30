@@ -248,23 +248,28 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 
 ---
 
-## Phase 8 — Offline Quiz Resilience
+## Phase 8 — Offline Quiz Resilience + Server-Side Session Persistence
 
-**Goal:** Quiz-taking survives connectivity loss.
+**Goal:** Quiz-taking survives connectivity loss and supports cross-device resume.
 
 ### Backend
-- [ ] Quiz module: sync answers endpoint (`PATCH /quiz-attempts/:id/sync`)
+- [x] Quiz module: sync answers endpoint (`PATCH /quiz-attempts/:id/sync`)
+- [x] Quiz module: get current in-progress attempt (`GET /collections/:id/quiz/current`)
+- [x] Quiz module: `startQuiz` abandons existing in-progress attempts before creating new one
+- [x] Add `abandoned` status to quiz attempts
 
 ### Frontend
-- [ ] Create `useLocalQuizSync` hook (localStorage save/load + auto-sync)
-- [ ] Update `QuizPage`: save answers to localStorage on each submission
-- [ ] Update `QuizPage`: load from localStorage on mount (recovery)
-- [ ] Update `QuizPage`: [Explain] shows "offline" message when disconnected
-- [ ] Update `QuizPage`: Doc toggle shows "unavailable offline" when markdown not loaded
-- [ ] Offline banner in AppShell: "You're offline — some data may be outdated"
-- [ ] Toast on reconnect: "Back online — progress synced"
+- [x] Create `useLocalQuizSync` hook (offline answer buffer + auto-sync on reconnect)
+- [x] Update `QuizPage`: offline answer submission buffered in localStorage
+- [x] Update `QuizPage`: [Explain] shows "offline" message when disconnected
+- [ ] ~~Update `QuizPage`: Doc toggle shows "unavailable offline" when markdown not loaded~~ (dropped — Doc view was dropped in Phase 3)
+- [x] Offline banner in AppShell: "You're offline — some data may be outdated"
+- [x] Toast on reconnect: "Back online — progress synced"
+- [x] Resume quiz dialog: on "Start Quiz", check for existing session, offer Continue/Start Over
+- [x] Server-side session restore: `?resume=true` loads attempt from server, not localStorage
+- [x] localStorage reduced to offline-only write buffer (no attempt/progress storage)
 
-**Deliverable:** Users can finish a quiz during connectivity loss. Answers sync automatically when back online.
+**Deliverable:** Users can finish a quiz during connectivity loss. Answers sync automatically when back online. In-progress quizzes persist on server and can be resumed across devices.
 
 ---
 
