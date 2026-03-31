@@ -113,13 +113,9 @@ function useRegisterForm() {
   const [isGuest, setIsGuest] = useState(false);
 
   useEffect(() => {
-    getMe()
+    getMe({ skipAuthRedirect: true })
       .then((res) => setIsGuest(res.user.isGuest))
-      .catch((err) => {
-        if (!(err instanceof ApiError && err.status === 401)) {
-          toast.error(t('error.failedToLoadUser'));
-        }
-      });
+      .catch(() => {/* no session — regular registration */});
   }, [t]);
 
   const handleSubmit = async (e: React.FormEvent) => {

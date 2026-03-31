@@ -24,8 +24,8 @@ export function register(data: {
   return apiClient.post<RegisterResponse>('/auth/register', data, { skipAuthRedirect: true });
 }
 
-export function getMe(): Promise<MeResponse> {
-  return apiClient.get<MeResponse>('/user/me');
+export function getMe(options?: { skipAuthRedirect?: boolean }): Promise<MeResponse> {
+  return apiClient.get<MeResponse>('/user/me', options);
 }
 
 export function guestLogin(guestId: string): Promise<GuestLoginResponse> {
