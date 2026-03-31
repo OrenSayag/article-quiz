@@ -24,6 +24,7 @@ const queryClient = new QueryClient({
 });
 
 // Eager-loaded (primary flows)
+import LandingPage from '@/pages/landing';
 import LoginPage from '@/pages/login';
 import RegisterPage from '@/pages/register';
 import DashboardPage from '@/pages/dashboard';
@@ -58,6 +59,7 @@ createRoot(document.getElementById('root')!).render(
           <DirProvider>
           <BrowserRouter>
             <Routes>
+              <Route index element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
 
@@ -66,7 +68,7 @@ createRoot(document.getElementById('root')!).render(
 
                 {/* Routes with app shell (nav, sidebar, top bar) */}
                 <Route element={<AppShell />}>
-                  <Route index element={<DashboardPage />} />
+                  <Route path="app" element={<DashboardPage />} />
                   <Route path="projects/:projectId" element={<Suspense fallback={<PageFallback />}><CollectionPage /></Suspense>} />
                   <Route path="projects/:projectId/collections/:collectionId" element={<Suspense fallback={<PageFallback />}><CollectionPage /></Suspense>} />
                   <Route path="history" element={<Suspense fallback={<PageFallback />}><HistoryPage /></Suspense>} />

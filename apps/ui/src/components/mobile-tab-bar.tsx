@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 const tabItems = [
-  { href: '/', icon: Home, titleKey: 'nav.home' },
+  { href: '/app', icon: Home, titleKey: 'nav.home' },
   { href: '/history', icon: Clock, titleKey: 'nav.history' },
   ...(isFeatureEnabled('chat')
     ? [{ href: '/chat', icon: MessageSquare, titleKey: 'nav.chat' }]
@@ -22,8 +22,8 @@ export function MobileTabBar() {
     <nav className="fixed inset-x-0 bottom-0 z-50 flex h-14 items-center justify-around border-t border-border bg-background">
       {tabItems.map((item) => {
         const isActive =
-          item.href === '/'
-            ? location.pathname === '/' || location.pathname.startsWith('/projects/')
+          item.href === '/app'
+            ? location.pathname === '/app' || location.pathname.startsWith('/projects/')
             : location.pathname.startsWith(item.href);
 
         return (

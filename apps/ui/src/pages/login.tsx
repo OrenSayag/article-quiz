@@ -108,7 +108,7 @@ function useLoginForm() {
 
     try {
       await login(email, password);
-      navigate('/');
+      navigate('/app');
     } catch (error) {
       const message =
         error instanceof ApiError
@@ -126,7 +126,7 @@ function useLoginForm() {
     try {
       const guestId = getOrCreateGuestId();
       await guestLogin(guestId);
-      navigate('/');
+      navigate('/app');
     } catch (error) {
       const message =
         error instanceof ApiError

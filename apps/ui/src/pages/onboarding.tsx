@@ -42,7 +42,7 @@ export default function OnboardingPage() {
     if (defaultProject) {
       navigate(`/projects/${defaultProject.id}`);
     } else {
-      navigate('/');
+      navigate('/app');
     }
   };
 

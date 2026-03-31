@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 const railItems = [
-  { href: '/', icon: Home, titleKey: 'nav.home' },
+  { href: '/app', icon: Home, titleKey: 'nav.home' },
   { href: '/history', icon: Clock, titleKey: 'nav.history' },
   ...(isFeatureEnabled('chat')
     ? [{ href: '/chat', icon: MessageSquare, titleKey: 'nav.chat' }]
