@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { WifiOff } from 'lucide-react';
+import { GuestSignupBanner } from '@/components/guest-signup-banner';
 
 export default function AppShell() {
   const isMobile = useIsMobile();
@@ -70,6 +71,7 @@ export default function AppShell() {
             {t('offline.banner')}
           </div>
         )}
+        {user.isGuest && <GuestSignupBanner />}
         <TopBar
           user={user}
           projects={projects}

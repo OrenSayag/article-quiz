@@ -266,6 +266,11 @@ export const he: Record<TranslationKey, string> = {
   'offline.reconnected': 'חזרתם לאינטרנט — ההתקדמות סונכרנה.',
   'offline.syncFailed': 'סנכרון ההתקדמות נכשל.',
 
+  // Guest
+  'guest.bannerText': 'הירשמו כדי לשמור את ההתקדמות ולגשת מכל מכשיר.',
+  'guest.signUp': 'הרשמה',
+  'guest.historyCta': 'הירשמו כדי לעקוב אחר ההתקדמות שלכם בכל המכשירים',
+
   // Auth actions
   'auth.logout': 'התנתקות',
   'auth.logoutFailed': 'ההתנתקות נכשלה',

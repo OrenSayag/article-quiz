@@ -266,6 +266,11 @@ export const en = {
   'offline.reconnected': 'Back online — progress synced.',
   'offline.syncFailed': 'Failed to sync offline progress.',
 
+  // Guest
+  'guest.bannerText': 'Sign up to save your progress and access from any device.',
+  'guest.signUp': 'Sign Up',
+  'guest.historyCta': 'Sign up to track your progress across devices',
+
   // Auth actions
   'auth.logout': 'Log out',
   'auth.logoutFailed': 'Logout failed',

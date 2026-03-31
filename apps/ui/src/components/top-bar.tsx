@@ -160,7 +160,7 @@ export function TopBar({
         </div>
 
         <div className="flex items-center gap-1">
-          <NotificationDropdown />
+          {!user.isGuest && <NotificationDropdown />}
           <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">

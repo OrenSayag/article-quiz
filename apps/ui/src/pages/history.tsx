@@ -147,11 +147,19 @@ function EmptyState() {
 
   return (
     <Card>
-      <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+      <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
         <FileText className="h-10 w-10 text-muted-foreground/40" />
         <p className="text-sm text-muted-foreground">
           {user.isGuest ? t('history.emptyGuest') : t('history.empty')}
         </p>
+        {user.isGuest && (
+          <a
+            href="/register"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            {t('guest.historyCta')}
+          </a>
+        )}
       </CardContent>
     </Card>
   );

@@ -27,5 +27,13 @@ export const updatePreferencesResponseSchema = z.object({
   lastCollectionId: z.string().nullable().openapi({ example: 'coll-uuid' }),
 });
 
+export const convertGuestRequestSchema = z.object({
+  email: z.string().email().openapi({ example: 'user@example.com' }),
+  password: z.string().min(6).openapi({ example: 'password123' }),
+  firstName: z.string().min(1).openapi({ example: 'John' }),
+  lastName: z.string().optional().openapi({ example: 'Doe' }),
+});
+
 export type UpdatePreferencesRequest = z.infer<typeof updatePreferencesRequestSchema>;
 export type UpdatePreferencesResponse = z.infer<typeof updatePreferencesResponseSchema>;
+export type ConvertGuestRequest = z.infer<typeof convertGuestRequestSchema>;

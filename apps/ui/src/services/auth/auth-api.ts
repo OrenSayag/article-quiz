@@ -36,6 +36,17 @@ export function updatePreferences(data: UpdatePreferencesRequest): Promise<Updat
   return apiClient.patch<UpdatePreferencesResponse>('/user/preferences', data);
 }
 
+export interface ConvertGuestRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName?: string;
+}
+
+export function convertGuest(data: ConvertGuestRequest): Promise<MeResponse> {
+  return apiClient.post<MeResponse>('/user/convert', data);
+}
+
 export async function logout(): Promise<void> {
   const res = await fetch('/api/auth/csrf', { credentials: 'include' });
   const { csrfToken } = await res.json();

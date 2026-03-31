@@ -4,6 +4,7 @@ import {
   errorResponseSchema,
   updatePreferencesRequestSchema,
   updatePreferencesResponseSchema,
+  convertGuestRequestSchema,
 } from './dto.js';
 
 export const getMeRoute = createRoute({
@@ -53,4 +54,31 @@ export const updatePreferencesRoute = createRoute({
   tags: ['User'],
   summary: 'Update user preferences',
   description: 'Updates the last viewed project and collection for cross-device sync',
+});
+
+export const convertGuestRoute = createRoute({
+  method: 'post',
+  path: '/convert',
+  request: {
+    body: {
+      content: { 'application/json': { schema: convertGuestRequestSchema } },
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: sessionResponseSchema } },
+      description: 'Guest converted to regular account',
+    },
+    400: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Invalid request or email already taken',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
+  },
+  tags: ['User'],
+  summary: 'Convert guest to account',
+  description: 'Converts a guest user to a regular account with email and password. Preserves all existing data.',
 });

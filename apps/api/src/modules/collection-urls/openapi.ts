@@ -48,6 +48,10 @@ export const addUrlRoute = createRoute({
       content: { 'application/json': { schema: collectionUrlResponseSchema } },
       description: 'URL added',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guest generation limit reached',
+    },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Collection not found',
@@ -79,6 +83,10 @@ export const importUrlsRoute = createRoute({
     201: {
       content: { 'application/json': { schema: importUrlsResponseSchema } },
       description: 'URLs imported',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guest generation limit reached',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },

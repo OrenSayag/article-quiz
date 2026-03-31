@@ -17,7 +17,8 @@ import { retryUrl } from './methods/retry-url.js';
 import { regenerateAll } from './methods/regenerate-all.js';
 import { reorderUrls } from './methods/reorder-urls.js';
 import { jobQueue } from '../../services/job-queue.js';
-import { NotFoundException, ConflictException } from '../../utils/exceptions.js';
+import { NotFoundException, ConflictException, ForbiddenException } from '../../utils/exceptions.js';
+import { checkGuestGenerationLimit } from './methods/check-guest-limit.js';
 import { logger } from '../../utils/logger.js';
 import type { z } from '@hono/zod-openapi';
 import type { urlStatusSchema } from './dto.js';
@@ -71,9 +72,10 @@ collectionUrlsModule.openapi(listUrlsRoute, async (ctx) => {
 
 collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
   try {
-    const { userId } = ctx.get('auth');
+    const { userId, isGuest } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
     const { url } = ctx.req.valid('json');
+    await checkGuestGenerationLimit(isGuest, userId);
     const { collectionUrl, questionsPerArticle, difficulty } = await addUrl(userId, collectionId, url);
 
     // Enqueue generation job
@@ -87,6 +89,9 @@ collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
 
     return ctx.json(serializeUrl(collectionUrl), 201);
   } catch (error) {
+    if (error instanceof ForbiddenException) {
+      return ctx.json({ error: error.message }, 403);
+    }
     if (error instanceof NotFoundException) {
       return ctx.json({ error: error.message }, 404);
     }
@@ -100,9 +105,10 @@ collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
 
 collectionUrlsModule.openapi(importUrlsRoute, async (ctx) => {
   try {
-    const { userId } = ctx.get('auth');
+    const { userId, isGuest } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
     const { urls } = ctx.req.valid('json');
+    await checkGuestGenerationLimit(isGuest, userId, urls.length);
     const { inserted, skipped, questionsPerArticle, difficulty } = await importUrls(userId, collectionId, urls);
 
     for (const u of inserted) {
@@ -117,6 +123,9 @@ collectionUrlsModule.openapi(importUrlsRoute, async (ctx) => {
 
     return ctx.json({ imported: inserted.map(serializeUrl), skipped }, 201);
   } catch (error) {
+    if (error instanceof ForbiddenException) {
+      return ctx.json({ error: error.message }, 403);
+    }
     if (error instanceof NotFoundException) {
       return ctx.json({ error: error.message }, 404);
     }
