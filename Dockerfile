@@ -32,6 +32,6 @@ COPY --from=build-ui /app/apps/ui/dist ./public
 COPY apps/api/package.json ./
 
 ENV NODE_ENV=production
-EXPOSE 5000
+EXPOSE 443
 
 CMD ["node", "dist/index.js"]
