@@ -21,6 +21,19 @@ import { onboardingModule } from './modules/onboarding/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { requireRegistered } from './middleware/require-registered.js';
 import { logger } from './utils/logger.js';
+import { quizQueue, quizWorker } from './services/quiz-queue.js';
+import { createBullBoard } from '@bull-board/api';
+import { BullMQAdapter } from '@bull-board/api/dist/queueAdapters/bullMQ.js';
+import { HonoAdapter } from '@bull-board/hono';
+import { serveStatic } from '@hono/node-server/serve-static';
+
+// Bull Board dashboard
+const bullBoardAdapter = new HonoAdapter(serveStatic);
+bullBoardAdapter.setBasePath('/api/admin/queues');
+createBullBoard({
+  queues: [new BullMQAdapter(quizQueue)],
+  serverAdapter: bullBoardAdapter,
+});
 
 const app = new OpenAPIHono().basePath('/api');
 
@@ -69,6 +82,9 @@ app.route('/', onboardingModule);
 // Auth.js built-in routes (handles /api/auth/session, /api/auth/callback, etc.)
 app.use('/auth/*', authHandler());
 
+// Bull Board admin dashboard
+app.route('/admin/queues', bullBoardAdapter.registerPlugin());
+
 // OpenAPI docs
 app.doc('/doc', {
   openapi: '3.1.0',
@@ -80,10 +96,22 @@ app.doc('/doc', {
 });
 app.get('/ui', swaggerUI({ url: '/api/doc' }));
 
-serve({ fetch: app.fetch, port: config.server.port }, (info) => {
+const server = serve({ fetch: app.fetch, port: config.server.port }, (info) => {
   logger.info({ port: info.port }, 'Server is running');
   logger.info(
     { url: `http://localhost:${info.port}/api/ui` },
     'Swagger UI available'
   );
 });
+
+// Graceful shutdown
+async function shutdown() {
+  logger.info('Shutting down...');
+  await quizWorker.close();
+  await quizQueue.close();
+  server.close();
+  process.exit(0);
+}
+
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

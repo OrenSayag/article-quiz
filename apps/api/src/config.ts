@@ -15,6 +15,7 @@ const env = cleanEnv(process.env, {
   SESSION_MAX_AGE_SECONDS: num({ default: 30 * 24 * 60 * 60 }),
   JINA_API_KEY: str({ default: '' }),
   ANTHROPIC_API_KEY: str({ default: '' }),
+  REDIS_URL: str({ default: 'redis://localhost:6379' }),
   BETA_ALLOWED_EMAILS: str({ default: '' }),
 });
 
@@ -48,6 +49,9 @@ export const config = {
   },
   anthropic: {
     apiKey: env.ANTHROPIC_API_KEY,
+  },
+  redis: {
+    url: env.REDIS_URL,
   },
   beta: {
     allowedEmails: env.BETA_ALLOWED_EMAILS

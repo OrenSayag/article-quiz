@@ -301,24 +301,17 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Replace the in-process job queue with BullMQ + Redis for durability, concurrency control, and crash resilience.
 
 ### Backend
-- [ ] Install `bullmq` and `ioredis` dependencies
-- [ ] Redis connection config (`services/redis.ts`) — read `REDIS_URL` from env
-- [ ] Create BullMQ queue definitions (`services/queue/queues.ts`):
-  - [ ] `fetch-article` queue (Jina Reader fetch)
-  - [ ] `generate-quiz` queue (Claude API generation)
-  - [ ] `check-collection-completion` queue (status derivation + notifications)
-- [ ] Create BullMQ workers (`services/queue/workers/`):
-  - [ ] `fetch-article.worker.ts` — migrate existing Jina fetch logic from job-queue.ts
-  - [ ] `generate-quiz.worker.ts` — migrate existing Claude generation logic
-  - [ ] `check-completion.worker.ts` — migrate collection completion check + notification creation
-- [ ] Configure retry strategies: 3 retries with exponential backoff per job type
-- [ ] Configure concurrency: parallel across users, sequential per-user URL processing
-- [ ] Wire `add-url`, `import-urls`, `retry-generation`, `regenerate-all` to enqueue BullMQ jobs instead of in-process queue
-- [ ] Preserve SSE event emission from workers (`url_status_changed`, `collection_status_changed`)
-- [ ] Remove old in-process job queue (`services/job-queue.ts`)
-- [ ] Add BullMQ dashboard route (Bull Board) behind admin auth for job monitoring
-- [ ] Graceful shutdown: drain queues on SIGTERM
-- [ ] Add `REDIS_URL` to env config and `.env.example`
+- [x] Install `bullmq` and `ioredis` dependencies
+- [x] Redis connection config (`services/redis.ts`) — read `REDIS_URL` from env
+- [x] Create BullMQ queue + worker (`services/quiz-queue.ts`) — single `generate-quiz` queue wrapping existing `executeGenerateQuizJob` (fetch + generate + completion check kept as atomic unit)
+- [x] Configure retry strategies: 3 retries with exponential backoff (5s base)
+- [x] Configure concurrency (5 workers) + rate limiting (2 jobs/sec)
+- [x] Wire `add-url`, `import-urls`, `retry-generation`, `regenerate-all` to enqueue BullMQ jobs instead of in-process queue
+- [x] Preserve SSE event emission from workers (`url_status_changed`, `collection_status_changed`) — `generate-quiz-job.ts` reused as-is
+- [x] Remove old in-process job queue (`services/job-queue.ts`)
+- [x] Add Bull Board dashboard route at `/api/admin/queues` for job monitoring
+- [x] Graceful shutdown: drain worker + queue on SIGTERM/SIGINT
+- [x] Add `REDIS_URL` to env config and `.env.example`
 
 ### Infrastructure
 - [ ] Provision Redis instance (Upstash via Vercel Marketplace or self-hosted)

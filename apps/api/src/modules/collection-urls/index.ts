@@ -16,7 +16,7 @@ import { removeUrl } from './methods/remove-url.js';
 import { retryUrl } from './methods/retry-url.js';
 import { regenerateAll } from './methods/regenerate-all.js';
 import { reorderUrls } from './methods/reorder-urls.js';
-import { jobQueue } from '../../services/job-queue.js';
+import { quizQueue } from '../../services/quiz-queue.js';
 import { NotFoundException, ConflictException } from '../../utils/exceptions.js';
 import { logger } from '../../utils/logger.js';
 import type { z } from '@hono/zod-openapi';
@@ -76,7 +76,8 @@ collectionUrlsModule.openapi(addUrlRoute, async (ctx) => {
     const { url } = ctx.req.valid('json');
     const { collectionUrl, questionsPerArticle, difficulty } = await addUrl(userId, collectionId, url);
 
-    jobQueue.enqueue(userId, {
+    await quizQueue.add(`quiz-${collectionUrl.id}`, {
+      userId,
       collectionUrlId: collectionUrl.id,
       collectionId,
       url: collectionUrl.url,
@@ -104,15 +105,12 @@ collectionUrlsModule.openapi(importUrlsRoute, async (ctx) => {
     const { urls } = ctx.req.valid('json');
     const { inserted, skipped, questionsPerArticle, difficulty } = await importUrls(userId, collectionId, urls);
 
-    for (const u of inserted) {
-      jobQueue.enqueue(userId, {
-        collectionUrlId: u.id,
-        collectionId,
-        url: u.url,
-        questionsPerArticle,
-        difficulty,
-      });
-    }
+    await quizQueue.addBulk(
+      inserted.map((u) => ({
+        name: `quiz-${u.id}`,
+        data: { userId, collectionUrlId: u.id, collectionId, url: u.url, questionsPerArticle, difficulty },
+      })),
+    );
 
     return ctx.json({ imported: inserted.map(serializeUrl), skipped }, 201);
   } catch (error) {
@@ -145,7 +143,8 @@ collectionUrlsModule.openapi(retryUrlRoute, async (ctx) => {
     const { id } = ctx.req.valid('param');
     const { collectionUrl, questionsPerArticle, difficulty } = await retryUrl(userId, id);
 
-    jobQueue.enqueue(userId, {
+    await quizQueue.add(`quiz-${collectionUrl.id}`, {
+      userId,
       collectionUrlId: collectionUrl.id,
       collectionId: collectionUrl.collectionId,
       url: collectionUrl.url,
@@ -186,15 +185,12 @@ collectionUrlsModule.openapi(regenerateAllRoute, async (ctx) => {
     const { collectionId } = ctx.req.valid('param');
     const { urls, questionsPerArticle, difficulty } = await regenerateAll(userId, collectionId);
 
-    for (const u of urls) {
-      jobQueue.enqueue(userId, {
-        collectionUrlId: u.id,
-        collectionId,
-        url: u.url,
-        questionsPerArticle,
-        difficulty,
-      });
-    }
+    await quizQueue.addBulk(
+      urls.map((u) => ({
+        name: `quiz-${u.id}`,
+        data: { userId, collectionUrlId: u.id, collectionId, url: u.url, questionsPerArticle, difficulty },
+      })),
+    );
 
     return ctx.json(urls.map((u) => serializeUrl({ ...u, questionCount: 0 })), 200);
   } catch (error) {
