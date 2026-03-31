@@ -28,6 +28,7 @@ function serializeCollection(c: {
   projectId: string;
   name: string;
   questionsPerArticle: number;
+  difficulty: string;
   sortOrder: number;
   createdAt: Date | null;
   updatedAt: Date | null;

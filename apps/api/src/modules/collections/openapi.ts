@@ -22,6 +22,14 @@ export const listCollectionsRoute = createRoute({
       content: { 'application/json': { schema: collectionListResponseSchema } },
       description: 'List of collections in project',
     },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Project not found',
+    },
+    500: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Internal server error',
+    },
   },
   tags: ['Collections'],
   summary: 'List collections',
@@ -143,6 +151,10 @@ export const reorderCollectionsRoute = createRoute({
     403: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Guests cannot modify content',
+    },
+    404: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Not found',
     },
     500: {
       content: { 'application/json': { schema: errorResponseSchema } },

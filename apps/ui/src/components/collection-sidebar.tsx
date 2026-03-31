@@ -43,7 +43,6 @@ import {
   useCreateCollection,
   useReorderCollections,
   useDuplicateCollection,
-  useDeleteCollection,
   useUpdateCollection,
 } from '@/services/collections';
 import type { Collection } from '@/services/collections';
@@ -411,8 +410,8 @@ const SortableCollectionItem = memo(function SortableCollectionItem({
 
 function useCollectionSidebarLogic(
   projectId: string,
-  onDeleteCollection: (collection: Collection) => void,
-  onMoveCollection: (collection: Collection) => void,
+  _onDeleteCollection: (collection: Collection) => void,
+  _onMoveCollection: (collection: Collection) => void,
 ) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -422,7 +421,6 @@ function useCollectionSidebarLogic(
   const createCollection = useCreateCollection();
   const reorderCollections = useReorderCollections();
   const duplicateCollection = useDuplicateCollection();
-  const deleteCollectionMutation = useDeleteCollection();
   const updateCollection = useUpdateCollection();
 
   const collections = useMemo(() => {

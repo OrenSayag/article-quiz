@@ -127,7 +127,7 @@ export default function AppShell() {
 
 function useSyncPreferences(projectId: string | null, collectionId: string | null) {
   const updatePreferences = useUpdatePreferences();
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     if (!projectId) return;
@@ -144,7 +144,7 @@ function useSyncPreferences(projectId: string | null, collectionId: string | nul
   }, [projectId, collectionId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-function useAppShellProjects(activeProjectId: string | null) {
+function useAppShellProjects(_activeProjectId: string | null) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: projects = [] } = useProjects();

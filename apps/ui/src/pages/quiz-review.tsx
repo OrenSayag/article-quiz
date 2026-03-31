@@ -13,13 +13,12 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
-import { useGetAttempt, useDeepExplain, type ReviewAttempt, type ReviewQuestion } from '@/services/quiz';
+import { useGetAttempt, useDeepExplain } from '@/services/quiz';
 
 export default function QuizReviewPage() {
-  const { projectId, collectionId, attemptId } = useParams<{
+  const { attemptId } = useParams<{
     projectId: string;
     collectionId: string;
     attemptId: string;
@@ -58,7 +57,6 @@ export default function QuizReviewPage() {
 
   const question = attempt.questionsSnapshot[currentIndex];
   const answer = attempt.answers.find((a) => a.questionId === question.id);
-  const percentage = attempt.total > 0 ? Math.round(((attempt.score ?? 0) / attempt.total) * 100) : 0;
   const deepExplanation = deepExplanations.get(question.id) || question.deepExplanation;
 
   return (

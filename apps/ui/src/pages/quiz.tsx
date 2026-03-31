@@ -481,7 +481,7 @@ function ShortcutsList() {
 
 // ─── Hook ───────────────────────────────────────────────────────────────────
 
-function useQuizPage(projectId: string, collectionId: string) {
+function useQuizPage(_projectId: string, collectionId: string) {
   const { t } = useTranslation();
   const isOnline = useOnlineStatus();
 

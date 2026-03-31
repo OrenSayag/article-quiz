@@ -15,6 +15,7 @@ const env = cleanEnv(process.env, {
   SESSION_MAX_AGE_SECONDS: num({ default: 30 * 24 * 60 * 60 }),
   JINA_API_KEY: str({ default: '' }),
   ANTHROPIC_API_KEY: str({ default: '' }),
+  PORT: num({ default: 5000 }),
   REDIS_URL: str({ default: 'redis://localhost:6379' }),
   BETA_ALLOWED_EMAILS: str({ default: '' }),
 });
@@ -29,6 +30,7 @@ export const config = {
     sessionMaxAgeSeconds: env.SESSION_MAX_AGE_SECONDS,
   },
   server: {
+    port: env.PORT,
     frontendUrl: env.FRONTEND_URL,
     internalUrl: env.AUTH_URL,
     isProduction: env.NODE_ENV === 'production',
