@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,19 +13,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { register } from '@/services/auth/auth-api';
+import { register, convertGuest, getMe, logout } from '@/services/auth/auth-api';
 import { ApiError } from '@/services/api/api-client';
+import { clearGuestId } from '@/services/auth/guest-id';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
-  const { formData, isSubmitting, handlers } = useRegisterForm();
+  const { formData, isSubmitting, isGuest, handlers } = useRegisterForm();
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">{t('register.title')}</CardTitle>
-          <CardDescription>{t('register.description')}</CardDescription>
+          <CardDescription>
+            {isGuest ? t('register.guestDescription') : t('register.description')}
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <form onSubmit={handlers.handleSubmit} className="flex flex-col gap-4">
@@ -107,13 +110,31 @@ function useRegisterForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
+
+  useEffect(() => {
+    getMe()
+      .then((res) => setIsGuest(res.user.isGuest))
+      .catch((err) => {
+        if (!(err instanceof ApiError && err.status === 401)) {
+          toast.error(t('error.failedToLoadUser'));
+        }
+      });
+  }, [t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      await register({ email, password, firstName, lastName });
+      const data = { email, password, firstName, lastName };
+      if (isGuest) {
+        await convertGuest(data);
+        clearGuestId();
+        await logout();
+      } else {
+        await register(data);
+      }
       toast.success(t('register.success'));
       navigate('/login');
     } catch (error) {
@@ -130,6 +151,7 @@ function useRegisterForm() {
   return {
     formData: { firstName, lastName, email, password },
     isSubmitting,
+    isGuest,
     handlers: {
       handleSubmit,
       handleFirstNameChange: (e: React.ChangeEvent<HTMLInputElement>) =>

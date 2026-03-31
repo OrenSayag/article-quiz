@@ -7,3 +7,7 @@ export function getOrCreateGuestId(): string {
   localStorage.setItem(GUEST_ID_KEY, id);
   return id;
 }
+
+export function clearGuestId(): void {
+  localStorage.removeItem(GUEST_ID_KEY);
+}
