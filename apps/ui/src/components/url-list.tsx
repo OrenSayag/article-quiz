@@ -21,9 +21,9 @@ import type { CollectionUrl } from '@/services/collection-urls';
 
 interface UrlListProps {
   urls: CollectionUrl[];
-  onRetry: (urlId: string) => void;
-  onRemove: (urlId: string) => void;
-  onReorder: (orderedIds: string[]) => void;
+  onRetry?: (urlId: string) => void;
+  onRemove?: (urlId: string) => void;
+  onReorder?: (orderedIds: string[]) => void;
 }
 
 const ROW_HEIGHT = 72;
@@ -60,7 +60,7 @@ export function UrlList({ urls, onRetry, onRemove, onReorder }: UrlListProps) {
     const reordered = [...urls];
     const [moved] = reordered.splice(oldIndex, 1);
     reordered.splice(newIndex, 0, moved);
-    onReorder(reordered.map((u) => u.id));
+    onReorder?.(reordered.map((u) => u.id));
   };
 
   if (urls.length === 0) {

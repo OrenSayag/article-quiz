@@ -44,6 +44,10 @@ export const createCollectionRoute = createRoute({
       content: { 'application/json': { schema: collectionResponseSchema } },
       description: 'Collection created',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Project not found',
@@ -74,6 +78,10 @@ export const updateCollectionRoute = createRoute({
       content: { 'application/json': { schema: collectionResponseSchema } },
       description: 'Collection updated',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Collection not found',
@@ -98,6 +106,10 @@ export const deleteCollectionRoute = createRoute({
     200: {
       content: { 'application/json': { schema: collectionResponseSchema } },
       description: 'Collection deleted',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
@@ -128,6 +140,10 @@ export const reorderCollectionsRoute = createRoute({
       content: { 'application/json': { schema: collectionListResponseSchema } },
       description: 'Collections reordered',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     500: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Internal server error',
@@ -148,6 +164,10 @@ export const duplicateCollectionRoute = createRoute({
     201: {
       content: { 'application/json': { schema: collectionResponseSchema } },
       description: 'Collection duplicated',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
@@ -178,6 +198,10 @@ export const moveCollectionRoute = createRoute({
     200: {
       content: { 'application/json': { schema: collectionResponseSchema } },
       description: 'Collection moved',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },

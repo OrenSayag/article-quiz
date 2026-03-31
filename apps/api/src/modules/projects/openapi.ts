@@ -37,6 +37,10 @@ export const createProjectRoute = createRoute({
       content: { 'application/json': { schema: projectResponseSchema } },
       description: 'Project created',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     500: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Internal server error',
@@ -63,6 +67,10 @@ export const updateProjectRoute = createRoute({
       content: { 'application/json': { schema: projectResponseSchema } },
       description: 'Project updated',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Project not found',
@@ -87,6 +95,10 @@ export const deleteProjectRoute = createRoute({
     200: {
       content: { 'application/json': { schema: projectResponseSchema } },
       description: 'Project deleted',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },

@@ -26,6 +26,7 @@ export const en = {
   // Register
   'register.title': 'Create Account',
   'register.description': 'Sign up for a new account',
+  'register.guestDescription': 'Create an account to keep all your quizzes and progress.',
   'register.firstName': 'First Name',
   'register.firstNamePlaceholder': 'John',
   'register.lastName': 'Last Name',

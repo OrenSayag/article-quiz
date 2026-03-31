@@ -27,6 +27,7 @@ import { useStartQuiz, type CurrentAttemptResponse } from '@/services/quiz';
 import { useStats } from '@/services/history';
 import { useTemplates, useCloneTemplate } from '@/services/templates';
 import { useOnboardingStatus, useDismissOnboarding } from '@/services/onboarding';
+import { useAuthUser } from '@/layouts/authenticated-layout';
 import { ResumeQuizDialog } from '@/components/resume-quiz-dialog';
 import { apiClient, ApiError } from '@/services/api/api-client';
 
@@ -35,6 +36,7 @@ export default function CollectionPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
+  const { user } = useAuthUser();
   const { collection, urls, collectionStatus, handlers } = useCollectionView(
     projectId!,
     collectionId ?? null,
@@ -94,11 +96,15 @@ export default function CollectionPage() {
       {/* Header */}
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-4">
-          <InlineEdit
-            value={collection.name}
-            onSave={handlers.handleRename}
-            className="text-2xl font-bold text-foreground"
-          />
+          {user.isGuest ? (
+            <h1 className="text-2xl font-bold text-foreground">{collection.name}</h1>
+          ) : (
+            <InlineEdit
+              value={collection.name}
+              onSave={handlers.handleRename}
+              className="text-2xl font-bold text-foreground"
+            />
+          )}
           {hasUrls && (
             <CollectionStatusBadge status={collectionStatus} />
           )}
@@ -114,43 +120,47 @@ export default function CollectionPage() {
             {t('collection.questionCount', { count: totalQuestions })}
           </span>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs">{t('collection.questionsPerArticle')}:</span>
-            <Select
-              value={String(collection.questionsPerArticle)}
-              onValueChange={(v) => handlers.handleQuestionsPerArticle(Number(v))}
-            >
-              <SelectTrigger className="h-7 w-16">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[3, 5, 7, 10].map((n) => (
-                  <SelectItem key={n} value={String(n)}>
-                    {n}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {!user.isGuest && (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="text-xs">{t('collection.questionsPerArticle')}:</span>
+                <Select
+                  value={String(collection.questionsPerArticle)}
+                  onValueChange={(v) => handlers.handleQuestionsPerArticle(Number(v))}
+                >
+                  <SelectTrigger className="h-7 w-16">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[3, 5, 7, 10].map((n) => (
+                      <SelectItem key={n} value={String(n)}>
+                        {n}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs">{t('collection.difficulty')}:</span>
-            <Select
-              value={collection.difficulty}
-              onValueChange={(v) => handlers.handleDifficulty(v as 'easy' | 'medium' | 'hard')}
-            >
-              <SelectTrigger className="h-7 w-24">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(['easy', 'medium', 'hard'] as const).map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {t(`collection.difficulty_${d}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs">{t('collection.difficulty')}:</span>
+                <Select
+                  value={collection.difficulty}
+                  onValueChange={(v) => handlers.handleDifficulty(v as 'easy' | 'medium' | 'hard')}
+                >
+                  <SelectTrigger className="h-7 w-24">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(['easy', 'medium', 'hard'] as const).map((d) => (
+                      <SelectItem key={d} value={d}>
+                        {t(`collection.difficulty_${d}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -160,7 +170,7 @@ export default function CollectionPage() {
           >
             {t('collection.startQuiz')}
           </Button>
-          {hasUrls && (
+          {hasUrls && !user.isGuest && (
             <Button
               variant="outline"
               size="sm"
@@ -174,21 +184,23 @@ export default function CollectionPage() {
         </div>
       </div>
 
-      {/* URL Input */}
-      <div className="mt-6">
-        <UrlAddInput
-          existingUrls={urls.map((u) => u.url)}
-          onAdd={handlers.handleAddUrl}
-        />
-      </div>
+      {/* URL Input — registered users only */}
+      {!user.isGuest && (
+        <div className="mt-6">
+          <UrlAddInput
+            existingUrls={urls.map((u) => u.url)}
+            onAdd={handlers.handleAddUrl}
+          />
+        </div>
+      )}
 
       {/* URL List */}
       <div className="mt-4">
         <UrlList
           urls={urls}
-          onRetry={handlers.handleRetry}
-          onRemove={handlers.handleRemove}
-          onReorder={handlers.handleReorder}
+          onRetry={user.isGuest ? undefined : handlers.handleRetry}
+          onRemove={user.isGuest ? undefined : handlers.handleRemove}
+          onReorder={user.isGuest ? undefined : handlers.handleReorder}
         />
       </div>
 

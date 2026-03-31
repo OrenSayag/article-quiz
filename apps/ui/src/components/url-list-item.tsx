@@ -9,8 +9,8 @@ import type { CollectionUrl } from '@/services/collection-urls';
 
 interface UrlListItemProps {
   url: CollectionUrl;
-  onRetry: (urlId: string) => void;
-  onRemove: (urlId: string) => void;
+  onRetry?: (urlId: string) => void;
+  onRemove?: (urlId: string) => void;
 }
 
 export const UrlListItem = memo(function UrlListItem({
@@ -65,7 +65,7 @@ export const UrlListItem = memo(function UrlListItem({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
-        {url.status === 'error' && (
+        {url.status === 'error' && onRetry && (
           <Button
             variant="ghost"
             size="sm"
@@ -76,7 +76,7 @@ export const UrlListItem = memo(function UrlListItem({
             {t('collection.retryGeneration')}
           </Button>
         )}
-        {!isProcessing && (
+        {!isProcessing && onRemove && (
           <Button
             variant="ghost"
             size="icon"

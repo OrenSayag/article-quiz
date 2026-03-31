@@ -4,7 +4,8 @@ import { compare } from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { db } from './db/index.js';
 import { config } from './config.js';
-import { users, projects } from './db/schema.js';
+import { users } from './db/schema.js';
+import { createGuestUser } from './modules/guest/methods/create-guest-user.js';
 
 export function getAuthConfig(): AuthConfig {
   return {
@@ -51,30 +52,7 @@ export function getAuthConfig(): AuthConfig {
           });
 
           if (!guestUser) {
-            const [created] = await db
-              .insert(users)
-              .values({
-                id: crypto.randomUUID(),
-                firstName: 'Guest',
-                isGuest: true,
-                guestId,
-              })
-              .returning();
-
-            const [defaultProject] = await db
-              .insert(projects)
-              .values({
-                userId: created.id,
-                name: 'My Project',
-              })
-              .returning();
-
-            await db
-              .update(users)
-              .set({ defaultProjectId: defaultProject.id })
-              .where(eq(users.id, created.id));
-
-            guestUser = created;
+            guestUser = await createGuestUser(guestId);
           }
 
           return {

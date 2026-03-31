@@ -19,6 +19,7 @@ import { templatesModule } from './modules/templates/index.js';
 import { notificationsModule } from './modules/notifications/index.js';
 import { onboardingModule } from './modules/onboarding/index.js';
 import { requireAuth } from './middleware/require-auth.js';
+import { requireRegistered } from './middleware/require-registered.js';
 import { logger } from './utils/logger.js';
 
 const app = new OpenAPIHono().basePath('/api');
@@ -38,17 +39,18 @@ app.use('*', initAuth);
 app.route('/health', health);
 app.route('/auth', auth);
 app.route('/guest', guest);
-app.use('/templates/*/clone', requireAuth());
+app.use('/templates', requireAuth());
+app.use('/templates/*', requireAuth());
 app.route('/', templatesModule);
 
 // Protected routes
 app.use('/user/*', requireAuth());
 app.route('/user', user);
-app.use('/projects/*', requireAuth());
+app.use('/projects/*', requireAuth(), requireRegistered);
 app.route('/projects', projects);
-app.use('/collections/*', requireAuth());
+app.use('/collections/*', requireAuth(), requireRegistered);
 app.route('/', collectionsModule);
-app.use('/collection-urls/*', requireAuth());
+app.use('/collection-urls/*', requireAuth(), requireRegistered);
 app.route('/', collectionUrlsModule);
 app.use('/events', requireAuth());
 app.route('/events', eventsModule);

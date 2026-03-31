@@ -28,6 +28,7 @@ export const he: Record<TranslationKey, string> = {
   // Register
   'register.title': 'יצירת חשבון',
   'register.description': 'הרשמו לחשבון חדש',
+  'register.guestDescription': 'צרו חשבון כדי לשמור את כל החידונים וההתקדמות שלכם.',
   'register.firstName': 'שם פרטי',
   'register.firstNamePlaceholder': 'ישראל',
   'register.lastName': 'שם משפחה',

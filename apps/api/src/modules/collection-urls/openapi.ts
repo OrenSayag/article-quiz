@@ -50,7 +50,7 @@ export const addUrlRoute = createRoute({
     },
     403: {
       content: { 'application/json': { schema: errorResponseSchema } },
-      description: 'Guest generation limit reached',
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
@@ -86,7 +86,7 @@ export const importUrlsRoute = createRoute({
     },
     403: {
       content: { 'application/json': { schema: errorResponseSchema } },
-      description: 'Guest generation limit reached',
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
@@ -111,6 +111,10 @@ export const removeUrlRoute = createRoute({
       content: { 'application/json': { schema: collectionUrlResponseSchema } },
       description: 'URL removed',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'URL not found',
@@ -134,6 +138,10 @@ export const retryUrlRoute = createRoute({
       content: { 'application/json': { schema: collectionUrlResponseSchema } },
       description: 'URL retry initiated',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
+    },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'URL not found',
@@ -156,6 +164,10 @@ export const regenerateAllRoute = createRoute({
     200: {
       content: { 'application/json': { schema: collectionUrlListResponseSchema } },
       description: 'Regeneration initiated for all URLs',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
@@ -184,6 +196,10 @@ export const reorderUrlsRoute = createRoute({
     200: {
       content: { 'application/json': { schema: collectionUrlListResponseSchema } },
       description: 'URLs reordered',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Guests cannot modify content',
     },
     404: {
       content: { 'application/json': { schema: errorResponseSchema } },
