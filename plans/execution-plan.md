@@ -282,15 +282,15 @@ Incremental, feature-driven phases. Each phase delivers a working feature end-to
 **Goal:** Seamless guest experience with sign-up conversion.
 
 ### Backend
-- [ ] Guest cleanup cron job (delete inactive guests > 30 days)
-- [ ] Ensure guest → account migration preserves all data
+- [x] Guest cleanup cron: `POST /user/cleanup-guests` (protected by `CRON_SECRET` header, deletes guests inactive > 30 days)
+- [x] Guest → account migration: `POST /user/convert` (accepts email, password, firstName, lastName; sets isGuest=false, preserves all data)
 
 ### Frontend
-- [ ] Hide project dropdown for guests
-- [ ] Hide notification bell for guests
-- [ ] History page: guest CTA ("Sign up to track your progress")
-- [ ] Sign-up banner (persistent, dismissible per session)
-- [ ] Post-migration: skip onboarding, show dashboard with checklist reflecting completed steps
+- [x] Hide project dropdown for guests (already done in Phase 0)
+- [x] Hide notification bell for guests (conditional in TopBar)
+- [x] History page: guest CTA ("Sign up to track your progress across devices")
+- [x] Sign-up banner (persistent, dismissible per session via sessionStorage)
+- [x] Post-migration: skip onboarding — already works (dashboard checks `!hasCollection` not just `!isGuest`)
 
 **Deliverable:** Guests use the app fully, see conversion prompts at the right moments, and lose nothing on sign-up.
 
