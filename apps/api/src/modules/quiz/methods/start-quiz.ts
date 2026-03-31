@@ -46,6 +46,7 @@ export async function startQuiz(userId: string, collectionId: string) {
       eq(collectionUrls.collectionId, collectionId),
       eq(collectionUrls.status, 'generated'),
     ),
+    orderBy: collectionUrls.sortOrder,
   });
 
   if (urls.length === 0) {
