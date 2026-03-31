@@ -25,7 +25,7 @@ auth.openapi(loginRoute, async (c) => {
     }
 
     if (body.email.toLowerCase() !== config.admin.email.toLowerCase()) {
-      notifyAdmin(`🔑 User logged in: ${body.email}`);
+      notifyAdmin(`[Article Quiz] 🔑 User logged in: ${body.email}`);
     }
     return c.json({ message: 'Login successful' }, 200);
   } catch (error) {
