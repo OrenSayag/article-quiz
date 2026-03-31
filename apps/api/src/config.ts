@@ -17,6 +17,10 @@ const env = cleanEnv(process.env, {
   ANTHROPIC_API_KEY: str({ default: '' }),
   PORT: num({ default: 5000 }),
   REDIS_URL: str({ default: 'redis://localhost:6379' }),
+  GREEN_API_INSTANCE_ID: str({ default: '' }),
+  GREEN_API_TOKEN: str({ default: '' }),
+  GREEN_API_ADMIN_CHAT_ID: str({ default: '' }),
+  ADMIN_EMAIL: str({ default: '' }),
   BETA_ALLOWED_EMAILS: str({ default: '' }),
 });
 
@@ -54,6 +58,14 @@ export const config = {
   },
   redis: {
     url: env.REDIS_URL,
+  },
+  greenApi: {
+    instanceId: env.GREEN_API_INSTANCE_ID,
+    token: env.GREEN_API_TOKEN,
+    adminChatId: env.GREEN_API_ADMIN_CHAT_ID,
+  },
+  admin: {
+    email: env.ADMIN_EMAIL,
   },
   beta: {
     allowedEmails: env.BETA_ALLOWED_EMAILS

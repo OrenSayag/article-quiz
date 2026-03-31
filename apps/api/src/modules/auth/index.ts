@@ -7,6 +7,7 @@ import { authRateLimiter } from '../../middleware/rate-limit.js';
 import { config } from '../../config.js';
 import { logger } from '../../utils/logger.js';
 import { checkBetaAccess } from '../../utils/check-beta-access.js';
+import { notifyAdmin } from '../../services/green-api.js';
 
 export const auth = new OpenAPIHono();
 
@@ -23,6 +24,9 @@ auth.openapi(loginRoute, async (c) => {
       c.header('Set-Cookie', cookie, { append: true });
     }
 
+    if (body.email.toLowerCase() !== config.admin.email.toLowerCase()) {
+      notifyAdmin(`🔑 User logged in: ${body.email}`);
+    }
     return c.json({ message: 'Login successful' }, 200);
   } catch (error) {
     if (error instanceof ForbiddenException) {
@@ -41,6 +45,7 @@ auth.openapi(registerRoute, async (c) => {
     const body = c.req.valid('json');
     checkBetaAccess(body.email);
     const result = await registerUser(body);
+    notifyAdmin(`🆕 New user registered: ${body.email}`);
     return c.json(result, 201);
   } catch (error) {
     if (error instanceof ForbiddenException) {
