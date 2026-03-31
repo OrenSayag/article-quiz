@@ -20,20 +20,14 @@ RUN pnpm --filter ui build
 FROM deps AS build-api
 COPY apps/api apps/api
 RUN pnpm --filter api build
-
-# Production deps (API only)
-FROM base AS prod-deps
-WORKDIR /app
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
-COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter api --prod
+# pnpm deploy creates a standalone directory with real node_modules (no symlinks)
+RUN pnpm --filter api deploy /app/api-deploy --prod --legacy
 
 # Final image
 FROM node:23-alpine
 WORKDIR /app
-COPY --from=prod-deps /app/node_modules ./node_modules
-COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
-COPY --from=build-api /app/apps/api/dist ./dist
+COPY --from=build-api /app/api-deploy/node_modules ./node_modules
+COPY --from=build-api /app/apps/api/dist/src ./dist
 COPY --from=build-ui /app/apps/ui/dist ./public
 COPY apps/api/package.json ./
 

@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { serve } from '@hono/node-server';
+import { Hono } from 'hono';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { swaggerUI } from '@hono/swagger-ui';
 import { cors } from 'hono/cors';
@@ -35,7 +36,7 @@ createBullBoard({
   serverAdapter: bullBoardAdapter,
 });
 
-const app = new OpenAPIHono().basePath('/api');
+const app = new OpenAPIHono();
 
 // Global middleware
 app.use(
@@ -96,7 +97,13 @@ app.doc('/doc', {
 });
 app.get('/ui', swaggerUI({ url: '/api/doc' }));
 
-const server = serve({ fetch: app.fetch, port: config.server.port }, (info) => {
+// Root app: API at /api, static UI at /
+const root = new Hono();
+root.route('/api', app);
+root.use('/*', serveStatic({ root: './public' }));
+root.get('*', serveStatic({ root: './public', path: 'index.html' }));
+
+const server = serve({ fetch: root.fetch, port: config.server.port }, (info) => {
   logger.info({ port: info.port }, 'Server is running');
   logger.info(
     { url: `http://localhost:${info.port}/api/ui` },
