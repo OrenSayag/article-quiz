@@ -103,6 +103,18 @@ root.route('/api', app);
 root.use('/*', serveStatic({ root: './public' }));
 root.get('*', serveStatic({ root: './public', path: 'index.html' }));
 
+// Run migrations then start server
+import { runMigrations } from './db/index.js';
+
+runMigrations()
+  .then(() => {
+    logger.info('Database migrations applied');
+  })
+  .catch((err) => {
+    logger.error({ error: err }, 'Failed to run migrations');
+    process.exit(1);
+  });
+
 const server = serve({ fetch: root.fetch, port: config.server.port }, (info) => {
   logger.info({ port: info.port }, 'Server is running');
   logger.info(
