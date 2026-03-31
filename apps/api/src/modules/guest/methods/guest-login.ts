@@ -40,7 +40,10 @@ export async function guestLogin(
   );
 
   if (!hasSessionCookie) {
-    logger.error({ guestId }, 'Guest login failed');
+    logger.error(
+      { guestId, status: signInResponse.status, headers: Object.fromEntries(signInResponse.headers) },
+      'Guest login failed - no session cookie returned',
+    );
     throw new Error('Failed to create guest session');
   }
 

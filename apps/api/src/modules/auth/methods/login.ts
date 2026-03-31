@@ -46,7 +46,10 @@ export async function loginWithCredentials(
   );
 
   if (!hasSessionCookie) {
-    logger.warn({ email }, 'Login failed - invalid credentials');
+    logger.warn(
+      { email, status: signInResponse.status, headers: Object.fromEntries(signInResponse.headers) },
+      'Login failed - no session cookie returned',
+    );
     throw new UnauthenticatedException('Invalid email or password');
   }
 
