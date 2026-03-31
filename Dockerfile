@@ -28,7 +28,6 @@ FROM node:23-alpine
 WORKDIR /app
 COPY --from=build-api /app/api-deploy/node_modules ./node_modules
 COPY --from=build-api /app/apps/api/dist/src ./dist
-COPY --from=build-api /app/apps/api/drizzle ./drizzle
 COPY --from=build-ui /app/apps/ui/dist ./public
 COPY apps/api/package.json ./
 
