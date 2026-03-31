@@ -15,7 +15,7 @@ const env = cleanEnv(process.env, {
   SESSION_MAX_AGE_SECONDS: num({ default: 30 * 24 * 60 * 60 }),
   JINA_API_KEY: str({ default: '' }),
   ANTHROPIC_API_KEY: str({ default: '' }),
-  GUEST_QUIZ_GENERATION_LIMIT: num({ default: 5 }),
+  BETA_ALLOWED_EMAILS: str({ default: '' }),
 });
 
 export const config = {
@@ -49,7 +49,9 @@ export const config = {
   anthropic: {
     apiKey: env.ANTHROPIC_API_KEY,
   },
-  guest: {
-    quizGenerationLimit: env.GUEST_QUIZ_GENERATION_LIMIT,
+  beta: {
+    allowedEmails: env.BETA_ALLOWED_EMAILS
+      ? env.BETA_ALLOWED_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+      : [],
   },
 };

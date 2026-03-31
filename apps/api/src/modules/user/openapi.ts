@@ -73,6 +73,10 @@ export const convertGuestRoute = createRoute({
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Invalid request or email already taken',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Closed beta — email not allowed',
+    },
     500: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Internal server error',

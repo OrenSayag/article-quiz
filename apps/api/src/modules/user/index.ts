@@ -6,6 +6,8 @@ import { convertGuest } from './methods/convert-guest.js';
 import { cleanupGuests } from './methods/cleanup-guests.js';
 import type { AuthContext } from '../../middleware/require-auth.js';
 import { logger } from '../../utils/logger.js';
+import { checkBetaAccess } from '../../utils/check-beta-access.js';
+import { ForbiddenException } from '../../utils/exceptions.js';
 
 type Variables = { auth: AuthContext };
 
@@ -53,9 +55,13 @@ user.openapi(convertGuestRoute, async (c) => {
   try {
     const { userId } = c.get('auth');
     const body = c.req.valid('json');
+    checkBetaAccess(body.email);
     const userData = await convertGuest(userId, body);
     return c.json({ user: userData }, 200);
   } catch (error) {
+    if (error instanceof ForbiddenException) {
+      return c.json({ error: error.message }, 403);
+    }
     const message = error instanceof Error ? error.message : 'Failed to convert guest';
     if (message === 'Email already in use' || message === 'User is not a guest') {
       return c.json({ error: message }, 400);

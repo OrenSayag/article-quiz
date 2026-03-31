@@ -25,6 +25,10 @@ export const loginRoute = createRoute({
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Invalid credentials',
     },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Closed beta — email not allowed',
+    },
     429: {
       content: { 'application/json': { schema: errorResponseSchema } },
       description: 'Rate limited',
@@ -53,6 +57,10 @@ export const registerRoute = createRoute({
     201: {
       content: { 'application/json': { schema: messageResponseSchema } },
       description: 'User registered successfully',
+    },
+    403: {
+      content: { 'application/json': { schema: errorResponseSchema } },
+      description: 'Closed beta — email not allowed',
     },
     409: {
       content: { 'application/json': { schema: errorResponseSchema } },
