@@ -36,7 +36,7 @@ export async function guestLogin(
 
   const cookies = signInResponse.headers.getSetCookie();
   const hasSessionCookie = cookies.some((c) =>
-    c.startsWith('authjs.session-token=')
+    c.includes('authjs.session-token=')
   );
 
   if (!hasSessionCookie) {

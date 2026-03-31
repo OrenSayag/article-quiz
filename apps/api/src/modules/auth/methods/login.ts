@@ -42,7 +42,7 @@ export async function loginWithCredentials(
   // Auth.js sets JWT session cookies on successful login
   const cookies = signInResponse.headers.getSetCookie();
   const hasSessionCookie = cookies.some((c) =>
-    c.startsWith('authjs.session-token=')
+    c.includes('authjs.session-token=')
   );
 
   if (!hasSessionCookie) {
