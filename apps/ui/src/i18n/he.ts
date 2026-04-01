@@ -230,7 +230,7 @@ export const he: Record<TranslationKey, string> = {
   'quiz.shareCopyLink': 'העתקת קישור',
   'quiz.shareCopied': 'הועתק!',
   'quiz.shareOnX': 'שיתוף ב-X',
-  'quiz.shareText': 'קיבלתי {{score}}/{{total}} ({{percentage}}%) ב-"{{name}}" — חושבים שתצליחו לנצח?',
+  'quiz.shareText': 'קיבלתי {{score}}/{{total}} ({{percentage}}%) במבחן על-"{{name}}"!',
   'quiz.challengeFriends': 'אתגרו את החברים',
 
   // Review

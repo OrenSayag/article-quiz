@@ -230,7 +230,7 @@ export const en = {
   'quiz.shareCopyLink': 'Copy Link',
   'quiz.shareCopied': 'Copied!',
   'quiz.shareOnX': 'Share on X',
-  'quiz.shareText': 'I scored {{score}}/{{total}} ({{percentage}}%) on "{{name}}" — think you can beat me?',
+  'quiz.shareText': 'I scored {{score}}/{{total}} ({{percentage}}%) on "{{name}}" test!',
   'quiz.challengeFriends': 'Challenge your friends',
 
   // Review
