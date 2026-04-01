@@ -317,6 +317,32 @@ export const he: Record<TranslationKey, string> = {
   'landing.check2': 'בלי הרשמה',
   'landing.check3': 'עובד עם כל מאמר',
 
+  // Landing — quiz previews
+  'landing.previewsTitle': 'חידונים לדוגמה',
+  'landing.previewsSubtitle': 'ראו את סוגי החידונים שהמשתמשים שלנו יוצרים כל יום.',
+  'landing.preview1Title': 'איך AI משנה את האבחון הרפואי',
+  'landing.preview1Source': 'MIT Technology Review',
+  'landing.preview1Category': 'טכנולוגיה',
+  'landing.preview2Title': 'המדע של יצירת הרגלים',
+  'landing.preview2Source': 'Atomic Habits — ג׳יימס קליר',
+  'landing.preview2Category': 'פסיכולוגיה',
+  'landing.preview3Title': 'הבנת לולאות משוב אקלימיות',
+  'landing.preview3Source': 'פורטל האקלים של NASA',
+  'landing.preview3Category': 'מדע',
+
+  // Landing — testimonials
+  'landing.testimonialsTitle': 'מה הלומדים אומרים',
+  'landing.testimonialsSubtitle': 'הצטרפו לקהילה הגדלה של לומדים פעילים.',
+  'landing.testimonial1Quote': 'אני משתמש בזה אחרי כל מאמר ארוך שאני קורא. החידונים עוזרים לי באמת לזכור מידע במקום סתם לסרוק.',
+  'landing.testimonial1Name': 'שרה כ.',
+  'landing.testimonial1Role': 'סטודנטית לתואר שני',
+  'landing.testimonial2Quote': 'סוף סוף כלי שבודק הבנה, לא רק זיכרון. שאלות ה-AI מפתיעות לטובה.',
+  'landing.testimonial2Name': 'מרקוס ט.',
+  'landing.testimonial2Role': 'מפתח אוטודידקט',
+  'landing.testimonial3Quote': 'הפכתי את רשימת הקריאה שלי לחידונים. הזיכרון שלי למאמרים טכניים השתפר מאוד.',
+  'landing.testimonial3Name': 'פריה ר.',
+  'landing.testimonial3Role': 'מנהלת מוצר',
+
   // Auth actions
   'auth.logout': 'התנתקות',
   'auth.logoutFailed': 'ההתנתקות נכשלה',

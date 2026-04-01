@@ -16,7 +16,11 @@ import {
   BookOpen,
   Brain,
   Target,
+  Star,
+  FileText,
+  Quote,
 } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { guestLogin } from '@/services/auth/auth-api';
 import { getOrCreateGuestId } from '@/services/auth/guest-id';
 import { ApiError } from '@/services/api/api-client';
@@ -168,6 +172,42 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Quiz previews */}
+      <section className="px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
+            {t('landing.previewsTitle')}
+          </h2>
+          <p className="mt-3 text-center text-muted-foreground">
+            {t('landing.previewsSubtitle')}
+          </p>
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-3">
+            <QuizPreviewCard
+              title={t('landing.preview1Title')}
+              source={t('landing.preview1Source')}
+              questions={8}
+              category={t('landing.preview1Category')}
+              score={85}
+            />
+            <QuizPreviewCard
+              title={t('landing.preview2Title')}
+              source={t('landing.preview2Source')}
+              questions={12}
+              category={t('landing.preview2Category')}
+              score={72}
+            />
+            <QuizPreviewCard
+              title={t('landing.preview3Title')}
+              source={t('landing.preview3Source')}
+              questions={10}
+              category={t('landing.preview3Category')}
+              score={90}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Demo video placeholder */}
       <section className="px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-4xl text-center">
@@ -288,6 +328,39 @@ export default function LandingPage() {
               icon={<Target className="h-5 w-5" />}
               title={t('landing.useCase3Title')}
               description={t('landing.useCase3Desc')}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials / social proof */}
+      <section className="px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
+            {t('landing.testimonialsTitle')}
+          </h2>
+          <p className="mt-3 text-center text-muted-foreground">
+            {t('landing.testimonialsSubtitle')}
+          </p>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+            <TestimonialCard
+              quote={t('landing.testimonial1Quote')}
+              name={t('landing.testimonial1Name')}
+              role={t('landing.testimonial1Role')}
+              rating={5}
+            />
+            <TestimonialCard
+              quote={t('landing.testimonial2Quote')}
+              name={t('landing.testimonial2Name')}
+              role={t('landing.testimonial2Role')}
+              rating={5}
+            />
+            <TestimonialCard
+              quote={t('landing.testimonial3Quote')}
+              name={t('landing.testimonial3Name')}
+              role={t('landing.testimonial3Role')}
+              rating={4}
             />
           </div>
         </div>
@@ -435,5 +508,91 @@ function UseCaseCard({
       <h3 className="mt-3 font-semibold text-foreground">{title}</h3>
       <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
     </div>
+  );
+}
+
+function QuizPreviewCard({
+  title,
+  source,
+  questions,
+  category,
+  score,
+}: {
+  title: string;
+  source: string;
+  questions: number;
+  category: string;
+  score: number;
+}) {
+  return (
+    <Card className="group cursor-pointer transition-colors hover:border-primary/30">
+      <CardContent className="pt-5">
+        <div className="flex items-center justify-between">
+          <Badge variant="outline" className="text-xs">
+            {category}
+          </Badge>
+          <span className="font-mono text-xs text-muted-foreground">
+            {questions} Q
+          </span>
+        </div>
+        <h3 className="mt-3 text-sm font-semibold leading-snug text-foreground">
+          {title}
+        </h3>
+        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <FileText className="h-3 w-3" />
+          {source}
+        </p>
+        <div className="mt-4 flex items-center gap-2">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${score}%` }}
+            />
+          </div>
+          <span className="font-mono text-xs font-medium text-primary">{score}%</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TestimonialCard({
+  quote,
+  name,
+  role,
+  rating,
+}: {
+  quote: string;
+  name: string;
+  role: string;
+  rating: number;
+}) {
+  return (
+    <Card className="border-border/50">
+      <CardContent className="pt-6">
+        <div className="mb-3 flex gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star
+              key={i}
+              className={`h-4 w-4 ${
+                i < rating
+                  ? 'fill-primary text-primary'
+                  : 'fill-muted text-muted'
+              }`}
+            />
+          ))}
+        </div>
+        <div className="relative">
+          <Quote className="absolute -left-1 -top-1 h-6 w-6 text-primary/10" />
+          <p className="pl-4 text-sm leading-relaxed text-muted-foreground">
+            {quote}
+          </p>
+        </div>
+        <div className="mt-4 border-t border-border pt-4">
+          <p className="text-sm font-medium text-foreground">{name}</p>
+          <p className="text-xs text-muted-foreground">{role}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

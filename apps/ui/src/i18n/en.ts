@@ -317,6 +317,32 @@ export const en = {
   'landing.check2': 'No signup required',
   'landing.check3': 'Works with any article',
 
+  // Landing — quiz previews
+  'landing.previewsTitle': 'Example quizzes',
+  'landing.previewsSubtitle': 'See the kind of quizzes our users create every day.',
+  'landing.preview1Title': 'How AI Is Reshaping Healthcare Diagnostics',
+  'landing.preview1Source': 'MIT Technology Review',
+  'landing.preview1Category': 'Technology',
+  'landing.preview2Title': 'The Science of Habit Formation',
+  'landing.preview2Source': 'Atomic Habits — James Clear',
+  'landing.preview2Category': 'Psychology',
+  'landing.preview3Title': 'Understanding Climate Feedback Loops',
+  'landing.preview3Source': 'NASA Climate Portal',
+  'landing.preview3Category': 'Science',
+
+  // Landing — testimonials
+  'landing.testimonialsTitle': 'What learners say',
+  'landing.testimonialsSubtitle': 'Join a growing community of active learners.',
+  'landing.testimonial1Quote': 'I use this after every long article I read. The quizzes help me actually retain information instead of just skimming.',
+  'landing.testimonial1Name': 'Sarah K.',
+  'landing.testimonial1Role': 'Graduate Student',
+  'landing.testimonial2Quote': 'Finally a tool that tests understanding, not just recall. The AI questions are surprisingly good.',
+  'landing.testimonial2Name': 'Marcus T.',
+  'landing.testimonial2Role': 'Self-taught Developer',
+  'landing.testimonial3Quote': 'I turned my reading list into quizzes. My retention for technical articles went through the roof.',
+  'landing.testimonial3Name': 'Priya R.',
+  'landing.testimonial3Role': 'Product Manager',
+
   // Auth actions
   'auth.logout': 'Log out',
   'auth.logoutFailed': 'Logout failed',
