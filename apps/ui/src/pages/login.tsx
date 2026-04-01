@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { LogIn, UserRound } from 'lucide-react';
@@ -15,14 +15,27 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { login, guestLogin } from '@/services/auth/auth-api';
+import { login, guestLogin, getMe } from '@/services/auth/auth-api';
 import { getOrCreateGuestId } from '@/services/auth/guest-id';
 import { ApiError } from '@/services/api/api-client';
 
 export default function LoginPage() {
   useDocumentTitle('Sign In');
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const { email, password, isSubmitting, isGuestLoading, handlers } = useLoginForm();
+
+  useEffect(() => {
+    getMe({ skipAuthRedirect: true })
+      .then(() => navigate('/app', { replace: true }))
+      .catch(() => {})
+      .finally(() => setIsCheckingAuth(false));
+  }, [navigate]);
+
+  if (isCheckingAuth) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
