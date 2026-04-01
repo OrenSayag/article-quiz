@@ -34,6 +34,7 @@ import {
   type CurrentAttemptResponse,
 } from '@/services/quiz';
 import { apiClient, ApiError } from '@/services/api/api-client';
+import { useCollections } from '@/services/collections';
 import { useLocalQuizSync, saveOfflineAnswer, clearOfflineAnswers } from '@/hooks/use-local-quiz-sync';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 
@@ -41,6 +42,9 @@ export default function QuizPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  const { data: collections } = useCollections(projectId!);
+  const collectionName = collections?.find((c) => c.id === collectionId)?.name ?? '';
 
   const {
     attempt,
@@ -71,6 +75,7 @@ export default function QuizPage() {
     return (
       <QuizComplete
         attempt={attempt}
+        collectionName={collectionName}
         onReview={() => navigate(`/projects/${projectId}/collections/${collectionId}/quiz/review/${attempt.id}`)}
         onBack={() => navigate(`/projects/${projectId}/collections/${collectionId}`)}
       />
@@ -246,10 +251,12 @@ function QuizError({ message, onBack }: { message: string | null; onBack: () => 
 
 function QuizComplete({
   attempt,
+  collectionName,
   onReview,
   onBack,
 }: {
   attempt: QuizAttempt;
+  collectionName: string;
   onReview: () => void;
   onBack: () => void;
 }) {
@@ -258,7 +265,7 @@ function QuizComplete({
   const score = attempt.score ?? 0;
   const percentage = attempt.total > 0 ? Math.round((score / attempt.total) * 100) : 0;
 
-  const shareText = t('quiz.shareText', { score, total: attempt.total, percentage });
+  const shareText = t('quiz.shareText', { score, total: attempt.total, percentage, name: collectionName || 'a quiz' });
   const shareUrl = window.location.origin;
 
   function handleCopyLink() {
