@@ -25,6 +25,7 @@ import { guestLogin } from '@/services/auth/auth-api';
 import { getOrCreateGuestId } from '@/services/auth/guest-id';
 import { ApiError } from '@/services/api/api-client';
 import { toast } from 'sonner';
+import { trackEvent } from '@/lib/analytics';
 
 export default function LandingPage() {
   useDocumentTitle();
@@ -37,6 +38,7 @@ export default function LandingPage() {
     try {
       const guestId = getOrCreateGuestId();
       await guestLogin(guestId);
+      trackEvent('guest_signup');
       navigate('/app');
     } catch (error) {
       const message =

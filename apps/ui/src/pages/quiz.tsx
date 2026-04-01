@@ -37,6 +37,7 @@ import { apiClient, ApiError } from '@/services/api/api-client';
 import { useCollections } from '@/services/collections';
 import { useLocalQuizSync, saveOfflineAnswer, clearOfflineAnswers } from '@/hooks/use-local-quiz-sync';
 import { useOnlineStatus } from '@/hooks/use-online-status';
+import { trackEvent } from '@/lib/analytics';
 
 export default function QuizPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -605,6 +606,7 @@ function useQuizPage(_projectId: string, collectionId: string) {
           return;
         }
         setAttempt(data);
+        trackEvent('quiz_started', { collection: collectionId!, total: data.total });
       },
       onError: () => {
         setError(t('quiz.startFailed'));
@@ -698,6 +700,7 @@ function useQuizPage(_projectId: string, collectionId: string) {
         setAttempt(data);
         setIsComplete(true);
         clearOfflineAnswers(attempt.id);
+        trackEvent('quiz_completed', { collection: collectionId!, score: data.score ?? 0, total: data.total });
       },
     });
   }, [attempt, completeQuiz]);

@@ -17,6 +17,7 @@ import {
 import { register, convertGuest, getMe, logout } from '@/services/auth/auth-api';
 import { ApiError } from '@/services/api/api-client';
 import { clearGuestId } from '@/services/auth/guest-id';
+import { trackEvent } from '@/lib/analytics';
 
 export default function RegisterPage() {
   useDocumentTitle('Create Account');
@@ -133,6 +134,7 @@ function useRegisterForm() {
       } else {
         await register(data);
       }
+      trackEvent('user_registered', { converted_guest: isGuest });
       toast.success(t('register.success'));
       navigate('/login');
     } catch (error) {

@@ -10,6 +10,9 @@ import { Spinner } from '@/components/ui/spinner';
 import { ApiError } from '@/services/api/api-client';
 import { toast } from 'sonner';
 import '@/i18n';
+import { initAnalytics } from '@/lib/analytics';
+
+initAnalytics();
 
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
