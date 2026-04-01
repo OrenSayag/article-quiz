@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { useAuthUser } from '@/layouts/authenticated-layout';
 import { useProjects } from '@/services/projects';
 import { useOnboardingStatus } from '@/services/onboarding';
 import { Spinner } from '@/components/ui/spinner';
 
 export default function DashboardPage() {
+  useDocumentTitle('Dashboard');
   const navigate = useNavigate();
   const { user } = useAuthUser();
   const { data: projects = [] } = useProjects();

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -22,6 +23,7 @@ import { ApiError } from '@/services/api/api-client';
 import { toast } from 'sonner';
 
 export default function LandingPage() {
+  useDocumentTitle();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [guestLoading, setGuestLoading] = useState(false);

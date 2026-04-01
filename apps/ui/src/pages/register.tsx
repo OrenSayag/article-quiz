@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +19,7 @@ import { ApiError } from '@/services/api/api-client';
 import { clearGuestId } from '@/services/auth/guest-id';
 
 export default function RegisterPage() {
+  useDocumentTitle('Create Account');
   const { t } = useTranslation();
   const { formData, isSubmitting, isGuest, handlers } = useRegisterForm();
 

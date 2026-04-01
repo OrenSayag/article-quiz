@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /settings
+Disallow: /onboarding
+Disallow: /history
+Disallow: /projects/
+
+Sitemap: https://article-quiz.orensayag.com/sitemap.xml

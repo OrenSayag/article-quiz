@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { ChevronDown, ChevronRight, FileText } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -18,6 +19,7 @@ import { useAuthUser } from '@/layouts/authenticated-layout';
 import type { HistoryGroup } from '@/services/history';
 
 export default function HistoryPage() {
+  useDocumentTitle('Quiz History');
   const { t } = useTranslation();
   const [filterCollectionId, setFilterCollectionId] = useState<string>();
 

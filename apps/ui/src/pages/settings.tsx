@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { ThemeToggle } from '@/components/theme-toggle';
 import {
   Card,
@@ -9,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 export default function SettingsPage() {
+  useDocumentTitle('Settings');
   const { t, i18n } = useTranslation();
 
   return (

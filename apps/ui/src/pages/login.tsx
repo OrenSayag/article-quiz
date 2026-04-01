@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
+import { useDocumentTitle } from '@/hooks/use-document-title';
 import { LogIn, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +20,7 @@ import { getOrCreateGuestId } from '@/services/auth/guest-id';
 import { ApiError } from '@/services/api/api-client';
 
 export default function LoginPage() {
+  useDocumentTitle('Sign In');
   const { t } = useTranslation();
   const { email, password, isSubmitting, isGuestLoading, handlers } = useLoginForm();
 
