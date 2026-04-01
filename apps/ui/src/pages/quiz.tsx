@@ -5,17 +5,19 @@ import { toast } from 'sonner';
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
-  XCircle,
-  X,
-  Maximize,
-  Minimize,
-  HelpCircle,
+  Copy,
   ExternalLink,
+  HelpCircle,
   Lightbulb,
   Loader2,
+  Maximize,
+  Minimize,
   Trophy,
   WifiOff,
+  X,
+  XCircle,
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
@@ -252,7 +254,23 @@ function QuizComplete({
   onBack: () => void;
 }) {
   const { t } = useTranslation();
-  const percentage = attempt.total > 0 ? Math.round(((attempt.score ?? 0) / attempt.total) * 100) : 0;
+  const [copied, setCopied] = useState(false);
+  const score = attempt.score ?? 0;
+  const percentage = attempt.total > 0 ? Math.round((score / attempt.total) * 100) : 0;
+
+  const shareText = t('quiz.shareText', { score, total: attempt.total, percentage });
+  const shareUrl = window.location.origin;
+
+  function handleCopyLink() {
+    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function handleShareOnX() {
+    const url = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center">
@@ -260,11 +278,27 @@ function QuizComplete({
         <Trophy className="h-16 w-16 text-yellow-500" />
         <h1 className="text-3xl font-bold text-foreground">{t('quiz.complete')}</h1>
         <p className="text-xl text-muted-foreground">
-          {t('quiz.score', { score: attempt.score ?? 0, total: attempt.total })}
+          {t('quiz.score', { score, total: attempt.total })}
         </p>
         <div className="text-5xl font-bold text-foreground">
           {t('quiz.percentage', { percentage })}
         </div>
+
+        {/* Share */}
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm text-muted-foreground">{t('quiz.challengeFriends')}</p>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleCopyLink} className="gap-1.5">
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? t('quiz.shareCopied') : t('quiz.shareCopyLink')}
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleShareOnX} className="gap-1.5">
+              <ExternalLink className="h-4 w-4" />
+              {t('quiz.shareOnX')}
+            </Button>
+          </div>
+        </div>
+
         <div className="flex gap-3">
           <Button variant="outline" onClick={onBack}>
             {t('quiz.backToCollection')}

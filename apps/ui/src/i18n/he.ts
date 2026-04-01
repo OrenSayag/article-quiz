@@ -226,6 +226,12 @@ export const he: Record<TranslationKey, string> = {
   'quiz.resumeDescription': 'יש לכם חידון בתהליך עם {{answered}} מתוך {{total}} שאלות שנענו.',
   'quiz.resumeContinue': 'המשך',
   'quiz.resumeStartOver': 'התחל מחדש',
+  'quiz.shareResults': 'שיתוף תוצאות',
+  'quiz.shareCopyLink': 'העתקת קישור',
+  'quiz.shareCopied': 'הועתק!',
+  'quiz.shareOnX': 'שיתוף ב-X',
+  'quiz.shareText': 'קיבלתי {{score}}/{{total}} ({{percentage}}%) ב-Article Quiz! מסוגלים לנצח אותי?',
+  'quiz.challengeFriends': 'אתגרו את החברים',
 
   // Review
   'review.title': 'סקירת תשובות',

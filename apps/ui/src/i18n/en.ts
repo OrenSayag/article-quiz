@@ -226,6 +226,12 @@ export const en = {
   'quiz.resumeDescription': 'You have a quiz in progress with {{answered}} of {{total}} questions answered.',
   'quiz.resumeContinue': 'Continue',
   'quiz.resumeStartOver': 'Start Over',
+  'quiz.shareResults': 'Share Results',
+  'quiz.shareCopyLink': 'Copy Link',
+  'quiz.shareCopied': 'Copied!',
+  'quiz.shareOnX': 'Share on X',
+  'quiz.shareText': 'I scored {{score}}/{{total}} ({{percentage}}%) on Article Quiz! Can you beat my score?',
+  'quiz.challengeFriends': 'Challenge your friends',
 
   // Review
   'review.title': 'Review Answers',
