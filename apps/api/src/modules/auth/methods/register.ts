@@ -1,9 +1,10 @@
 import { hash } from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
-import { users, projects } from '../../../db/schema.js';
+import { users, projects, collections } from '../../../db/schema.js';
 import type { RegisterRequest } from '../dto.js';
 import { ConflictException } from '../../../utils/exceptions.js';
+import { cloneTemplate } from '../../templates/methods/clone-template.js';
 import { logger } from '../../../utils/logger.js';
 
 export async function registerUser(
@@ -39,6 +40,28 @@ export async function registerUser(
     .set({ defaultProjectId: defaultProject.id })
     .where(eq(users.id, newUser.id));
 
-  logger.info({ email, projectId: defaultProject.id }, 'User registered with default project');
+  // Clone all template collections for the new user
+  const templates = await db.query.collections.findMany({
+    where: eq(collections.isTemplate, true),
+    columns: { id: true },
+  });
+
+  let lastCollectionId: string | null = null;
+  for (const tmpl of templates) {
+    try {
+      const cloned = await cloneTemplate(newUser.id, tmpl.id, defaultProject.id);
+      lastCollectionId = cloned.id;
+    } catch (err) {
+      logger.warn({ templateId: tmpl.id, error: err }, 'Failed to clone template for new user');
+    }
+  }
+
+  if (lastCollectionId) {
+    await db.update(users)
+      .set({ lastCollectionId })
+      .where(eq(users.id, newUser.id));
+  }
+
+  logger.info({ email, projectId: defaultProject.id, templatesCloned: templates.length }, 'User registered with default project and templates');
   return { message: 'User registered successfully' };
 }
