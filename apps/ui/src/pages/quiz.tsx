@@ -38,6 +38,7 @@ import { useCollections } from '@/services/collections';
 import { useLocalQuizSync, saveOfflineAnswer, clearOfflineAnswers } from '@/hooks/use-local-quiz-sync';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { trackEvent } from '@/lib/analytics';
+import { SourceFilesAccordion } from '@/components/source-files-accordion';
 
 export default function QuizPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -455,10 +456,20 @@ function AnswerFeedback({ result, deepExplanation, isExplaining, onExplainMore }
       {result.sourceQuote && (
         <div>
           <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.sourceQuote')}</h4>
-          <blockquote className="mt-1 border-l-2 border-muted-foreground/30 pl-3 text-sm italic text-muted-foreground">
-            {result.sourceQuote}
-          </blockquote>
+          {currentQuestion?.sourceFiles ? (
+            <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground">
+              <code>{result.sourceQuote}</code>
+            </pre>
+          ) : (
+            <blockquote className="mt-1 border-l-2 border-muted-foreground/30 pl-3 text-sm italic text-muted-foreground">
+              {result.sourceQuote}
+            </blockquote>
+          )}
         </div>
+      )}
+
+      {currentQuestion?.sourceFiles && currentQuestion.sourceFiles.length > 0 && (
+        <SourceFilesAccordion sourceFiles={currentQuestion.sourceFiles} />
       )}
 
       {deepExplanation && (

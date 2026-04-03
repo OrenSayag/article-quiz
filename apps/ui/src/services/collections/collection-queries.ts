@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/services/api/api-client';
-import type { Collection } from './collection-types';
+import type { Collection, CollectionSourceType } from './collection-types';
 
 export const collectionQueries = {
   list: (projectId: string) => ({
@@ -20,10 +20,10 @@ export const useCollections = (projectId: string) => {
 export const useCreateCollection = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { projectId: string; name: string }) =>
+    mutationFn: (data: { projectId: string; name: string; sourceType?: CollectionSourceType }) =>
       apiClient.post<Collection>(
         `/projects/${data.projectId}/collections`,
-        { name: data.name },
+        { name: data.name, sourceType: data.sourceType ?? 'article' },
       ),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({

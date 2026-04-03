@@ -31,6 +31,7 @@ export async function createCollection(
     .values({
       projectId,
       name: input.name,
+      sourceType: input.sourceType ?? 'article',
       sortOrder,
     })
     .returning();

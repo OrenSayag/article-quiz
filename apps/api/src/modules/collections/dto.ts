@@ -6,6 +6,8 @@ export const collectionResponseSchema = z.object({
   id: z.string().openapi({ example: '550e8400-e29b-41d4-a716-446655440000' }),
   projectId: z.string(),
   name: z.string().openapi({ example: 'React Basics' }),
+  sourceType: z.enum(['article', 'repo']).openapi({ example: 'article' }),
+  repoId: z.string().nullable().openapi({ example: null }),
   questionsPerArticle: z.number().openapi({ example: 5 }),
   difficulty: z.enum(['easy', 'medium', 'hard']).openapi({ example: 'medium' }),
   sortOrder: z.number().openapi({ example: 0 }),
@@ -17,6 +19,7 @@ export const collectionListResponseSchema = z.array(collectionResponseSchema);
 
 export const createCollectionRequestSchema = z.object({
   name: z.string().min(1).max(200).openapi({ example: 'React Basics' }),
+  sourceType: z.enum(['article', 'repo']).default('article').openapi({ example: 'article' }),
 });
 
 export const updateCollectionRequestSchema = z.object({

@@ -15,6 +15,7 @@ const env = cleanEnv(process.env, {
   SESSION_MAX_AGE_SECONDS: num({ default: 30 * 24 * 60 * 60 }),
   JINA_API_KEY: str({ default: '' }),
   ANTHROPIC_API_KEY: str({ default: '' }),
+  GITHUB_TOKEN: str({ default: '' }),
   PORT: num({ default: 5000 }),
   REDIS_URL: str({ default: 'redis://localhost:6379' }),
   GREEN_API_INSTANCE_ID: str({ default: '' }),
@@ -55,6 +56,9 @@ export const config = {
   },
   anthropic: {
     apiKey: env.ANTHROPIC_API_KEY,
+  },
+  github: {
+    token: env.GITHUB_TOKEN,
   },
   redis: {
     url: env.REDIS_URL,

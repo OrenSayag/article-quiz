@@ -1,5 +1,11 @@
 export type AttemptStatus = 'in_progress' | 'completed' | 'abandoned';
 
+export interface SourceFile {
+  path: string;
+  githubUrl: string;
+  supported?: boolean;
+}
+
 export interface QuizQuestion {
   id: string;
   text: string;
@@ -9,6 +15,8 @@ export interface QuizQuestion {
   explanation?: string;
   sourceQuote?: string;
   sourceUrl?: string;
+  // Present for repo module questions
+  sourceFiles?: SourceFile[];
 }
 
 export interface Answer {
@@ -60,7 +68,8 @@ export interface CurrentAttemptResponse {
 }
 
 // For the review page - attempt with deep explanations merged
-export interface ReviewQuestion extends Required<QuizQuestion> {
+export interface ReviewQuestion extends Required<Omit<QuizQuestion, 'sourceFiles'>> {
+  sourceFiles?: SourceFile[];
   deepExplanation?: string;
 }
 

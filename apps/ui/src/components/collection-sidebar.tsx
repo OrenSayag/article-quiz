@@ -78,6 +78,7 @@ export function CollectionSidebar({
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createName, setCreateName] = useState('');
+  const [createSourceType, setCreateSourceType] = useState<'article' | 'repo'>('article');
   const [importOpen, setImportOpen] = useState(false);
   const importUrls = useImportUrls();
   const createCollection = useCreateCollection();
@@ -85,13 +86,14 @@ export function CollectionSidebar({
 
   const openCreateDialog = () => {
     setCreateName('');
+    setCreateSourceType('article');
     setCreateOpen(true);
   };
 
   const handleCreateSubmit = () => {
     const name = createName.trim();
     if (!name) return;
-    handlers.handleCreate(name);
+    handlers.handleCreate(name, createSourceType);
     setCreateOpen(false);
   };
 
@@ -127,7 +129,9 @@ export function CollectionSidebar({
         <CreateCollectionDialog
           open={createOpen}
           name={createName}
+          sourceType={createSourceType}
           onNameChange={setCreateName}
+          onSourceTypeChange={setCreateSourceType}
           onConfirm={handleCreateSubmit}
           onCancel={() => setCreateOpen(false)}
         />
@@ -243,13 +247,17 @@ function SidebarActions({
 function CreateCollectionDialog({
   open,
   name,
+  sourceType,
   onNameChange,
+  onSourceTypeChange,
   onConfirm,
   onCancel,
 }: {
   open: boolean;
   name: string;
+  sourceType: 'article' | 'repo';
   onNameChange: (name: string) => void;
+  onSourceTypeChange: (type: 'article' | 'repo') => void;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -261,13 +269,35 @@ function CreateCollectionDialog({
         <DialogHeader>
           <DialogTitle>{t('collection.createTitle')}</DialogTitle>
         </DialogHeader>
-        <Input
-          value={name}
-          onChange={(e) => onNameChange(e.target.value)}
-          placeholder={t('collection.namePlaceholder')}
-          onKeyDown={(e) => e.key === 'Enter' && onConfirm()}
-          autoFocus
-        />
+        <div className="space-y-4">
+          <Input
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            placeholder={t('collection.namePlaceholder')}
+            onKeyDown={(e) => e.key === 'Enter' && onConfirm()}
+            autoFocus
+          />
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant={sourceType === 'article' ? 'default' : 'outline'}
+              size="sm"
+              className="flex-1"
+              onClick={() => onSourceTypeChange('article')}
+            >
+              Articles
+            </Button>
+            <Button
+              type="button"
+              variant={sourceType === 'repo' ? 'default' : 'outline'}
+              size="sm"
+              className="flex-1"
+              onClick={() => onSourceTypeChange('repo')}
+            >
+              Repository
+            </Button>
+          </div>
+        </div>
         <DialogFooter>
           <Button variant="outline" onClick={onCancel}>
             {t('collection.cancel')}
@@ -431,11 +461,12 @@ function useCollectionSidebarLogic(
     );
   }, [rawCollections, searchQuery]);
 
-  const handleCreate = useCallback(async (name: string) => {
+  const handleCreate = useCallback(async (name: string, sourceType: 'article' | 'repo' = 'article') => {
     try {
       const collection = await createCollection.mutateAsync({
         projectId,
         name,
+        sourceType,
       });
       navigate(`/projects/${projectId}/collections/${collection.id}`);
     } catch {

@@ -16,6 +16,16 @@ export interface CollectionStatusChangedEvent {
   status: string;
 }
 
+export interface RepoAnalysisProgressEvent {
+  userId: string;
+  collectionId: string;
+  repoId: string;
+  stage: 'fetching_tree' | 'analyzing_structure' | 'fetching_files' | 'extracting_flow' | 'complete' | 'error';
+  moduleCount?: number;
+  languageCoverage?: number;
+  errorMessage?: string;
+}
+
 export interface NotificationCreatedEvent {
   userId: string;
   notification: {
@@ -37,6 +47,10 @@ class AppEventBus extends EventEmitter {
     this.emit('collection_status_changed', event);
   }
 
+  emitRepoAnalysisProgress(event: RepoAnalysisProgressEvent) {
+    this.emit('repo_analysis_progress', event);
+  }
+
   emitNotificationCreated(event: NotificationCreatedEvent) {
     this.emit('notification_created', event);
   }
@@ -49,6 +63,11 @@ class AppEventBus extends EventEmitter {
   onCollectionStatusChanged(handler: (event: CollectionStatusChangedEvent) => void) {
     this.on('collection_status_changed', handler);
     return () => this.off('collection_status_changed', handler);
+  }
+
+  onRepoAnalysisProgress(handler: (event: RepoAnalysisProgressEvent) => void) {
+    this.on('repo_analysis_progress', handler);
+    return () => this.off('repo_analysis_progress', handler);
   }
 
   onNotificationCreated(handler: (event: NotificationCreatedEvent) => void) {

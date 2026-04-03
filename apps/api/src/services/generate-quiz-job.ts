@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { collectionUrls, collections } from '../db/schema.js';
+import { collectionUrls, collections, repoModules } from '../db/schema.js';
 import { fetchArticle } from './jina-reader.js';
-import { generateQuizQuestions } from './claude-client.js';
+import { generateQuizQuestions, generateCodeQuizQuestions } from './claude-client.js';
 import { findCachedQuiz, cacheQuiz } from './quiz-cache.js';
 import { eventBus } from './event-bus.js';
 import { createNotification } from './create-notification.js';
@@ -51,45 +51,91 @@ export async function executeGenerateQuizJob(
 ) {
   const { collectionUrlId, collectionId, url, questionsPerArticle, difficulty } = data;
 
+  // Check if this is a repo module or an article URL
+  const urlRow = await db.query.collectionUrls.findFirst({
+    where: eq(collectionUrls.id, collectionUrlId),
+    columns: { repoModuleId: true, title: true },
+  });
+
+  const isRepoModule = !!urlRow?.repoModuleId;
+
   try {
-    // Step 1: Fetch article
-    await updateStatus(collectionUrlId, 'fetching');
-    eventBus.emitUrlStatusChanged({
-      userId, collectionId, urlId: collectionUrlId, status: 'fetching',
-    });
+    if (isRepoModule) {
+      // ── Repo module path: skip fetching, use pre-extracted flow map ──
+      await updateStatus(collectionUrlId, 'generating');
+      eventBus.emitUrlStatusChanged({
+        userId, collectionId, urlId: collectionUrlId, status: 'generating', title: urlRow?.title ?? undefined,
+      });
 
-    const { markdown, title } = await fetchArticle(url);
+      const cached = await findCachedQuiz(url, questionsPerArticle, difficulty);
+      let questionCount: number;
 
-    await updateStatus(collectionUrlId, 'fetching', {
-      title,
-      articleMarkdown: markdown,
-    });
+      if (cached) {
+        questionCount = cached.questions.length;
+        logger.info({ url, questionCount, difficulty }, 'Code quiz found in cache');
+      } else {
+        // Get the content markdown from repo_modules
+        const repoModule = await db.query.repoModules.findFirst({
+          where: eq(repoModules.id, urlRow!.repoModuleId!),
+          columns: { contentMarkdown: true },
+        });
 
-    // Step 2: Generate quiz
-    await updateStatus(collectionUrlId, 'generating');
-    eventBus.emitUrlStatusChanged({
-      userId, collectionId, urlId: collectionUrlId, status: 'generating', title,
-    });
+        if (!repoModule?.contentMarkdown) {
+          throw new Error('No content available for this module');
+        }
 
-    // Check cache first
-    const cached = await findCachedQuiz(url, questionsPerArticle, difficulty);
-    let questionCount: number;
+        const generatedQuestions = await generateCodeQuizQuestions(
+          repoModule.contentMarkdown,
+          questionsPerArticle,
+          difficulty,
+        );
+        const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions);
+        questionCount = result.questionCount;
+        logger.info({ url, questionCount }, 'Code quiz generated and cached');
+      }
 
-    if (cached) {
-      questionCount = cached.questions.length;
-      logger.info({ url, questionCount, difficulty }, 'Quiz found in cache');
+      await updateStatus(collectionUrlId, 'generated');
+      eventBus.emitUrlStatusChanged({
+        userId, collectionId, urlId: collectionUrlId, status: 'generated',
+        title: urlRow?.title ?? undefined, questionCount,
+      });
     } else {
-      const generatedQuestions = await generateQuizQuestions(markdown, questionsPerArticle, difficulty);
-      const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions);
-      questionCount = result.questionCount;
-      logger.info({ url, questionCount }, 'Quiz generated and cached');
-    }
+      // ── Article URL path: fetch via Jina, generate article quiz ──
+      await updateStatus(collectionUrlId, 'fetching');
+      eventBus.emitUrlStatusChanged({
+        userId, collectionId, urlId: collectionUrlId, status: 'fetching',
+      });
 
-    // Step 3: Mark as generated
-    await updateStatus(collectionUrlId, 'generated');
-    eventBus.emitUrlStatusChanged({
-      userId, collectionId, urlId: collectionUrlId, status: 'generated', title, questionCount,
-    });
+      const { markdown, title } = await fetchArticle(url);
+
+      await updateStatus(collectionUrlId, 'fetching', {
+        title,
+        articleMarkdown: markdown,
+      });
+
+      await updateStatus(collectionUrlId, 'generating');
+      eventBus.emitUrlStatusChanged({
+        userId, collectionId, urlId: collectionUrlId, status: 'generating', title,
+      });
+
+      const cached = await findCachedQuiz(url, questionsPerArticle, difficulty);
+      let questionCount: number;
+
+      if (cached) {
+        questionCount = cached.questions.length;
+        logger.info({ url, questionCount, difficulty }, 'Quiz found in cache');
+      } else {
+        const generatedQuestions = await generateQuizQuestions(markdown, questionsPerArticle, difficulty);
+        const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions);
+        questionCount = result.questionCount;
+        logger.info({ url, questionCount }, 'Quiz generated and cached');
+      }
+
+      await updateStatus(collectionUrlId, 'generated');
+      eventBus.emitUrlStatusChanged({
+        userId, collectionId, urlId: collectionUrlId, status: 'generated', title, questionCount,
+      });
+    }
   } catch (error) {
     const rawMessage = error instanceof Error ? error.message : 'Unknown error';
     logger.error({ error, url, collectionUrlId }, 'Quiz generation failed');

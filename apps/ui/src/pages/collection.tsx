@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X } from 'lucide-react';
+import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X, GitBranch } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +29,9 @@ import { useTemplates, useCloneTemplate } from '@/services/templates';
 import { useOnboardingStatus, useDismissOnboarding } from '@/services/onboarding';
 import { useAuthUser } from '@/layouts/authenticated-layout';
 import { ResumeQuizDialog } from '@/components/resume-quiz-dialog';
+import { RepoAnalyzeInput } from '@/components/repo-analyze-input';
+import { ModuleReview } from '@/components/module-review';
+import { useAnalyzeRepo, useModules, useDeleteModule, useGenerateModuleQuizzes } from '@/services/repo/repo-queries';
 import { apiClient, ApiError } from '@/services/api/api-client';
 
 export default function CollectionPage() {
@@ -184,25 +187,34 @@ export default function CollectionPage() {
         </div>
       </div>
 
-      {/* URL Input — registered users only */}
-      {!user.isGuest && (
-        <div className="mt-6">
-          <UrlAddInput
-            existingUrls={urls.map((u) => u.url)}
-            onAdd={handlers.handleAddUrl}
-          />
-        </div>
-      )}
-
-      {/* URL List */}
-      <div className="mt-4">
-        <UrlList
-          urls={urls}
-          onRetry={user.isGuest ? undefined : handlers.handleRetry}
-          onRemove={user.isGuest ? undefined : handlers.handleRemove}
-          onReorder={user.isGuest ? undefined : handlers.handleReorder}
+      {collection.sourceType === 'repo' ? (
+        <RepoCollectionContent
+          collectionId={collectionId!}
+          isGuest={user.isGuest}
         />
-      </div>
+      ) : (
+        <>
+          {/* URL Input — registered users only */}
+          {!user.isGuest && (
+            <div className="mt-6">
+              <UrlAddInput
+                existingUrls={urls.map((u) => u.url)}
+                onAdd={handlers.handleAddUrl}
+              />
+            </div>
+          )}
+
+          {/* URL List */}
+          <div className="mt-4">
+            <UrlList
+              urls={urls}
+              onRetry={user.isGuest ? undefined : handlers.handleRetry}
+              onRemove={user.isGuest ? undefined : handlers.handleRemove}
+              onReorder={user.isGuest ? undefined : handlers.handleReorder}
+            />
+          </div>
+        </>
+      )}
 
       <ResumeQuizDialog
         open={resumeDialog.open}
@@ -222,6 +234,57 @@ export default function CollectionPage() {
           });
         }}
         onCancel={() => setResumeDialog((d) => ({ ...d, open: false }))}
+      />
+    </div>
+  );
+}
+
+function RepoCollectionContent({
+  collectionId,
+  isGuest,
+}: {
+  collectionId: string;
+  isGuest: boolean;
+}) {
+  const analyzeRepo = useAnalyzeRepo();
+  const { data: modulesData, isLoading } = useModules(collectionId);
+  const deleteModule = useDeleteModule();
+  const generateQuizzes = useGenerateModuleQuizzes();
+
+  const handleAnalyze = (repoUrl: string) => {
+    analyzeRepo.mutate({ collectionId, repoUrl });
+  };
+
+  const handleRemoveModule = (moduleId: string) => {
+    deleteModule.mutate({ collectionId, moduleId });
+  };
+
+  const handleGenerate = () => {
+    generateQuizzes.mutate({ collectionId });
+  };
+
+  const hasModules = (modulesData?.modules?.length ?? 0) > 0;
+  const hasRepo = !!modulesData?.repo;
+
+  return (
+    <div className="mt-6 space-y-4">
+      {/* Repo URL input — only show if no repo linked yet */}
+      {!isGuest && !hasRepo && (
+        <RepoAnalyzeInput
+          onAnalyze={handleAnalyze}
+          isAnalyzing={analyzeRepo.isPending}
+        />
+      )}
+
+      {/* Module review */}
+      <ModuleReview
+        collectionId={collectionId}
+        repo={modulesData?.repo ?? null}
+        modules={modulesData?.modules ?? []}
+        isLoading={isLoading}
+        isGenerating={generateQuizzes.isPending}
+        onRemoveModule={handleRemoveModule}
+        onGenerate={handleGenerate}
       />
     </div>
   );

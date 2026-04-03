@@ -68,6 +68,34 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
   collections: many(collections),
 }));
 
+// ─── Repos ───────────────────────────────────────────────────────────────────
+
+export const repos = pgTable(
+  'repos',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    githubUrl: text('github_url').notNull(),
+    owner: text('owner').notNull(),
+    name: text('name').notNull(),
+    defaultBranch: text('default_branch').notNull(),
+    commitSha: text('commit_sha').notNull(),
+    treeJson: jsonb('tree_json').notNull(),
+    readmeMarkdown: text('readme_markdown'),
+    languageCoverage: integer('language_coverage'),
+    analyzedAt: timestamp('analyzed_at', { withTimezone: true }).defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('repos_owner_name_sha_idx').on(table.owner, table.name, table.commitSha),
+  ],
+);
+
+export const reposRelations = relations(repos, ({ many }) => ({
+  repoModules: many(repoModules),
+  collections: many(collections),
+}));
+
 // ─── Collections ─────────────────────────────────────────────────────────────
 
 export const collections = pgTable(
@@ -78,6 +106,8 @@ export const collections = pgTable(
       .$defaultFn(() => crypto.randomUUID()),
     projectId: text('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
+    sourceType: text('source_type').notNull().default('article'),
+    repoId: text('repo_id').references(() => repos.id),
     questionsPerArticle: integer('questions_per_article').notNull().default(5),
     difficulty: text('difficulty').notNull().default('medium'),
     sortOrder: integer('sort_order').notNull().default(0),
@@ -94,6 +124,10 @@ export const collectionsRelations = relations(collections, ({ one, many }) => ({
   project: one(projects, {
     fields: [collections.projectId],
     references: [projects.id],
+  }),
+  repo: one(repos, {
+    fields: [collections.repoId],
+    references: [repos.id],
   }),
   collectionUrls: many(collectionUrls),
   quizAttempts: many(quizAttempts),
@@ -113,6 +147,7 @@ export const collectionUrls = pgTable(
     status: text('status').notNull().default('processing'),
     errorMessage: text('error_message'),
     articleMarkdown: text('article_markdown'),
+    repoModuleId: text('repo_module_id'),
     sortOrder: integer('sort_order').notNull().default(0),
     addedAt: timestamp('added_at', { withTimezone: true }).defaultNow(),
   },
@@ -126,6 +161,38 @@ export const collectionUrlsRelations = relations(collectionUrls, ({ one }) => ({
   collection: one(collections, {
     fields: [collectionUrls.collectionId],
     references: [collections.id],
+  }),
+  repoModule: one(repoModules, {
+    fields: [collectionUrls.repoModuleId],
+    references: [repoModules.id],
+  }),
+}));
+
+// ─── Repo Modules ───────────────────────────────────────────────────────────
+
+export const repoModules = pgTable(
+  'repo_modules',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    repoId: text('repo_id').notNull().references(() => repos.id, { onDelete: 'cascade' }),
+    collectionUrlId: text('collection_url_id'),
+    name: text('name').notNull(),
+    description: text('description').notNull(),
+    sourceFiles: jsonb('source_files').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    contentMarkdown: text('content_markdown'),
+  },
+  (table) => [
+    index('repo_modules_repo_id_idx').on(table.repoId),
+  ],
+);
+
+export const repoModulesRelations = relations(repoModules, ({ one }) => ({
+  repo: one(repos, {
+    fields: [repoModules.repoId],
+    references: [repos.id],
   }),
 }));
 

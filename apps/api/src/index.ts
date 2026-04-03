@@ -20,10 +20,12 @@ import { templatesModule } from './modules/templates/index.js';
 import { notificationsModule } from './modules/notifications/index.js';
 import { onboardingModule } from './modules/onboarding/index.js';
 import { feedbackModule } from './modules/feedback/index.js';
+import { repoModule } from './modules/repo/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { requireRegistered } from './middleware/require-registered.js';
 import { logger } from './utils/logger.js';
 import { quizQueue, quizWorker } from './services/quiz-queue.js';
+import { repoQueue, repoWorker } from './services/repo-queue.js';
 import { createBullBoard } from '@bull-board/api';
 import { BullMQAdapter } from '@bull-board/api/dist/queueAdapters/bullMQ.js';
 import { HonoAdapter } from '@bull-board/hono';
@@ -33,7 +35,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 const bullBoardAdapter = new HonoAdapter(serveStatic);
 bullBoardAdapter.setBasePath('/api/admin/queues');
 createBullBoard({
-  queues: [new BullMQAdapter(quizQueue)],
+  queues: [new BullMQAdapter(quizQueue), new BullMQAdapter(repoQueue)],
   serverAdapter: bullBoardAdapter,
 });
 
@@ -83,6 +85,8 @@ app.route('/', onboardingModule);
 app.use('/feedback/*', requireAuth());
 app.use('/feedback', requireAuth());
 app.route('/', feedbackModule);
+// Repo analysis routes (mounted under /collections/:collectionId/repo/*)
+app.route('/collections', repoModule);
 
 // Auth.js built-in routes (handles /api/auth/session, /api/auth/callback, etc.)
 app.use('/auth/*', authHandler());
@@ -120,6 +124,8 @@ async function shutdown() {
   logger.info('Shutting down...');
   await quizWorker.close();
   await quizQueue.close();
+  await repoWorker.close();
+  await repoQueue.close();
   server.close();
   process.exit(0);
 }

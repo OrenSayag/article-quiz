@@ -50,6 +50,13 @@
       "when": 1775188398877,
       "tag": "0006_yummy_pretty_boy",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1775215982502,
+      "tag": "0007_add-repo-tables",
+      "breakpoints": true
     }
   ]
 }

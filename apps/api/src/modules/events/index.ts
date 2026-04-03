@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import type { AuthContext } from '../../middleware/require-auth.js';
-import { eventBus, type UrlStatusChangedEvent, type CollectionStatusChangedEvent, type NotificationCreatedEvent } from '../../services/event-bus.js';
+import { eventBus, type UrlStatusChangedEvent, type CollectionStatusChangedEvent, type NotificationCreatedEvent, type RepoAnalysisProgressEvent } from '../../services/event-bus.js';
 import { logger } from '../../utils/logger.js';
 
 type Variables = {
@@ -34,6 +34,15 @@ eventsModule.get('/', async (ctx) => {
       }).catch(() => {});
     };
 
+    const onRepoAnalysis = (event: RepoAnalysisProgressEvent) => {
+      if (event.userId !== userId) return;
+      stream.writeSSE({
+        event: 'repo_analysis_progress',
+        data: JSON.stringify(event),
+        id: String(++id),
+      }).catch(() => {});
+    };
+
     const onNotification = (event: NotificationCreatedEvent) => {
       if (event.userId !== userId) return;
       stream.writeSSE({
@@ -45,6 +54,7 @@ eventsModule.get('/', async (ctx) => {
 
     const removeUrlListener = eventBus.onUrlStatusChanged(onUrlStatus);
     const removeCollectionListener = eventBus.onCollectionStatusChanged(onCollectionStatus);
+    const removeRepoAnalysisListener = eventBus.onRepoAnalysisProgress(onRepoAnalysis);
     const removeNotificationListener = eventBus.onNotificationCreated(onNotification);
 
     logger.debug({ userId }, 'SSE client connected');
@@ -62,6 +72,7 @@ eventsModule.get('/', async (ctx) => {
       clearInterval(heartbeat);
       removeUrlListener();
       removeCollectionListener();
+      removeRepoAnalysisListener();
       removeNotificationListener();
       logger.debug({ userId }, 'SSE client disconnected');
     });

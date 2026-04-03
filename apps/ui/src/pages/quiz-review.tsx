@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { useGetAttempt, useDeepExplain } from '@/services/quiz';
+import { SourceFilesAccordion } from '@/components/source-files-accordion';
 
 export default function QuizReviewPage() {
   const { attemptId } = useParams<{
@@ -124,13 +125,23 @@ export default function QuizReviewPage() {
           {question.sourceQuote && (
             <div>
               <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.sourceQuote')}</h4>
-              <blockquote className="mt-1 border-l-2 border-muted-foreground/30 pl-3 text-sm italic text-muted-foreground">
-                {question.sourceQuote}
-              </blockquote>
+              {question.sourceFiles ? (
+                <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground">
+                  <code>{question.sourceQuote}</code>
+                </pre>
+              ) : (
+                <blockquote className="mt-1 border-l-2 border-muted-foreground/30 pl-3 text-sm italic text-muted-foreground">
+                  {question.sourceQuote}
+                </blockquote>
+              )}
             </div>
           )}
 
-          {question.sourceUrl && (
+          {question.sourceFiles && question.sourceFiles.length > 0 && (
+            <SourceFilesAccordion sourceFiles={question.sourceFiles} />
+          )}
+
+          {question.sourceUrl && !(question.sourceFiles?.length) && (
             <a
               href={question.sourceUrl}
               target="_blank"
