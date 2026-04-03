@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { Home, Clock, MessageSquare, Settings, User } from 'lucide-react';
+import { Home, Clock, MessageSquare, MessageSquareText, Settings, User } from 'lucide-react';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ const tabItems = [
   ...(isFeatureEnabled('chat')
     ? [{ href: '/chat', icon: MessageSquare, titleKey: 'nav.chat' }]
     : []),
+  { href: '/feedback', icon: MessageSquareText, titleKey: 'nav.feedback' },
   { href: '/settings', icon: Settings, titleKey: 'nav.settings' },
   { href: '/profile', icon: User, titleKey: 'nav.you' },
 ];

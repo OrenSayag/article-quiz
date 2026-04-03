@@ -268,3 +268,32 @@ export const deepExplanationsRelations = relations(deepExplanations, ({ one }) =
     references: [quizAttempts.id],
   }),
 }));
+
+// ─── Feedback ───────────────────────────────────────────────────────────────
+
+export const feedback = pgTable(
+  'feedback',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: text('type').notNull().default('general'),
+    title: text('title').notNull(),
+    body: text('body'),
+    status: text('status').notNull().default('open'),
+    pageUrl: text('page_url'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+  },
+  (table) => [index('feedback_user_id_idx').on(table.userId)],
+);
+
+export const feedbackRelations = relations(feedback, ({ one }) => ({
+  user: one(users, {
+    fields: [feedback.userId],
+    references: [users.id],
+  }),
+}));

@@ -43,6 +43,13 @@
       "when": 1774437238641,
       "tag": "0005_silent_genesis",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1775188398877,
+      "tag": "0006_yummy_pretty_boy",
+      "breakpoints": true
     }
   ]
 }

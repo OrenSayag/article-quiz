@@ -37,6 +37,7 @@ import AppShell from '@/layouts/app-shell';
 
 // Lazy-loaded (secondary flows)
 const SettingsPage = lazy(() => import('@/pages/settings'));
+const FeedbackPage = lazy(() => import('@/pages/feedback'));
 const CollectionPage = lazy(() => import('@/pages/collection'));
 const HistoryPage = lazy(() => import('@/pages/history'));
 const OnboardingPage = lazy(() => import('@/pages/onboarding'));
@@ -75,6 +76,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="projects/:projectId" element={<Suspense fallback={<PageFallback />}><CollectionPage /></Suspense>} />
                   <Route path="projects/:projectId/collections/:collectionId" element={<Suspense fallback={<PageFallback />}><CollectionPage /></Suspense>} />
                   <Route path="history" element={<Suspense fallback={<PageFallback />}><HistoryPage /></Suspense>} />
+                  <Route path="feedback" element={<Suspense fallback={<PageFallback />}><FeedbackPage /></Suspense>} />
                   <Route path="settings" element={<Suspense fallback={<PageFallback />}><SettingsPage /></Suspense>} />
                   <Route path="onboarding" element={<Suspense fallback={<PageFallback />}><OnboardingPage /></Suspense>} />
                   <Route path="*" element={<NotFoundPage />} />
