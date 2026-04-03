@@ -31,6 +31,7 @@ import { useAuthUser } from '@/layouts/authenticated-layout';
 import { ResumeQuizDialog } from '@/components/resume-quiz-dialog';
 import { RepoAnalyzeInput } from '@/components/repo-analyze-input';
 import { ModuleReview } from '@/components/module-review';
+import { AnalysisProgress } from '@/components/analysis-progress';
 import { useAnalyzeRepo, useModules, useDeleteModule, useGenerateModuleQuizzes } from '@/services/repo/repo-queries';
 import { apiClient, ApiError } from '@/services/api/api-client';
 
@@ -190,6 +191,7 @@ export default function CollectionPage() {
       {collection.sourceType === 'repo' ? (
         <RepoCollectionContent
           collectionId={collectionId!}
+          collection={collection}
           isGuest={user.isGuest}
         />
       ) : (
@@ -241,15 +243,23 @@ export default function CollectionPage() {
 
 function RepoCollectionContent({
   collectionId,
+  collection,
   isGuest,
 }: {
   collectionId: string;
+  collection: { analysisStatus: string | null; analysisError: string | null };
   isGuest: boolean;
 }) {
   const analyzeRepo = useAnalyzeRepo();
   const { data: modulesData, isLoading } = useModules(collectionId);
   const deleteModule = useDeleteModule();
   const generateQuizzes = useGenerateModuleQuizzes();
+
+  // Server-driven status OR mutation in-flight / just-succeeded (before invalidation lands)
+  const isAnalyzing = collection.analysisStatus === 'analyzing'
+    || analyzeRepo.isPending
+    || (analyzeRepo.isSuccess && collection.analysisStatus !== 'complete' && collection.analysisStatus !== 'error');
+  const analysisError = collection.analysisStatus === 'error' ? collection.analysisError : null;
 
   const handleAnalyze = (repoUrl: string) => {
     analyzeRepo.mutate({ collectionId, repoUrl });
@@ -263,29 +273,43 @@ function RepoCollectionContent({
     generateQuizzes.mutate({ collectionId });
   };
 
-  const hasModules = (modulesData?.modules?.length ?? 0) > 0;
   const hasRepo = !!modulesData?.repo;
 
   return (
     <div className="mt-6 space-y-4">
-      {/* Repo URL input — only show if no repo linked yet */}
-      {!isGuest && !hasRepo && (
+      {/* Repo URL input — show when not analyzing and no repo linked */}
+      {!isGuest && !hasRepo && !isAnalyzing && (
         <RepoAnalyzeInput
           onAnalyze={handleAnalyze}
           isAnalyzing={analyzeRepo.isPending}
         />
       )}
 
+      {/* Analysis error */}
+      {analysisError && (
+        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 space-y-2">
+          <p className="text-sm font-medium text-destructive">Analysis failed</p>
+          <p className="text-sm text-destructive/80">{analysisError}</p>
+          {!isGuest && (
+            <RepoAnalyzeInput onAnalyze={handleAnalyze} isAnalyzing={analyzeRepo.isPending} />
+          )}
+        </div>
+      )}
+
+      {/* Analysis in progress — driven by SSE stage events */}
+      {isAnalyzing && <AnalysisProgress collectionId={collectionId} />}
+
       {/* Module review */}
-      <ModuleReview
-        collectionId={collectionId}
-        repo={modulesData?.repo ?? null}
-        modules={modulesData?.modules ?? []}
-        isLoading={isLoading}
-        isGenerating={generateQuizzes.isPending}
-        onRemoveModule={handleRemoveModule}
-        onGenerate={handleGenerate}
-      />
+      {!isAnalyzing && (
+        <ModuleReview
+          repo={modulesData?.repo ?? null}
+          modules={modulesData?.modules ?? []}
+          isLoading={isLoading}
+          isGenerating={generateQuizzes.isPending}
+          onRemoveModule={handleRemoveModule}
+          onGenerate={handleGenerate}
+        />
+      )}
     </div>
   );
 }

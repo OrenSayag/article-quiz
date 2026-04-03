@@ -108,6 +108,8 @@ export const collections = pgTable(
     name: text('name').notNull(),
     sourceType: text('source_type').notNull().default('article'),
     repoId: text('repo_id').references(() => repos.id),
+    analysisStatus: text('analysis_status'),
+    analysisError: text('analysis_error'),
     questionsPerArticle: integer('questions_per_article').notNull().default(5),
     difficulty: text('difficulty').notNull().default('medium'),
     sortOrder: integer('sort_order').notNull().default(0),

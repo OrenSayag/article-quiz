@@ -141,6 +141,11 @@ repoModule.post('/:collectionId/repo/generate', async (ctx) => {
     );
 
     // Queue quiz generation jobs for each new collectionUrl
+    logger.info(
+      { collectionId, created: created.length, moduleIds: created.map((e) => e.moduleId) },
+      'Queueing quiz generation for repo modules',
+    );
+
     if (created.length > 0) {
       await quizQueue.addBulk(
         created.map((entry) => ({
@@ -155,6 +160,9 @@ repoModule.post('/:collectionId/repo/generate', async (ctx) => {
           },
         })),
       );
+      logger.info({ collectionId, queued: created.length }, 'Quiz generation jobs queued');
+    } else {
+      logger.info({ collectionId }, 'No new modules to queue (all already linked)');
     }
 
     return ctx.json({ queued: created.length }, 202);

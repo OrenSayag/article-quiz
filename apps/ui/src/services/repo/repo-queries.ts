@@ -29,6 +29,8 @@ export function useAnalyzeRepo() {
         { repoUrl },
       ),
     onSuccess: (_data, { collectionId }) => {
+      // Refetch collection to pick up analysisStatus = 'analyzing'
+      queryClient.invalidateQueries({ queryKey: ['collections'] });
       queryClient.invalidateQueries({
         queryKey: ['repo-modules', collectionId],
       });

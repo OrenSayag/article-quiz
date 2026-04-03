@@ -1,9 +1,16 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Loader2, CheckCircle2, AlertCircle, GitBranch, Code2, FolderTree } from 'lucide-react';
 import type { AnalysisStage } from '@/services/repo/repo-types';
 
 interface AnalysisProgressProps {
   collectionId: string;
+}
+
+interface ProgressData {
+  stage: AnalysisStage;
+  moduleCount?: number;
+  languageCoverage?: number;
+  errorMessage?: string;
 }
 
 const STAGE_CONFIG: Record<AnalysisStage, { label: string; icon: typeof Loader2 }> = {
@@ -16,15 +23,25 @@ const STAGE_CONFIG: Record<AnalysisStage, { label: string; icon: typeof Loader2 
 };
 
 export function AnalysisProgress({ collectionId }: AnalysisProgressProps) {
-  const queryClient = useQueryClient();
-  const progress = queryClient.getQueryData<{
-    stage: AnalysisStage;
-    moduleCount?: number;
-    languageCoverage?: number;
-    errorMessage?: string;
-  }>(['repo-analysis-progress', collectionId]);
+  // useQuery subscribes to cache changes — re-renders when SSE updates the key
+  const { data: progress } = useQuery<ProgressData>({
+    queryKey: ['repo-analysis-progress', collectionId],
+    queryFn: () => Promise.resolve(undefined as unknown as ProgressData),
+    enabled: false,
+    staleTime: Infinity,
+  });
 
-  if (!progress) return null;
+  // No SSE data yet — show default spinner (parent only renders us when analyzing)
+  if (!progress) {
+    return (
+      <div className="rounded-lg border bg-muted/50 p-4">
+        <div className="flex items-center gap-3">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          <span className="text-sm font-medium">Analyzing repository...</span>
+        </div>
+      </div>
+    );
+  }
 
   const config = STAGE_CONFIG[progress.stage];
   const Icon = config.icon;

@@ -24,6 +24,7 @@ export async function cacheQuiz(
   questionsPerArticle: number,
   difficulty: string,
   generatedQuestions: GeneratedQuestion[],
+  sourceUrl?: string,
 ) {
   const urlHash = hashUrl(url);
 
@@ -42,14 +43,14 @@ export async function cacheQuiz(
   // Insert new questions
   if (generatedQuestions.length > 0) {
     await db.insert(questions).values(
-      generatedQuestions.map((q, i) => ({
+      generatedQuestions.map((q) => ({
         quizId: quiz.id,
         text: q.text,
         options: q.options,
         correctIndex: q.correctIndex,
         explanation: q.explanation,
         sourceQuote: q.sourceQuote,
-        sourceUrl: url,
+        sourceUrl: sourceUrl ?? url,
       })),
     );
   }

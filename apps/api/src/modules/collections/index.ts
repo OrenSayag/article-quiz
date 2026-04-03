@@ -29,6 +29,8 @@ function serializeCollection(c: {
   name: string;
   sourceType: string;
   repoId: string | null;
+  analysisStatus: string | null;
+  analysisError: string | null;
   questionsPerArticle: number;
   difficulty: string;
   sortOrder: number;
@@ -41,6 +43,8 @@ function serializeCollection(c: {
     name: c.name,
     sourceType: c.sourceType as 'article' | 'repo',
     repoId: c.repoId,
+    analysisStatus: c.analysisStatus,
+    analysisError: c.analysisError,
     questionsPerArticle: c.questionsPerArticle,
     difficulty: c.difficulty as 'easy' | 'medium' | 'hard',
     sortOrder: c.sortOrder,

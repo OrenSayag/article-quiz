@@ -2,11 +2,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Play } from 'lucide-react';
 import { ModuleCard } from './module-card';
-import { AnalysisProgress } from './analysis-progress';
 import type { RepoModule, RepoInfo } from '@/services/repo/repo-types';
 
 interface ModuleReviewProps {
-  collectionId: string;
   repo: RepoInfo | null;
   modules: RepoModule[];
   isLoading: boolean;
@@ -16,7 +14,6 @@ interface ModuleReviewProps {
 }
 
 export function ModuleReview({
-  collectionId,
   repo,
   modules,
   isLoading,
@@ -30,11 +27,6 @@ export function ModuleReview({
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
-  }
-
-  // Show progress indicator if analysis is in flight but no modules yet
-  if (!repo && modules.length === 0) {
-    return <AnalysisProgress collectionId={collectionId} />;
   }
 
   if (!repo) return null;
@@ -63,9 +55,6 @@ export function ModuleReview({
           )}
         </div>
       </div>
-
-      {/* Analysis progress (visible during analysis) */}
-      <AnalysisProgress collectionId={collectionId} />
 
       {/* Module list */}
       {modules.length > 0 && (

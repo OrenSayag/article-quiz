@@ -57,6 +57,13 @@
       "when": 1775215982502,
       "tag": "0007_add-repo-tables",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1775218920540,
+      "tag": "0008_add-analysis-status",
+      "breakpoints": true
     }
   ]
 }

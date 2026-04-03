@@ -1,4 +1,4 @@
-import { eq, count, sql } from 'drizzle-orm';
+import { eq, count, inArray } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import { collections, collectionUrls, quizzes, questions } from '../../../db/schema.js';
 import { hashUrl } from '../../../utils/url-hash.js';
@@ -28,7 +28,7 @@ export async function listTemplates() {
         .select({ total: count() })
         .from(questions)
         .innerJoin(quizzes, eq(questions.quizId, quizzes.id))
-        .where(sql`${quizzes.urlHash} = ANY(${hashes})`);
+        .where(inArray(quizzes.urlHash, hashes));
       questionCount = result?.total ?? 0;
     }
 

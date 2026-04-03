@@ -192,7 +192,9 @@ export function CollectionSidebar({
       <CreateCollectionDialog
         open={createOpen}
         name={createName}
+        sourceType={createSourceType}
         onNameChange={setCreateName}
+        onSourceTypeChange={setCreateSourceType}
         onConfirm={handleCreateSubmit}
         onCancel={() => setCreateOpen(false)}
       />

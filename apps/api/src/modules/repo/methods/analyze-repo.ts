@@ -22,5 +22,11 @@ export async function analyzeRepo(userId: string, collectionId: string, repoUrl:
   // Validate GitHub URL
   const { owner, repo } = parseGithubUrl(repoUrl);
 
+  // Set analysis status — persisted in DB, drives UI state
+  await db
+    .update(collections)
+    .set({ analysisStatus: 'analyzing', analysisError: null })
+    .where(eq(collections.id, collectionId));
+
   return { owner, repo, collectionId };
 }

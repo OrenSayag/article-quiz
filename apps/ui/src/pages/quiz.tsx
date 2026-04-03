@@ -110,7 +110,9 @@ export default function QuizPage() {
         {/* Question */}
         <div className="flex flex-col gap-1.5">
           <p className="text-lg font-medium text-foreground">{question.text}</p>
-          {question.sourceUrl && (
+          {question.sourceFiles && question.sourceFiles.length > 0 ? (
+            <SourceFilesAccordion sourceFiles={question.sourceFiles} label="Source" />
+          ) : question.sourceUrl ? (
             <a
               href={question.sourceUrl}
               target="_blank"
@@ -120,7 +122,7 @@ export default function QuizPage() {
               <ExternalLink className="h-3 w-3" />
               {new URL(question.sourceUrl).hostname}
             </a>
-          )}
+          ) : null}
         </div>
 
         {/* Options */}
@@ -152,6 +154,7 @@ export default function QuizPage() {
         {isAnswered && existingAnswer && (
           <AnswerFeedback
             result={existingAnswer}
+            isCodeQuiz={!!question.sourceFiles?.length}
             deepExplanation={deepExplanations.get(question.id)}
             isExplaining={handlers.isExplaining}
             onExplainMore={() => handlers.requestDeepExplain(question.id)}
@@ -424,12 +427,13 @@ function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelecte
 
 interface AnswerFeedbackProps {
   result: SubmitAnswerResponse & { selectedIndex: number };
+  isCodeQuiz?: boolean;
   deepExplanation?: string;
   isExplaining: boolean;
   onExplainMore: () => void;
 }
 
-function AnswerFeedback({ result, deepExplanation, isExplaining, onExplainMore }: AnswerFeedbackProps) {
+function AnswerFeedback({ result, isCodeQuiz, deepExplanation, isExplaining, onExplainMore }: AnswerFeedbackProps) {
   const { t } = useTranslation();
 
   return (
@@ -456,7 +460,7 @@ function AnswerFeedback({ result, deepExplanation, isExplaining, onExplainMore }
       {result.sourceQuote && (
         <div>
           <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.sourceQuote')}</h4>
-          {currentQuestion?.sourceFiles ? (
+          {isCodeQuiz ? (
             <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground">
               <code>{result.sourceQuote}</code>
             </pre>
@@ -466,10 +470,6 @@ function AnswerFeedback({ result, deepExplanation, isExplaining, onExplainMore }
             </blockquote>
           )}
         </div>
-      )}
-
-      {currentQuestion?.sourceFiles && currentQuestion.sourceFiles.length > 0 && (
-        <SourceFilesAccordion sourceFiles={currentQuestion.sourceFiles} />
       )}
 
       {deepExplanation && (

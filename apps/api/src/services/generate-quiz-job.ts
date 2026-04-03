@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { collectionUrls, collections, repoModules } from '../db/schema.js';
+import { collectionUrls, collections, repoModules, repos } from '../db/schema.js';
 import { fetchArticle } from './jina-reader.js';
 import { generateQuizQuestions, generateCodeQuizQuestions } from './claude-client.js';
 import { findCachedQuiz, cacheQuiz } from './quiz-cache.js';
@@ -59,9 +59,15 @@ export async function executeGenerateQuizJob(
 
   const isRepoModule = !!urlRow?.repoModuleId;
 
+  logger.info(
+    { collectionUrlId, url, isRepoModule, repoModuleId: urlRow?.repoModuleId ?? null },
+    'Quiz generation job started',
+  );
+
   try {
     if (isRepoModule) {
       // ── Repo module path: skip fetching, use pre-extracted flow map ──
+      logger.info({ collectionUrlId, url }, 'Repo module path: skipping fetch, using flow map');
       await updateStatus(collectionUrlId, 'generating');
       eventBus.emitUrlStatusChanged({
         userId, collectionId, urlId: collectionUrlId, status: 'generating', title: urlRow?.title ?? undefined,
@@ -74,22 +80,29 @@ export async function executeGenerateQuizJob(
         questionCount = cached.questions.length;
         logger.info({ url, questionCount, difficulty }, 'Code quiz found in cache');
       } else {
-        // Get the content markdown from repo_modules
+        // Get the content markdown and repo GitHub URL
         const repoModule = await db.query.repoModules.findFirst({
           where: eq(repoModules.id, urlRow!.repoModuleId!),
-          columns: { contentMarkdown: true },
+          columns: { contentMarkdown: true, repoId: true },
+          with: { repo: { columns: { githubUrl: true } } },
         });
 
         if (!repoModule?.contentMarkdown) {
+          logger.error({ repoModuleId: urlRow!.repoModuleId }, 'No contentMarkdown on repo module');
           throw new Error('No content available for this module');
         }
 
+        logger.info(
+          { repoModuleId: urlRow!.repoModuleId, contentLength: repoModule.contentMarkdown.length },
+          'Calling Claude for code quiz generation',
+        );
         const generatedQuestions = await generateCodeQuizQuestions(
           repoModule.contentMarkdown,
           questionsPerArticle,
           difficulty,
         );
-        const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions);
+        const githubUrl = repoModule.repo?.githubUrl ?? url;
+        const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions, githubUrl);
         questionCount = result.questionCount;
         logger.info({ url, questionCount }, 'Code quiz generated and cached');
       }

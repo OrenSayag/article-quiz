@@ -10,6 +10,12 @@ export const collectionIdParamSchema = z.object({
   collectionId: z.string().openapi({ example: '550e8400-e29b-41d4-a716-446655440000' }),
 });
 
+const sourceFileSchema = z.object({
+  path: z.string(),
+  githubUrl: z.string(),
+  supported: z.boolean().optional(),
+});
+
 const questionSnapshotSchema = z.object({
   id: z.string(),
   text: z.string(),
@@ -18,6 +24,7 @@ const questionSnapshotSchema = z.object({
   explanation: z.string(),
   sourceQuote: z.string(),
   sourceUrl: z.string(),
+  sourceFiles: z.array(sourceFileSchema).optional(),
 });
 
 const safeQuestionSchema = z.object({
@@ -25,6 +32,7 @@ const safeQuestionSchema = z.object({
   text: z.string(),
   options: z.array(z.string()),
   sourceUrl: z.string(),
+  sourceFiles: z.array(sourceFileSchema).optional(),
 });
 
 const answerSchema = z.object({

@@ -269,7 +269,7 @@ export function filterTree(entries: TreeEntry[]): TreeEntry[] {
   });
 }
 
-export const MAX_FILTERED_FILES = 5000;
+export const MAX_FILTERED_FILES = 15000;
 
 export function getRateLimitInfo() {
   return { remaining: rateLimitRemaining, resetAt: rateLimitReset };

@@ -1,6 +1,6 @@
 import { eq, and, inArray } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
-import { collections, collectionUrls, repoModules } from '../../../db/schema.js';
+import { collections, collectionUrls, repoModules, repos } from '../../../db/schema.js';
 import { NotFoundException } from '../../../utils/exceptions.js';
 
 export async function generateModules(
@@ -44,7 +44,7 @@ export async function generateModules(
 
   // Get repo info for synthetic URL construction
   const repo = await db.query.repos.findFirst({
-    where: eq(collections.repoId!, collection.repoId),
+    where: eq(repos.id, collection.repoId!),
     columns: { owner: true, name: true, commitSha: true },
   });
 
