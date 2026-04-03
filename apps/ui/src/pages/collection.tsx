@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X, GitBranch } from 'lucide-react';
+import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
