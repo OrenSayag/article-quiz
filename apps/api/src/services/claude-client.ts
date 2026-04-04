@@ -218,17 +218,50 @@ Difficulty level: ${difficulty.toUpperCase()}
 ${difficultyGuide}
 
 Question categories (aim for this distribution):
-- Dataflow (30%): Trace how data moves through the module. "When X calls Y, what gets passed and transformed?"
+- Dataflow (30%): Trace how data moves through the module. Prefer sequencing formats:
+  GOOD: "What order does approval creation follow?"
+  Options: "validate → normalize secrets → insert" (correct)
+           "insert → validate → normalize secrets"
+           "normalize secrets → insert → validate"
+           "validate → insert → normalize secrets"
+  Also good: "What does A pass to B?" with wrong options showing incorrect data.
 - Architecture & design (25%): Why is it structured this way? What trade-off was made?
 - What-would-break (20%): Test understanding of contracts and invariants. "If X returned null instead of throwing, what changes?"
 - Integration points (15%): How does this module connect to the rest of the system? What does it expose, what does it consume?
 - Implementation (10%): Only for genuinely tricky/important logic — not trivial snippet reading.
 
+CRITICAL — brevity and clarity:
+- Questions MUST be under 20 words. Ask directly, not academically.
+  BAD:  "How does the workspace runtime's environment sanitization strategy demonstrate integration with the Authentication and Configuration Management modules?"
+  GOOD: "What does workspace environment sanitization strip, and why?"
+  BAD:  "Why does the approval system maintain separate services for general approvals and issue-specific approvals instead of using a unified approval service?"
+  GOOD: "Why are issue approvals a separate service from general approvals?"
+- Each answer option MUST be under 20 words (1 sentence).
+  BAD:  "Local trusted mode assumes implicit board access for development environments, while authenticated mode validates sessions and resolves actual user permissions"
+  GOOD: "Local mode grants implicit board access; authenticated mode validates sessions and resolves permissions"
+- Ask neutrally — don't embed the answer's framing in the question.
+  BAD:  "Why does X maintain both Y and Z instead of a unified approach?" (tells the reader to look for a separation-of-concerns answer)
+  GOOD: "How does X handle Y and Z?"
+
+CRITICAL — questions must be answerable from the provided code:
+- Every question MUST be answerable from the code snippets and flow map provided below.
+- Do NOT generate questions that require knowledge beyond what is shown.
+- For "what would break" questions, the correct answer must reference a specific code path that would fail. Wrong options should describe things that would NOT actually break.
+- For dataflow questions, prefer concrete traces: "What order do these steps happen in?" or "What does A pass to B?" — with wrong options showing incorrect orderings or wrong data being passed.
+
+CRITICAL — no repetition within a module:
+- Each question must test a DIFFERENT aspect of the code.
+- Do not generate two questions about the same pair of interacting systems or the same function.
+
 Do NOT generate these types of questions:
 - "What does this 5-line snippet do?" (trivial reading comprehension)
-- The same architectural observation repeated for different files (e.g. "how does file X do auth" when all files do it the same way)
-- Questions answerable from the function signature alone without understanding the system
+- The same architectural observation repeated for different files
+- Questions answerable from the function signature alone
 - Questions about syntax or language features rather than the codebase's design
+- "What does X return for edge case Y?" (e.g. unwritten cells, empty arrays, null inputs)
+- "What does X swap/strip/append in strings?" (string manipulation details)
+- "What flag/constant does X check?" (single-line conditionals)
+The test: if the answer is a single return value or string literal visible in 1-2 lines of code, it's trivia — don't ask it.
 
 Each question must:
 - Have exactly 4 answer options
