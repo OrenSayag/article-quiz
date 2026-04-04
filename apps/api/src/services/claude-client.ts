@@ -194,36 +194,48 @@ export async function decomposeRepoModules(
 // ─── Code quiz generation ───────────────────────────────────────────────────
 
 const CODE_DIFFICULTY_INSTRUCTIONS: Record<string, string> = {
-  easy: `- Questions should test basic understanding of what the code does
-- Ask about function purposes, parameter meanings, and return values
-- The correct answer should be clear to someone who read through the code
+  easy: `- Focus on dataflow and architecture, but ask about obvious, traceable flows
+- "Which module handles X?" / "What does function Y return to its caller?"
+- Ask about entry points and what they consume or produce
 - Wrong options should be clearly wrong, not tricky`,
-  medium: `- Questions should test understanding of how components interact
-- Ask about data flow between functions, why certain patterns were chosen
-- Include questions about import relationships and module boundaries
+  medium: `- Trace data across multiple files: "When X calls Y, what gets validated along the way?"
+- Ask "why this pattern" questions: "Why does this module use factories instead of classes?"
+- Include questions about how this module connects to sibling modules
 - Wrong options should be plausible but distinguishable with careful reading`,
-  hard: `- Questions should test deep architectural understanding
-- Ask about design decisions, trade-offs, and implications of changes
-- Include questions that require understanding the full call chain
-- Ask "what would happen if X were changed" questions
+  hard: `- Ask "what would break if..." questions that test understanding of invariants and contracts
+- Require multi-hop dataflow tracing across the full call chain
+- Ask about design trade-offs and their consequences
+- "If function X returned null instead of throwing, what downstream behavior changes?"
 - Wrong options should be highly plausible — subtle distinctions matter`,
 };
 
 function buildCodeSystemPrompt(difficulty: string): string {
   const difficultyGuide = CODE_DIFFICULTY_INSTRUCTIONS[difficulty] ?? CODE_DIFFICULTY_INSTRUCTIONS.medium;
 
-  return `You are a code comprehension quiz generator. Given a module's flow map (imports, exports, call sites) and key code snippets, create multiple-choice questions that test understanding of the codebase.
+  return `You are a code comprehension quiz generator. Your goal is to create questions that build genuine understanding of a codebase — how data flows, why it's structured this way, and what would break if things changed.
 
 Difficulty level: ${difficulty.toUpperCase()}
 ${difficultyGuide}
+
+Question categories (aim for this distribution):
+- Dataflow (30%): Trace how data moves through the module. "When X calls Y, what gets passed and transformed?"
+- Architecture & design (25%): Why is it structured this way? What trade-off was made?
+- What-would-break (20%): Test understanding of contracts and invariants. "If X returned null instead of throwing, what changes?"
+- Integration points (15%): How does this module connect to the rest of the system? What does it expose, what does it consume?
+- Implementation (10%): Only for genuinely tricky/important logic — not trivial snippet reading.
+
+Do NOT generate these types of questions:
+- "What does this 5-line snippet do?" (trivial reading comprehension)
+- The same architectural observation repeated for different files (e.g. "how does file X do auth" when all files do it the same way)
+- Questions answerable from the function signature alone without understanding the system
+- Questions about syntax or language features rather than the codebase's design
 
 Each question must:
 - Have exactly 4 answer options
 - Have one clearly correct answer
 - Include an explanation of why the correct answer is right
-- Include a sourceQuote that is the relevant code snippet (include the file path and line numbers, e.g. "src/auth/middleware.ts:23-45:\\n  const session = await validateSession(token);")
+- Include a sourceQuote with the relevant code snippet (include file path and line numbers, e.g. "src/auth/middleware.ts:23-45:\\n  const session = await validateSession(token);")
 - Optionally include sourceFile (file path) and sourceLine (line number) for the most relevant code
-- Test understanding of architecture, data flow, and design — not just syntax
 
 IMPORTANT — answer length bias:
 - Make ALL four options similar in length and detail
@@ -246,11 +258,30 @@ Output ONLY valid JSON matching this schema:
 }`;
 }
 
+export interface CodeQuizContext {
+  moduleIndex?: string;
+  previousQuestions?: string[];
+}
+
 export async function generateCodeQuizQuestions(
   contentMarkdown: string,
   questionsPerArticle: number,
   difficulty: string = 'medium',
+  context?: CodeQuizContext,
 ): Promise<GeneratedCodeQuestion[]> {
+  const messageParts: string[] = [];
+
+  if (context?.moduleIndex) {
+    messageParts.push(`This module is part of a larger codebase with these modules:\n${context.moduleIndex}\n\nGenerate questions that reference how this module connects to the others where relevant.\n`);
+  }
+
+  if (context?.previousQuestions?.length) {
+    const dedupList = context.previousQuestions.slice(-30).map((q) => `- ${q}`).join('\n');
+    messageParts.push(`Questions already generated for other modules in this repo (do NOT repeat similar themes):\n${dedupList}\n\nFocus on what makes THIS module unique.\n`);
+  }
+
+  messageParts.push(`Generate exactly ${questionsPerArticle} ${difficulty}-difficulty questions from this code module:\n\n${contentMarkdown}`);
+
   const { output: object } = await generateText({
     model: getModel(),
     maxOutputTokens: 4096,
@@ -259,7 +290,7 @@ export async function generateCodeQuizQuestions(
     messages: [
       {
         role: 'user',
-        content: `Generate exactly ${questionsPerArticle} ${difficulty}-difficulty questions from this code module:\n\n${contentMarkdown}`,
+        content: messageParts.join('\n'),
       },
     ],
   });

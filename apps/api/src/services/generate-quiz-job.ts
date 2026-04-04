@@ -1,8 +1,8 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { collectionUrls, collections, repoModules, repos } from '../db/schema.js';
+import { collectionUrls, collections, repoModules, repos, quizzes, questions } from '../db/schema.js';
 import { fetchArticle } from './jina-reader.js';
-import { generateQuizQuestions, generateCodeQuizQuestions } from './claude-client.js';
+import { generateQuizQuestions, generateCodeQuizQuestions, type CodeQuizContext } from './claude-client.js';
 import { findCachedQuiz, cacheQuiz } from './quiz-cache.js';
 import { eventBus } from './event-bus.js';
 import { createNotification } from './create-notification.js';
@@ -92,14 +92,53 @@ export async function executeGenerateQuizJob(
           throw new Error('No content available for this module');
         }
 
+        // Build cross-module context for better quiz questions
+        const context: CodeQuizContext = {};
+
+        // Module index: sibling modules for integration-point questions
+        const siblingModules = await db.query.repoModules.findMany({
+          where: eq(repoModules.repoId, repoModule.repoId),
+          columns: { name: true, description: true },
+        });
+        if (siblingModules.length > 1) {
+          context.moduleIndex = siblingModules
+            .map((m) => `- ${m.name}: ${m.description}`)
+            .join('\n');
+        }
+
+        // Dedup: collect question texts from already-generated sibling modules
+        const siblingUrls = await db.query.collectionUrls.findMany({
+          where: eq(collectionUrls.collectionId, collectionId),
+          columns: { url: true, status: true },
+        });
+        const generatedSiblingUrls = siblingUrls
+          .filter((u) => u.status === 'generated' && u.url !== url);
+        if (generatedSiblingUrls.length > 0) {
+          const existingQs = await db
+            .select({ text: questions.text })
+            .from(questions)
+            .innerJoin(quizzes, eq(questions.quizId, quizzes.id))
+            .where(inArray(quizzes.url, generatedSiblingUrls.map((u) => u.url)));
+
+          if (existingQs.length > 0) {
+            context.previousQuestions = existingQs.map((q) => q.text);
+          }
+        }
+
         logger.info(
-          { repoModuleId: urlRow!.repoModuleId, contentLength: repoModule.contentMarkdown.length },
-          'Calling Claude for code quiz generation',
+          {
+            repoModuleId: urlRow!.repoModuleId,
+            contentLength: repoModule.contentMarkdown.length,
+            siblingModules: siblingModules.length,
+            previousQuestions: context.previousQuestions?.length ?? 0,
+          },
+          'Calling AI for code quiz generation',
         );
         const generatedQuestions = await generateCodeQuizQuestions(
           repoModule.contentMarkdown,
           questionsPerArticle,
           difficulty,
+          context,
         );
         const githubUrl = repoModule.repo?.githubUrl ?? url;
         const result = await cacheQuiz(url, questionsPerArticle, difficulty, generatedQuestions, githubUrl);

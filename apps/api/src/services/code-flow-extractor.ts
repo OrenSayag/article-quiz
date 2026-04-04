@@ -718,6 +718,107 @@ export function selectKeySnippets(
   return selected;
 }
 
+// ─── Module summary helpers ──────────────────────────────────────────────────
+
+function findEntryPoints(flowMap: ModuleFlowMap): string[] {
+  const modulePaths = new Set(flowMap.files.map((f) => f.path));
+  const entries: string[] = [];
+
+  for (const file of flowMap.files) {
+    for (const exp of file.exports) {
+      if (exp.kind === 'type') continue;
+      // An entry point is an export called from outside this module
+      const calledExternally = flowMap.callSites.some(
+        (cs) => cs.calledName === exp.name && !modulePaths.has(cs.callerFile),
+      );
+      if (calledExternally) {
+        entries.push(`${exp.name}${exp.signature} (${file.path})`);
+      }
+    }
+  }
+  return entries;
+}
+
+function collectExternalImports(flowMap: ModuleFlowMap): string[] {
+  const modulePaths = new Set(flowMap.files.map((f) => f.path));
+  const externalSources = new Set<string>();
+
+  for (const file of flowMap.files) {
+    for (const imp of file.imports) {
+      // Skip relative imports that resolve to files within the module
+      if (imp.source.startsWith('.')) {
+        // Rough check: if any module file ends with the import source, it's internal
+        const isInternal = flowMap.files.some((f) =>
+          f.path.includes(imp.source.replace(/^\.\//, '').replace(/^\.\.\//, '')),
+        );
+        if (isInternal) continue;
+      }
+      externalSources.add(imp.source);
+    }
+  }
+  return [...externalSources].sort();
+}
+
+function buildCallChains(flowMap: ModuleFlowMap): string[] {
+  // Build a directed graph of internal calls: caller -> callee
+  const modulePaths = new Set(flowMap.files.map((f) => f.path));
+  const exportNames = new Set<string>();
+  for (const file of flowMap.files) {
+    for (const exp of file.exports) {
+      if (exp.kind !== 'type') exportNames.add(exp.name);
+    }
+  }
+
+  // Internal call edges: function A (in this module) calls function B (in this module)
+  const edges = new Map<string, Set<string>>();
+  for (const cs of flowMap.callSites) {
+    if (!modulePaths.has(cs.callerFile)) continue;
+    if (!exportNames.has(cs.calledName)) continue;
+    // Find which exported function in the caller file contains this call
+    const callerFile = flowMap.files.find((f) => f.path === cs.callerFile);
+    if (!callerFile) continue;
+    const callerFunc = callerFile.functions.find(
+      (fn) => cs.callerLine >= fn.line && cs.callerLine <= fn.endLine,
+    );
+    const callerName = callerFunc?.name ?? path.basename(cs.callerFile);
+    if (callerName === cs.calledName) continue; // skip self-calls
+    if (!edges.has(callerName)) edges.set(callerName, new Set());
+    edges.get(callerName)!.add(cs.calledName);
+  }
+
+  if (edges.size === 0) return [];
+
+  // Build chains starting from entry-point-like functions (those not called by others internally)
+  const allCallees = new Set<string>();
+  for (const targets of edges.values()) {
+    for (const t of targets) allCallees.add(t);
+  }
+  const roots = [...edges.keys()].filter((k) => !allCallees.has(k));
+  if (roots.length === 0) roots.push(...edges.keys()); // fallback: all callers
+
+  const chains: string[] = [];
+  const visited = new Set<string>();
+
+  for (const root of roots) {
+    if (visited.has(root)) continue;
+    const chain: string[] = [root];
+    visited.add(root);
+    let current = root;
+    while (edges.has(current)) {
+      const targets = [...edges.get(current)!];
+      const next = targets.find((t) => !visited.has(t));
+      if (!next) break;
+      chain.push(next);
+      visited.add(next);
+      current = next;
+    }
+    if (chain.length > 1) {
+      chains.push(chain.join(' → '));
+    }
+  }
+  return chains.slice(0, 5); // limit to top 5 chains
+}
+
 // ─── Content markdown builder ───────────────────────────────────────────────
 
 export function buildContentMarkdown(
@@ -726,7 +827,28 @@ export function buildContentMarkdown(
 ): string {
   const parts: string[] = [];
 
-  parts.push('## File Structure & Flow\n');
+  // Module summary: high-level role for better quiz question generation
+  parts.push('## Module Summary\n');
+
+  const entryPoints = findEntryPoints(flowMap);
+  if (entryPoints.length > 0) {
+    parts.push(`Entry points: ${entryPoints.join(', ')}`);
+  }
+
+  const externalImports = collectExternalImports(flowMap);
+  if (externalImports.length > 0) {
+    parts.push(`Depends on: ${externalImports.join(', ')}`);
+  }
+
+  const chains = buildCallChains(flowMap);
+  if (chains.length > 0) {
+    parts.push(`\nKey call chains:`);
+    for (const chain of chains) {
+      parts.push(`  ${chain}`);
+    }
+  }
+
+  parts.push('\n## File Structure & Flow\n');
   parts.push(flowMap.summary);
 
   if (snippets.length > 0) {
