@@ -94,16 +94,18 @@ app.use('/auth/*', authHandler());
 // Bull Board admin dashboard
 app.route('/admin/queues', bullBoardAdapter.registerPlugin());
 
-// OpenAPI docs
-app.doc('/doc', {
-  openapi: '3.1.0',
-  info: {
-    version: '1.0.0',
-    title: 'Article Quiz API',
-    description: 'Article Quiz API with authentication',
-  },
-});
-app.get('/ui', swaggerUI({ url: '/api/doc' }));
+// OpenAPI docs (dev only)
+if (!config.server.isProduction) {
+  app.doc('/doc', {
+    openapi: '3.1.0',
+    info: {
+      version: '1.0.0',
+      title: 'Article Quiz API',
+      description: 'Article Quiz API with authentication',
+    },
+  });
+  app.get('/ui', swaggerUI({ url: '/api/doc' }));
+}
 
 // Root app: API at /api, static UI at /
 const root = new Hono();

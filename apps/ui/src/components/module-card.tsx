@@ -1,22 +1,37 @@
-import { memo } from 'react';
-import { ChevronDown, ExternalLink, FileCode2, Trash2, GripVertical } from 'lucide-react';
+import { memo, useState } from 'react';
+import { ChevronDown, ExternalLink, FileCode2, Loader2, Trash2, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import type { RepoModule } from '@/services/repo/repo-types';
 
 interface ModuleCardProps {
   module: RepoModule;
   onRemove: (moduleId: string) => void;
+  disableDelete?: boolean;
+  quizStatus?: string;
   dragHandleProps?: Record<string, unknown>;
 }
 
 export const ModuleCard = memo(function ModuleCard({
   module,
   onRemove,
+  disableDelete,
+  quizStatus,
   dragHandleProps,
 }: ModuleCardProps) {
   const supportedCount = module.sourceFiles.filter((f) => f.supported).length;
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
     <div className="rounded-lg border bg-card">
@@ -41,6 +56,22 @@ export const ModuleCard = memo(function ModuleCard({
                     {supportedCount} analyzed
                   </Badge>
                 )}
+                {quizStatus === 'generating' && (
+                  <Badge variant="secondary" className="text-xs shrink-0 gap-1">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Generating
+                  </Badge>
+                )}
+                {quizStatus === 'generated' && (
+                  <Badge variant="default" className="text-xs shrink-0">
+                    Ready
+                  </Badge>
+                )}
+                {quizStatus === 'error' && (
+                  <Badge variant="destructive" className="text-xs shrink-0">
+                    Error
+                  </Badge>
+                )}
               </div>
               <p className="text-xs text-muted-foreground mt-1 line-clamp-1 pl-6">
                 {module.description}
@@ -57,7 +88,8 @@ export const ModuleCard = memo(function ModuleCard({
                 variant="ghost"
                 size="icon"
                 className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                onClick={() => onRemove(module.id)}
+                disabled={disableDelete}
+                onClick={() => setConfirmOpen(true)}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -83,6 +115,26 @@ export const ModuleCard = memo(function ModuleCard({
           </CollapsibleContent>
         </Collapsible>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete module</AlertDialogTitle>
+            <AlertDialogDescription>
+              Remove "{module.name}" and its generated quizzes? This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => onRemove(module.id)}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 });

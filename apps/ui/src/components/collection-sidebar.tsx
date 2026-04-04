@@ -19,7 +19,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Plus, Search, Library, Upload } from 'lucide-react';
+import { GripVertical, Plus, Search, Library, Upload, FlaskConical } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -293,10 +293,11 @@ function CreateCollectionDialog({
               type="button"
               variant={sourceType === 'repo' ? 'default' : 'outline'}
               size="sm"
-              className="flex-1"
+              className="flex-1 gap-1.5"
               onClick={() => onSourceTypeChange('repo')}
             >
               Repository
+              <FlaskConical className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>

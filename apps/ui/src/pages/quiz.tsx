@@ -111,7 +111,7 @@ export default function QuizPage() {
         <div className="flex flex-col gap-1.5">
           <p className="text-lg font-medium text-foreground">{question.text}</p>
           {question.sourceFiles && question.sourceFiles.length > 0 ? (
-            <SourceFilesAccordion sourceFiles={question.sourceFiles} label="Source" />
+            <SourceFilesAccordion sourceFiles={question.sourceFiles} label={question.urlTitle || 'Source'} />
           ) : question.sourceUrl ? (
             <a
               href={question.sourceUrl}

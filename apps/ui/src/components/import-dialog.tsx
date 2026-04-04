@@ -111,7 +111,7 @@ export function ImportDialog({
                   <SelectValue placeholder={t('import.selectCollection')} />
                 </SelectTrigger>
                 <SelectContent>
-                  {collections.map((c) => (
+                  {collections.filter((c) => c.sourceType !== 'repo').map((c) => (
                     <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                   ))}
                 </SelectContent>

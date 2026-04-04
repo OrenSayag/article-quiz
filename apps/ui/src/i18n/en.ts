@@ -337,6 +337,17 @@ export const en = {
   'landing.preview3Source': 'NASA Climate Portal',
   'landing.preview3Category': 'Science',
 
+  // Landing — repo quizzes
+  'landing.repoExperimental': 'Experimental',
+  'landing.repoTitle': 'Quiz yourself on GitHub repos',
+  'landing.repoSubtitle': 'Paste a public GitHub URL and get quizzes that test your understanding of the codebase — dataflow, architecture, and design decisions.',
+  'landing.repoFeat1Title': 'Auto-decomposition',
+  'landing.repoFeat1Desc': 'AI analyzes the repo structure and breaks it into logical modules — authentication, database layer, API routes, and more.',
+  'landing.repoFeat2Title': 'Dataflow questions',
+  'landing.repoFeat2Desc': 'Questions trace how data moves through the code. "What order does request validation follow?" — not trivia.',
+  'landing.repoFeat3Title': 'Multi-language support',
+  'landing.repoFeat3Desc': 'TypeScript, Python, Go, Rust, Java, and C/C++. Flow analysis extracts imports, exports, and call chains automatically.',
+
   // Landing — testimonials
   'landing.testimonialsTitle': 'What learners say',
   'landing.testimonialsSubtitle': 'Join a growing community of active learners.',

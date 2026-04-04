@@ -138,7 +138,10 @@ export default function QuizReviewPage() {
           )}
 
           {question.sourceFiles && question.sourceFiles.length > 0 && (
-            <SourceFilesAccordion sourceFiles={question.sourceFiles} />
+            <SourceFilesAccordion
+              sourceFiles={question.sourceFiles}
+              label={question.urlTitle || undefined}
+            />
           )}
 
           {question.sourceUrl && !(question.sourceFiles?.length) && (

@@ -19,6 +19,10 @@ import {
   Star,
   FileText,
   Quote,
+  GitBranch,
+  FlaskConical,
+  Code2,
+  Workflow,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { guestLogin } from '@/services/auth/auth-api';
@@ -309,8 +313,50 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonial / use case placeholder */}
+      {/* Repo quiz section */}
       <section className="border-t border-border bg-muted/30 px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <Badge variant="secondary" className="px-3 py-1 text-sm gap-1.5">
+              <FlaskConical className="h-3.5 w-3.5" />
+              {t('landing.repoExperimental')}
+            </Badge>
+          </div>
+          <h2 className="text-center text-3xl font-bold text-foreground sm:text-4xl">
+            {t('landing.repoTitle')}
+          </h2>
+          <p className="mt-3 text-center text-muted-foreground max-w-2xl mx-auto">
+            {t('landing.repoSubtitle')}
+          </p>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <GitBranch className="h-6 w-6" />
+              </div>
+              <h3 className="mt-4 font-semibold text-foreground">{t('landing.repoFeat1Title')}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('landing.repoFeat1Desc')}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Workflow className="h-6 w-6" />
+              </div>
+              <h3 className="mt-4 font-semibold text-foreground">{t('landing.repoFeat2Title')}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('landing.repoFeat2Desc')}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Code2 className="h-6 w-6" />
+              </div>
+              <h3 className="mt-4 font-semibold text-foreground">{t('landing.repoFeat3Title')}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('landing.repoFeat3Desc')}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonial / use case placeholder */}
+      <section className="px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-foreground sm:text-4xl">
             {t('landing.useCaseTitle')}

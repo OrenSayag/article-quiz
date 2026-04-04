@@ -25,6 +25,7 @@ const questionSnapshotSchema = z.object({
   sourceQuote: z.string(),
   sourceUrl: z.string(),
   sourceFiles: z.array(sourceFileSchema).optional(),
+  urlTitle: z.string().optional(),
 });
 
 const safeQuestionSchema = z.object({

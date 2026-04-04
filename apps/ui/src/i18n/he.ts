@@ -337,6 +337,17 @@ export const he: Record<TranslationKey, string> = {
   'landing.preview3Source': 'פורטל האקלים של NASA',
   'landing.preview3Category': 'מדע',
 
+  // Landing — repo quizzes
+  'landing.repoExperimental': 'ניסיוני',
+  'landing.repoTitle': 'בחנו את עצמכם על מאגרי GitHub',
+  'landing.repoSubtitle': 'הדביקו קישור לריפו ציבורי וקבלו חידונים שבודקים הבנה של הקוד — זרימת נתונים, ארכיטקטורה והחלטות עיצוב.',
+  'landing.repoFeat1Title': 'פירוק אוטומטי',
+  'landing.repoFeat1Desc': 'AI מנתח את מבנה הריפו ומחלק אותו למודולים לוגיים — אימות, שכבת מסד נתונים, נתיבי API ועוד.',
+  'landing.repoFeat2Title': 'שאלות זרימת נתונים',
+  'landing.repoFeat2Desc': 'השאלות עוקבות אחרי איך נתונים זורמים דרך הקוד. "באיזה סדר מתבצע אימות הבקשה?" — לא טריוויה.',
+  'landing.repoFeat3Title': 'תמיכה רב-שפתית',
+  'landing.repoFeat3Desc': 'TypeScript, Python, Go, Rust, Java ו-C/C++. ניתוח זרימה מחלץ imports, exports ושרשראות קריאה אוטומטית.',
+
   // Landing — testimonials
   'landing.testimonialsTitle': 'מה הלומדים אומרים',
   'landing.testimonialsSubtitle': 'הצטרפו לקהילה הגדלה של לומדים פעילים.',

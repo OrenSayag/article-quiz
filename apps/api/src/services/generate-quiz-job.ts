@@ -218,19 +218,20 @@ async function checkCollectionCompletion(userId: string, collectionId: string) {
 
   const collection = await db.query.collections.findFirst({
     where: eq(collections.id, collectionId),
-    columns: { name: true, projectId: true },
+    columns: { name: true, projectId: true, sourceType: true },
   });
   if (!collection) return;
 
   const linkTo = `/projects/${collection.projectId}/collections/${collectionId}`;
   const allGenerated = statuses.every((s) => s === 'generated');
   const hasErrors = statuses.some((s) => s === 'error');
+  const unit = collection.sourceType === 'repo' ? 'modules' : 'articles';
 
   if (allGenerated) {
     await createNotification({
       userId,
       type: 'quiz_ready',
-      message: `${collection.name} quiz ready — ${urls.length} articles`,
+      message: `${collection.name} quiz ready — ${urls.length} ${unit}`,
       linkTo,
     });
   } else if (hasErrors) {

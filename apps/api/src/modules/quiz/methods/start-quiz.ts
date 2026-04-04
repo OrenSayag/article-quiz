@@ -103,6 +103,7 @@ export async function startQuiz(userId: string, collectionId: string) {
         sourceQuote: q.sourceQuote,
         sourceUrl: q.sourceUrl,
         ...(sf ? { sourceFiles: sf } : {}),
+        ...(u.title ? { urlTitle: u.title } : {}),
       });
     }
   }

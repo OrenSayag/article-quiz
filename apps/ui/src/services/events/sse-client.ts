@@ -13,7 +13,7 @@ export class SSEClient {
     const eventSource = new EventSource(url, { withCredentials: true });
     this.eventSource = eventSource;
 
-    const eventTypes = ['url_status_changed', 'collection_status_changed', 'notification_created'];
+    const eventTypes = ['url_status_changed', 'collection_status_changed', 'notification_created', 'repo_analysis_progress'];
 
     for (const type of eventTypes) {
       eventSource.addEventListener(type, (e: MessageEvent) => {

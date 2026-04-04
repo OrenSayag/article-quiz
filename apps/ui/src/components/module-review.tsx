@@ -1,12 +1,19 @@
+import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Play } from 'lucide-react';
 import { ModuleCard } from './module-card';
 import type { RepoModule, RepoInfo } from '@/services/repo/repo-types';
 
+interface UrlStatus {
+  id: string;
+  status: string;
+}
+
 interface ModuleReviewProps {
   repo: RepoInfo | null;
   modules: RepoModule[];
+  urls: UrlStatus[];
   isLoading: boolean;
   isGenerating: boolean;
   onRemoveModule: (moduleId: string) => void;
@@ -16,11 +23,25 @@ interface ModuleReviewProps {
 export function ModuleReview({
   repo,
   modules,
+  urls,
   isLoading,
   isGenerating,
   onRemoveModule,
   onGenerate,
 }: ModuleReviewProps) {
+  // Build a map of moduleId -> url status for quiz generation progress
+  const moduleStatusMap = useMemo(() => {
+    const urlStatusById = new Map(urls.map((u) => [u.id, u.status]));
+    const map = new Map<string, string>();
+    for (const mod of modules) {
+      if (mod.collectionUrlId) {
+        const status = urlStatusById.get(mod.collectionUrlId);
+        if (status) map.set(mod.id, status);
+      }
+    }
+    return map;
+  }, [urls, modules]);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -33,6 +54,7 @@ export function ModuleReview({
 
   const ungeneratedModules = modules.filter((m) => !m.collectionUrlId);
   const allGenerated = ungeneratedModules.length === 0 && modules.length > 0;
+  const isAnyGenerating = urls.some((u) => ['processing', 'generating'].includes(u.status));
 
   return (
     <div className="space-y-4">
@@ -64,6 +86,8 @@ export function ModuleReview({
               key={mod.id}
               module={mod}
               onRemove={onRemoveModule}
+              disableDelete={isGenerating || isAnyGenerating}
+              quizStatus={moduleStatusMap.get(mod.id)}
             />
           ))}
         </div>
@@ -90,9 +114,9 @@ export function ModuleReview({
         </Button>
       )}
 
-      {allGenerated && (
+      {allGenerated && isAnyGenerating && (
         <p className="text-sm text-muted-foreground text-center py-2">
-          All modules have been queued for quiz generation.
+          Generating quizzes...
         </p>
       )}
     </div>

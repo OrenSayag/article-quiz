@@ -17,6 +17,8 @@ export interface QuizQuestion {
   sourceUrl?: string;
   // Present for repo module questions
   sourceFiles?: SourceFile[];
+  // Module or article title
+  urlTitle?: string;
 }
 
 export interface Answer {

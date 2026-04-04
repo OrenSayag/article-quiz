@@ -174,7 +174,7 @@ export default function CollectionPage() {
           >
             {t('collection.startQuiz')}
           </Button>
-          {hasUrls && !user.isGuest && (
+          {hasUrls && !user.isGuest && collection.sourceType !== 'repo' && (
             <Button
               variant="outline"
               size="sm"
@@ -192,6 +192,7 @@ export default function CollectionPage() {
         <RepoCollectionContent
           collectionId={collectionId!}
           collection={collection}
+          urls={urls}
           isGuest={user.isGuest}
         />
       ) : (
@@ -244,10 +245,12 @@ export default function CollectionPage() {
 function RepoCollectionContent({
   collectionId,
   collection,
+  urls,
   isGuest,
 }: {
   collectionId: string;
   collection: { analysisStatus: string | null; analysisError: string | null };
+  urls: CollectionUrl[];
   isGuest: boolean;
 }) {
   const analyzeRepo = useAnalyzeRepo();
@@ -304,6 +307,7 @@ function RepoCollectionContent({
         <ModuleReview
           repo={modulesData?.repo ?? null}
           modules={modulesData?.modules ?? []}
+          urls={urls}
           isLoading={isLoading}
           isGenerating={generateQuizzes.isPending}
           onRemoveModule={handleRemoveModule}
