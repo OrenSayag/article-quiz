@@ -1,20 +1,11 @@
 import { eq, and } from 'drizzle-orm';
 import { generateText } from 'ai';
-import { createAnthropic } from '@ai-sdk/anthropic';
 import { db } from '../../../db/index.js';
 import { quizAttempts, deepExplanations } from '../../../db/schema.js';
-import { config } from '../../../config.js';
 import { NotFoundException } from '../../../utils/exceptions.js';
 import { logger } from '../../../utils/logger.js';
+import { getModel } from '../../../services/claude-client.js';
 import type { QuestionSnapshot } from '../dto.js';
-
-function getModel() {
-  if (!config.anthropic.apiKey) {
-    throw new Error('ANTHROPIC_API_KEY is not configured');
-  }
-  const anthropic = createAnthropic({ apiKey: config.anthropic.apiKey });
-  return anthropic('claude-sonnet-4-20250514');
-}
 
 const DEEP_EXPLAIN_SYSTEM_PROMPT = `You are an educational tutor. Given a multiple-choice question, the correct answer, and a quote from the source article, provide a clear and detailed explanation of:
 

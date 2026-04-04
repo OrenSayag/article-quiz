@@ -1,4 +1,4 @@
-import { generateText, Output } from 'ai';
+import { generateText, Output, type LanguageModel } from 'ai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
 import { config } from '../config.js';
@@ -49,12 +49,24 @@ const codeQuizResponseSchema = z.object({
 
 export type GeneratedCodeQuestion = z.infer<typeof codeQuestionSchema>;
 
-function getModel() {
-  if (!config.anthropic.apiKey) {
-    throw new Error('ANTHROPIC_API_KEY is not configured');
+// ─── Provider registry ──────────────────────────────────────────────────────
+
+const PROVIDERS: Record<string, () => (modelId: string) => LanguageModel> = {
+  anthropic: () => {
+    if (!config.anthropic.apiKey) {
+      throw new Error('ANTHROPIC_API_KEY is not configured');
+    }
+    return createAnthropic({ apiKey: config.anthropic.apiKey });
+  },
+};
+
+export function getModel(): LanguageModel {
+  const providerName = config.ai.provider;
+  const factory = PROVIDERS[providerName];
+  if (!factory) {
+    throw new Error(`Unknown AI provider: ${providerName}. Supported: ${Object.keys(PROVIDERS).join(', ')}`);
   }
-  const anthropic = createAnthropic({ apiKey: config.anthropic.apiKey });
-  return anthropic('claude-sonnet-4-20250514');
+  return factory()(config.ai.model);
 }
 
 const DIFFICULTY_INSTRUCTIONS: Record<string, string> = {
