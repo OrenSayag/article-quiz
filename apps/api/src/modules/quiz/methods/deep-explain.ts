@@ -1,5 +1,6 @@
 import { eq, and } from 'drizzle-orm';
-import Anthropic from '@anthropic-ai/sdk';
+import { generateText } from 'ai';
+import { createAnthropic } from '@ai-sdk/anthropic';
 import { db } from '../../../db/index.js';
 import { quizAttempts, deepExplanations } from '../../../db/schema.js';
 import { config } from '../../../config.js';
@@ -7,16 +8,12 @@ import { NotFoundException } from '../../../utils/exceptions.js';
 import { logger } from '../../../utils/logger.js';
 import type { QuestionSnapshot } from '../dto.js';
 
-let client: Anthropic | null = null;
-
-function getClient(): Anthropic {
+function getModel() {
   if (!config.anthropic.apiKey) {
     throw new Error('ANTHROPIC_API_KEY is not configured');
   }
-  if (!client) {
-    client = new Anthropic({ apiKey: config.anthropic.apiKey });
-  }
-  return client;
+  const anthropic = createAnthropic({ apiKey: config.anthropic.apiKey });
+  return anthropic('claude-sonnet-4-20250514');
 }
 
 const DEEP_EXPLAIN_SYSTEM_PROMPT = `You are an educational tutor. Given a multiple-choice question, the correct answer, and a quote from the source article, provide a clear and detailed explanation of:
@@ -60,8 +57,6 @@ export async function deepExplain(
     return { explanation: cached.explanation };
   }
 
-  const anthropic = getClient();
-
   const userMessage = `Question: ${question.text}
 
 Options:
@@ -75,20 +70,18 @@ Brief explanation: ${question.explanation}
 
 Please provide a deeper, more educational explanation.`;
 
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 1024,
+  const { text } = await generateText({
+    model: getModel(),
+    maxOutputTokens: 1024,
     system: DEEP_EXPLAIN_SYSTEM_PROMPT,
     messages: [{ role: 'user', content: userMessage }],
   });
 
-  const textBlock = message.content.find((block) => block.type === 'text');
-  if (!textBlock || textBlock.type !== 'text') {
-    logger.error({ attemptId, questionId }, 'Claude returned no text for deep explanation');
+  const explanation = text.trim();
+  if (!explanation) {
+    logger.error({ attemptId, questionId }, 'AI returned no text for deep explanation');
     throw new Error('Failed to generate deep explanation');
   }
-
-  const explanation = textBlock.text.trim();
 
   await db.insert(deepExplanations).values({
     attemptId,

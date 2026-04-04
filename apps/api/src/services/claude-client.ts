@@ -1,7 +1,7 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { z } from '@hono/zod-openapi';
+import { generateText, Output } from 'ai';
+import { createAnthropic } from '@ai-sdk/anthropic';
+import { z } from 'zod';
 import { config } from '../config.js';
-import { logger } from '../utils/logger.js';
 
 const questionSchema = z.object({
   text: z.string(),
@@ -49,16 +49,12 @@ const codeQuizResponseSchema = z.object({
 
 export type GeneratedCodeQuestion = z.infer<typeof codeQuestionSchema>;
 
-let client: Anthropic | null = null;
-
-function getClient(): Anthropic {
+function getModel() {
   if (!config.anthropic.apiKey) {
     throw new Error('ANTHROPIC_API_KEY is not configured');
   }
-  if (!client) {
-    client = new Anthropic({ apiKey: config.anthropic.apiKey });
-  }
-  return client;
+  const anthropic = createAnthropic({ apiKey: config.anthropic.apiKey });
+  return anthropic('claude-sonnet-4-20250514');
 }
 
 const DIFFICULTY_INSTRUCTIONS: Record<string, string> = {
@@ -117,11 +113,10 @@ export async function generateQuizQuestions(
   questionsPerArticle: number,
   difficulty: string = 'medium',
 ): Promise<GeneratedQuestion[]> {
-  const anthropic = getClient();
-
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 4096,
+  const { output: object } = await generateText({
+    model: getModel(),
+    maxOutputTokens: 4096,
+    output: Output.object({ schema: quizResponseSchema }),
     system: buildSystemPrompt(difficulty),
     messages: [
       {
@@ -131,9 +126,10 @@ export async function generateQuizQuestions(
     ],
   });
 
-  const parsed = parseJsonResponse(message);
-  const result = quizResponseSchema.parse(parsed);
-  return result.questions;
+  if (!object) {
+    throw new Error('Failed to generate quiz questions: no structured output returned');
+  }
+  return object.questions;
 }
 
 // ─── Repo module decomposition ──────────────────────────────────────────────
@@ -165,22 +161,22 @@ export async function decomposeRepoModules(
   treeText: string,
   readme: string,
 ): Promise<DecomposedModule[]> {
-  const anthropic = getClient();
-
   const userContent = readme
     ? `Here is the repository README:\n\n${readme.slice(0, 8000)}\n\nHere is the full file tree:\n\n${treeText}`
     : `Here is the full file tree:\n\n${treeText}`;
 
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 4096,
+  const { output: object } = await generateText({
+    model: getModel(),
+    maxOutputTokens: 4096,
+    output: Output.object({ schema: decompositionSchema }),
     system: DECOMPOSITION_SYSTEM_PROMPT,
     messages: [{ role: 'user', content: userContent }],
   });
 
-  const parsed = parseJsonResponse(message);
-  const result = decompositionSchema.parse(parsed);
-  return result.modules;
+  if (!object) {
+    throw new Error('Failed to decompose repo modules: no structured output returned');
+  }
+  return object.modules;
 }
 
 // ─── Code quiz generation ───────────────────────────────────────────────────
@@ -243,11 +239,10 @@ export async function generateCodeQuizQuestions(
   questionsPerArticle: number,
   difficulty: string = 'medium',
 ): Promise<GeneratedCodeQuestion[]> {
-  const anthropic = getClient();
-
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 4096,
+  const { output: object } = await generateText({
+    model: getModel(),
+    maxOutputTokens: 4096,
+    output: Output.object({ schema: codeQuizResponseSchema }),
     system: buildCodeSystemPrompt(difficulty),
     messages: [
       {
@@ -257,28 +252,8 @@ export async function generateCodeQuizQuestions(
     ],
   });
 
-  const parsed = parseJsonResponse(message);
-  const result = codeQuizResponseSchema.parse(parsed);
-  return result.questions;
-}
-
-// ─── Shared JSON response parser ────────────────────────────────────────────
-
-function parseJsonResponse(message: Anthropic.Message): unknown {
-  const textBlock = message.content.find((block) => block.type === 'text');
-  if (!textBlock || textBlock.type !== 'text') {
-    throw new Error('Claude returned no text response');
+  if (!object) {
+    throw new Error('Failed to generate code quiz questions: no structured output returned');
   }
-
-  const jsonStr = textBlock.text.trim();
-  try {
-    return JSON.parse(jsonStr);
-  } catch {
-    const match = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (match) {
-      return JSON.parse(match[1].trim());
-    }
-    logger.error({ response: jsonStr.slice(0, 500) }, 'Failed to parse Claude response as JSON');
-    throw new Error('Failed to parse response as JSON');
-  }
+  return object.questions;
 }

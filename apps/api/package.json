@@ -13,7 +13,7 @@
     "seed:templates": "tsx src/scripts/seed-templates.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.80.0",
+    "@ai-sdk/anthropic": "^3.0.66",
     "@auth/core": "^0.34.3",
     "@bull-board/api": "^6.20.6",
     "@bull-board/hono": "^6.20.6",
@@ -21,6 +21,7 @@
     "@hono/node-server": "^1.19.9",
     "@hono/swagger-ui": "^0.5.3",
     "@hono/zod-openapi": "^1.2.2",
+    "ai": "^6.0.146",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.71.1",
     "dotenv": "^17.3.1",
