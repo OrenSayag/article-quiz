@@ -44,6 +44,7 @@ const OnboardingPage = lazy(() => import('@/pages/onboarding'));
 const QuizPage = lazy(() => import('@/pages/quiz'));
 const QuizReviewPage = lazy(() => import('@/pages/quiz-review'));
 const QuizLayout = lazy(() => import('@/layouts/quiz-layout'));
+const SharedQuizPage = lazy(() => import('@/pages/shared-quiz'));
 
 import './index.css';
 
@@ -66,6 +67,7 @@ createRoot(document.getElementById('root')!).render(
               <Route index element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/quiz/s/:token" element={<Suspense fallback={<PageFallback />}><SharedQuizPage /></Suspense>} />
 
               {/* All authenticated routes — single auth check */}
               <Route element={<AuthenticatedLayout />}>

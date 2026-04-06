@@ -6,12 +6,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
   Copy,
   ExternalLink,
   HelpCircle,
-  Lightbulb,
-  Loader2,
   Maximize,
   Minimize,
   Trophy,
@@ -19,11 +16,13 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import Markdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { OptionCard } from '@/components/quiz/option-card';
+import { AnswerFeedback } from '@/components/quiz/answer-feedback';
+import { QuestionHeader } from '@/components/quiz/question-header';
 import {
   useStartQuiz,
   useSubmitAnswer,
@@ -33,12 +32,13 @@ import {
   type SubmitAnswerResponse,
   type CurrentAttemptResponse,
 } from '@/services/quiz';
+import { useCreateShare } from '@/services/shared-quiz';
 import { apiClient, ApiError } from '@/services/api/api-client';
 import { useCollections } from '@/services/collections';
 import { useLocalQuizSync, saveOfflineAnswer, clearOfflineAnswers } from '@/hooks/use-local-quiz-sync';
 import { useOnlineStatus } from '@/hooks/use-online-status';
+import { useQuizKeyboard } from '@/hooks/use-quiz-keyboard';
 import { trackEvent } from '@/lib/analytics';
-import { SourceFilesAccordion } from '@/components/source-files-accordion';
 
 export default function QuizPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
@@ -77,6 +77,7 @@ export default function QuizPage() {
     return (
       <QuizComplete
         attempt={attempt}
+        collectionId={collectionId!}
         collectionName={collectionName}
         onReview={() => navigate(`/projects/${projectId}/collections/${collectionId}/quiz/review/${attempt.id}`)}
         onBack={() => navigate(`/projects/${projectId}/collections/${collectionId}`)}
@@ -108,22 +109,12 @@ export default function QuizPage() {
       {/* Main Content */}
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
         {/* Question */}
-        <div className="flex flex-col gap-1.5">
-          <p className="text-lg font-medium text-foreground">{question.text}</p>
-          {question.sourceFiles && question.sourceFiles.length > 0 ? (
-            <SourceFilesAccordion sourceFiles={question.sourceFiles} label={question.urlTitle || 'Source'} />
-          ) : question.sourceUrl ? (
-            <a
-              href={question.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 self-start text-xs text-muted-foreground hover:text-primary"
-            >
-              <ExternalLink className="h-3 w-3" />
-              {new URL(question.sourceUrl).hostname}
-            </a>
-          ) : null}
-        </div>
+        <QuestionHeader
+          text={question.text}
+          sourceUrl={question.sourceUrl}
+          sourceFiles={question.sourceFiles}
+          urlTitle={question.urlTitle}
+        />
 
         {/* Options */}
         <div className="flex flex-col gap-3">
@@ -153,7 +144,9 @@ export default function QuizPage() {
         {/* Answer Feedback */}
         {isAnswered && existingAnswer && (
           <AnswerFeedback
-            result={existingAnswer}
+            correct={existingAnswer.correct}
+            explanation={existingAnswer.explanation}
+            sourceQuote={existingAnswer.sourceQuote}
             isCodeQuiz={!!question.sourceFiles?.length}
             deepExplanation={deepExplanations.get(question.id)}
             isExplaining={handlers.isExplaining}
@@ -256,32 +249,66 @@ function QuizError({ message, onBack }: { message: string | null; onBack: () => 
 
 function QuizComplete({
   attempt,
+  collectionId,
   collectionName,
   onReview,
   onBack,
 }: {
   attempt: QuizAttempt;
+  collectionId: string;
   collectionName: string;
   onReview: () => void;
   onBack: () => void;
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const createShare = useCreateShare();
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+
   const score = attempt.score ?? 0;
   const percentage = attempt.total > 0 ? Math.round((score / attempt.total) * 100) : 0;
 
   const shareText = t('quiz.shareText', { score, total: attempt.total, percentage, name: collectionName || 'a quiz' });
-  const shareUrl = window.location.origin;
+
+  function ensureShareUrl(callback: (url: string) => void) {
+    if (shareUrl) {
+      callback(shareUrl);
+      return;
+    }
+    createShare.mutate(collectionId, {
+      onSuccess: (data) => {
+        setShareUrl(data.shareUrl);
+        callback(data.shareUrl);
+      },
+    });
+  }
 
   function handleCopyLink() {
-    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    ensureShareUrl((url) => {
+      navigator.clipboard.writeText(`${shareText}\n${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   }
 
   function handleShareOnX() {
-    const url = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    ensureShareUrl((url) => {
+      window.open(
+        `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`,
+        '_blank',
+        'noopener,noreferrer',
+      );
+    });
+  }
+
+  function handleShareOnLinkedIn() {
+    ensureShareUrl((url) => {
+      window.open(
+        `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+        '_blank',
+        'noopener,noreferrer',
+      );
+    });
   }
 
   return (
@@ -300,13 +327,17 @@ function QuizComplete({
         <div className="flex flex-col items-center gap-3">
           <p className="text-sm text-muted-foreground">{t('quiz.challengeFriends')}</p>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleCopyLink} className="gap-1.5">
+            <Button variant="outline" size="sm" onClick={handleCopyLink} disabled={createShare.isPending} className="gap-1.5">
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? t('quiz.shareCopied') : t('quiz.shareCopyLink')}
             </Button>
-            <Button variant="outline" size="sm" onClick={handleShareOnX} className="gap-1.5">
+            <Button variant="outline" size="sm" onClick={handleShareOnX} disabled={createShare.isPending} className="gap-1.5">
               <ExternalLink className="h-4 w-4" />
               {t('quiz.shareOnX')}
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleShareOnLinkedIn} disabled={createShare.isPending} className="gap-1.5">
+              <ExternalLink className="h-4 w-4" />
+              LinkedIn
             </Button>
           </div>
         </div>
@@ -372,139 +403,6 @@ function QuizTopBar({
   );
 }
 
-interface OptionCardProps {
-  index: number;
-  text: string;
-  isSelected: boolean;
-  isAnswered: boolean;
-  isCorrect: boolean;
-  wasSelected: boolean;
-  isPendingOffline?: boolean;
-  onClick: () => void;
-}
-
-function OptionCard({ index, text, isSelected, isAnswered, isCorrect, wasSelected, isPendingOffline, onClick }: OptionCardProps) {
-  const labels = ['A', 'B', 'C', 'D'];
-  let borderClass = 'border-border';
-  let bgClass = '';
-  const disabled = isAnswered || !!isPendingOffline;
-
-  if (isAnswered) {
-    if (isCorrect) {
-      borderClass = 'border-green-500';
-      bgClass = 'bg-green-500/10';
-    } else if (wasSelected) {
-      borderClass = 'border-destructive';
-      bgClass = 'bg-destructive/10';
-    }
-  } else if (isPendingOffline) {
-    borderClass = 'border-yellow-500';
-    bgClass = 'bg-yellow-500/10';
-  } else if (isSelected) {
-    borderClass = 'border-primary';
-    bgClass = 'bg-primary/5';
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`flex items-start gap-3 rounded-lg border-2 px-4 py-3 text-left transition-colors ${borderClass} ${bgClass} ${
-        !disabled ? 'cursor-pointer hover:border-primary/50 hover:bg-muted/50' : 'cursor-default'
-      }`}
-    >
-      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-foreground">
-        {labels[index]}
-      </span>
-      <span className="text-sm text-foreground">{text}</span>
-      {isAnswered && isCorrect && <CheckCircle2 className="ml-auto h-5 w-5 shrink-0 text-green-500" />}
-      {isAnswered && wasSelected && !isCorrect && <XCircle className="ml-auto h-5 w-5 shrink-0 text-destructive" />}
-      {isPendingOffline && <WifiOff className="ml-auto h-4 w-4 shrink-0 text-yellow-500" />}
-    </button>
-  );
-}
-
-interface AnswerFeedbackProps {
-  result: SubmitAnswerResponse & { selectedIndex: number };
-  isCodeQuiz?: boolean;
-  deepExplanation?: string;
-  isExplaining: boolean;
-  onExplainMore: () => void;
-}
-
-function AnswerFeedback({ result, isCodeQuiz, deepExplanation, isExplaining, onExplainMore }: AnswerFeedbackProps) {
-  const { t } = useTranslation();
-
-  return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-      <div className="flex items-center gap-2">
-        {result.correct ? (
-          <>
-            <CheckCircle2 className="h-5 w-5 text-green-500" />
-            <span className="font-medium text-green-600">{t('quiz.correct')}</span>
-          </>
-        ) : (
-          <>
-            <XCircle className="h-5 w-5 text-destructive" />
-            <span className="font-medium text-destructive">{t('quiz.incorrect')}</span>
-          </>
-        )}
-      </div>
-
-      <div>
-        <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.explanation')}</h4>
-        <p className="mt-1 text-sm text-foreground">{result.explanation}</p>
-      </div>
-
-      {result.sourceQuote && (
-        <div>
-          <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.sourceQuote')}</h4>
-          {isCodeQuiz ? (
-            <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground">
-              <code>{result.sourceQuote}</code>
-            </pre>
-          ) : (
-            <blockquote className="mt-1 border-l-2 border-muted-foreground/30 pl-3 text-sm italic text-muted-foreground">
-              {result.sourceQuote}
-            </blockquote>
-          )}
-        </div>
-      )}
-
-      {deepExplanation && (
-        <div>
-          <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t('quiz.explainMore')}</h4>
-          <div className="prose prose-sm dark:prose-invert mt-1 max-w-none text-foreground">
-            <Markdown>{deepExplanation}</Markdown>
-          </div>
-        </div>
-      )}
-
-      {!result.correct && !deepExplanation && (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onExplainMore}
-          disabled={isExplaining}
-          className="gap-1.5 self-start"
-        >
-          {isExplaining ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              {t('quiz.explaining')}
-            </>
-          ) : (
-            <>
-              <Lightbulb className="h-3.5 w-3.5" />
-              {t('quiz.explainMore')}
-            </>
-          )}
-        </Button>
-      )}
-    </div>
-  );
-}
 
 function ShortcutsList() {
   const { t } = useTranslation();
@@ -779,83 +677,27 @@ function useQuizPage(_projectId: string, collectionId: string) {
     ? answersMap.has(currentQuestion.id) || pendingOfflineAnswers.has(currentQuestion.id)
     : false;
 
-  // Keyboard shortcuts — use ref so listener is stable but always calls latest state
-  const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
-  keyHandlerRef.current = (e: KeyboardEvent) => {
-    const target = e.target as HTMLElement;
-    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
-      return;
-    }
-
-    // Don't handle shortcuts when a dialog is open or quiz is complete
-    if (showExitDialog || showShortcuts || isComplete) return;
-
-    // Don't handle when modifier keys are held (let browser handle Cmd+1 etc.)
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-    switch (e.code) {
-      case 'Digit1':
-      case 'Digit2':
-      case 'Digit3':
-      case 'Digit4': {
-        if (!currentAnswered) {
-          e.preventDefault();
-          selectOption(Number(e.code.slice(-1)) - 1);
-        }
-        break;
-      }
-      case 'Enter': {
-        e.preventDefault();
-        if (!currentAnswered && selectedIndex !== null) {
-          handleSubmitAnswer();
-        } else if (currentAnswered && currentIndex >= (attempt?.total ?? 0) - 1) {
-          handleCompleteQuiz();
-        } else if (currentAnswered) {
-          goNext();
-        }
-        break;
-      }
-      case 'ArrowRight': {
-        e.preventDefault();
-        goNext();
-        break;
-      }
-      case 'ArrowLeft': {
-        e.preventDefault();
-        goPrev();
-        break;
-      }
-      case 'KeyS': {
-        if (currentQuestion?.sourceUrl) {
-          e.preventDefault();
-          window.open(currentQuestion.sourceUrl, '_blank');
-        }
-        break;
-      }
-      case 'KeyF': {
-        e.preventDefault();
-        toggleFullscreen();
-        break;
-      }
-      case 'Escape': {
-        e.preventDefault();
-        setShowExitDialog(true);
-        break;
-      }
-    }
-
-    // '?' needs shift detection via e.key since e.code would be a different key per layout
-    if (e.key === '?') {
-      e.preventDefault();
-      setShowShortcuts(true);
-    }
-  };
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => keyHandlerRef.current(e);
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, []);
+  useQuizKeyboard(
+    {
+      selectOption,
+      submitAnswer: handleSubmitAnswer,
+      goNext,
+      goPrev,
+      complete: handleCompleteQuiz,
+      openSource: currentQuestion?.sourceUrl
+        ? () => window.open(currentQuestion.sourceUrl, '_blank')
+        : undefined,
+      toggleFullscreen,
+      onEscape: () => setShowExitDialog(true),
+      onHelp: () => setShowShortcuts(true),
+    },
+    {
+      isAnswered: currentAnswered,
+      selectedIndex,
+      isLastQuestion: currentIndex >= (attempt?.total ?? 0) - 1,
+      disabled: showExitDialog || showShortcuts || isComplete,
+    },
+  );
 
   return {
     attempt,

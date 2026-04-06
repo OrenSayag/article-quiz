@@ -231,7 +231,7 @@ export const he: Record<TranslationKey, string> = {
   'quiz.shareCopyLink': 'העתקת קישור',
   'quiz.shareCopied': 'הועתק!',
   'quiz.shareOnX': 'שיתוף ב-X',
-  'quiz.shareText': 'קיבלתי {{score}}/{{total}} ({{percentage}}%) במבחן על-"{{name}}"!',
+  'quiz.shareText': 'קיבלתי {{score}}/{{total}} ({{percentage}}%) במבחן על-"{{name}}"! נסו גם ב-Article Quiz',
   'quiz.challengeFriends': 'אתגרו את החברים',
 
   // Review
@@ -392,4 +392,14 @@ export const he: Record<TranslationKey, string> = {
   // Auth actions
   'auth.logout': 'התנתקות',
   'auth.logoutFailed': 'ההתנתקות נכשלה',
+
+  // Share
+  'share.shareButton': 'שיתוף',
+  'share.title': 'שיתוף חידון',
+  'share.description': 'כל מי שיש לו את הקישור יכול לענות על החידון "{{name}}" בצורה אנונימית.',
+  'share.createLink': 'צור קישור שיתוף',
+  'share.revokeLink': 'בטל קישור',
+  'share.linkCopied': 'הקישור הועתק',
+  'share.questions': 'שאלות',
+  'share.noQuestions': 'צור שאלות לפני שיתוף.',
 } as const;

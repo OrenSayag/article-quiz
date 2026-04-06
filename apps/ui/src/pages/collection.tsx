@@ -2,7 +2,8 @@ import { useParams, useNavigate } from 'react-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X } from 'lucide-react';
+import { Link2, FileQuestion, RefreshCw, BookOpen, Target, FolderOpen, Check, Circle, X, Share2 } from 'lucide-react';
+import { ShareQuizDialog } from '@/components/share-quiz-dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +54,7 @@ export default function CollectionPage() {
     answeredCount: number;
     totalCount: number;
   }>({ open: false, answeredCount: 0, totalCount: 0 });
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
   const handleStartQuiz = useCallback(() => {
     if (!collectionId || isChecking) return;
@@ -174,6 +176,18 @@ export default function CollectionPage() {
           >
             {t('collection.startQuiz')}
           </Button>
+          {hasUrls && !user.isGuest && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShareDialogOpen(true)}
+              disabled={!canStartQuiz}
+              className="gap-1.5"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              {t('share.shareButton')}
+            </Button>
+          )}
           {hasUrls && !user.isGuest && collection.sourceType !== 'repo' && (
             <Button
               variant="outline"
@@ -237,6 +251,14 @@ export default function CollectionPage() {
           });
         }}
         onCancel={() => setResumeDialog((d) => ({ ...d, open: false }))}
+      />
+
+      <ShareQuizDialog
+        open={shareDialogOpen}
+        onOpenChange={setShareDialogOpen}
+        collectionId={collectionId!}
+        collectionName={collection.name}
+        canShare={canStartQuiz}
       />
     </div>
   );

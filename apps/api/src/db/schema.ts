@@ -338,6 +338,44 @@ export const deepExplanationsRelations = relations(deepExplanations, ({ one }) =
   }),
 }));
 
+// ─── Shared Quizzes ─────────────────────────────────────────────────────────
+
+export const sharedQuizzes = pgTable(
+  'shared_quizzes',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    collectionId: text('collection_id')
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    sharedBy: text('shared_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    shareToken: text('share_token').notNull().unique(),
+    title: text('title').notNull(),
+    questionsSnapshot: jsonb('questions_snapshot').notNull(),
+    difficulty: text('difficulty').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+  },
+  (table) => [
+    index('shared_quizzes_collection_id_idx').on(table.collectionId),
+  ],
+);
+
+export const sharedQuizzesRelations = relations(sharedQuizzes, ({ one }) => ({
+  collection: one(collections, {
+    fields: [sharedQuizzes.collectionId],
+    references: [collections.id],
+  }),
+  user: one(users, {
+    fields: [sharedQuizzes.sharedBy],
+    references: [users.id],
+  }),
+}));
+
 // ─── Feedback ───────────────────────────────────────────────────────────────
 
 export const feedback = pgTable(

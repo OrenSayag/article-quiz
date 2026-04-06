@@ -231,7 +231,7 @@ export const en = {
   'quiz.shareCopyLink': 'Copy Link',
   'quiz.shareCopied': 'Copied!',
   'quiz.shareOnX': 'Share on X',
-  'quiz.shareText': 'I scored {{score}}/{{total}} ({{percentage}}%) on "{{name}}" test!',
+  'quiz.shareText': 'I scored {{score}}/{{total}} ({{percentage}}%) on "{{name}}" test! Try it too on Article Quiz',
   'quiz.challengeFriends': 'Challenge your friends',
 
   // Review
@@ -392,6 +392,16 @@ export const en = {
   // Auth actions
   'auth.logout': 'Log out',
   'auth.logoutFailed': 'Logout failed',
+
+  // Share
+  'share.shareButton': 'Share',
+  'share.title': 'Share Quiz',
+  'share.description': 'Anyone with the link can take the "{{name}}" quiz anonymously.',
+  'share.createLink': 'Create Share Link',
+  'share.revokeLink': 'Revoke Link',
+  'share.linkCopied': 'Link copied to clipboard',
+  'share.questions': 'questions',
+  'share.noQuestions': 'Generate questions first before sharing.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

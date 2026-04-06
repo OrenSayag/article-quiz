@@ -21,6 +21,7 @@ import { notificationsModule } from './modules/notifications/index.js';
 import { onboardingModule } from './modules/onboarding/index.js';
 import { feedbackModule } from './modules/feedback/index.js';
 import { repoModule } from './modules/repo/index.js';
+import { sharedModule, sharedPublicModule } from './modules/shared/index.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { requireRegistered } from './middleware/require-registered.js';
 import { logger } from './utils/logger.js';
@@ -56,6 +57,7 @@ app.use('*', initAuth);
 app.route('/health', health);
 app.route('/auth', auth);
 app.route('/guest', guest);
+app.route('/', sharedPublicModule);
 app.use('/templates', requireAuth());
 app.use('/templates/*', requireAuth());
 app.route('/', templatesModule);
@@ -85,6 +87,8 @@ app.route('/', onboardingModule);
 app.use('/feedback/*', requireAuth());
 app.use('/feedback', requireAuth());
 app.route('/', feedbackModule);
+// Share management routes (auth-protected)
+app.route('/', sharedModule);
 // Repo analysis routes (mounted under /collections/:collectionId/repo/*)
 app.route('/collections', repoModule);
 
