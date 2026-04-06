@@ -24,12 +24,13 @@ interface UrlListProps {
   onRetry?: (urlId: string) => void;
   onRemove?: (urlId: string) => void;
   onReorder?: (orderedIds: string[]) => void;
+  onPlay?: (urlId: string) => void;
 }
 
 const ROW_HEIGHT = 72;
 const VIRTUAL_THRESHOLD = 30;
 
-export function UrlList({ urls, onRetry, onRemove, onReorder }: UrlListProps) {
+export function UrlList({ urls, onRetry, onRemove, onReorder, onPlay }: UrlListProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const isSearching = search.trim().length > 0;
@@ -99,7 +100,7 @@ export function UrlList({ urls, onRetry, onRemove, onReorder }: UrlListProps) {
       )}
 
       {filtered.length >= VIRTUAL_THRESHOLD ? (
-        <VirtualUrlList urls={filtered} onRetry={onRetry} onRemove={onRemove} />
+        <VirtualUrlList urls={filtered} onRetry={onRetry} onRemove={onRemove} onPlay={onPlay} />
       ) : (
         <DndContext
           sensors={sensors}
@@ -117,6 +118,7 @@ export function UrlList({ urls, onRetry, onRemove, onReorder }: UrlListProps) {
                   url={url}
                   onRetry={onRetry}
                   onRemove={onRemove}
+                  onPlay={onPlay}
                 />
               ))}
             </div>
@@ -131,6 +133,7 @@ function VirtualUrlList({
   urls,
   onRetry,
   onRemove,
+  onPlay,
 }: Omit<UrlListProps, 'onReorder'>) {
   const parentRef = useRef<HTMLDivElement>(null);
 
@@ -163,6 +166,7 @@ function VirtualUrlList({
               url={urls[virtualRow.index]}
               onRetry={onRetry}
               onRemove={onRemove}
+              onPlay={onPlay}
             />
           </div>
         ))}

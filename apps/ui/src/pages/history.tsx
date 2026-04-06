@@ -107,6 +107,11 @@ function CollectionGroup({ group }: { group: HistoryGroup }) {
                 <span className="text-sm font-medium text-foreground">
                   {t('history.score', { score: attempt.score, total: attempt.total })}
                 </span>
+                {attempt.collectionUrlTitle && (
+                  <p className="text-xs text-muted-foreground truncate">
+                    {attempt.collectionUrlTitle}
+                  </p>
+                )}
                 <p className="text-xs text-muted-foreground">
                   {formatDate(attempt.completedAt)}
                 </p>

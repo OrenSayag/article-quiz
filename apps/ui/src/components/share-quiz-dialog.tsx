@@ -35,7 +35,7 @@ export function ShareQuizDialog({
   const revokeShare = useRevokeShare();
 
   const handleCreateLink = useCallback(() => {
-    createShare.mutate(collectionId, {
+    createShare.mutate({ collectionId }, {
       onSuccess: (data) => {
         navigator.clipboard.writeText(data.shareUrl);
         toast.success(t('share.linkCopied'));

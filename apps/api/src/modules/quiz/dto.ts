@@ -10,6 +10,14 @@ export const collectionIdParamSchema = z.object({
   collectionId: z.string().openapi({ example: '550e8400-e29b-41d4-a716-446655440000' }),
 });
 
+export const startQuizRequestSchema = z.object({
+  collectionUrlId: z.string().optional().openapi({ example: '550e8400-e29b-41d4-a716-446655440000' }),
+});
+
+export const currentAttemptQuerySchema = z.object({
+  collectionUrlId: z.string().optional().openapi({ example: '550e8400-e29b-41d4-a716-446655440000' }),
+});
+
 const sourceFileSchema = z.object({
   path: z.string(),
   githubUrl: z.string(),

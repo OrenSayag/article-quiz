@@ -259,6 +259,7 @@ export const quizAttempts = pgTable(
       .$defaultFn(() => crypto.randomUUID()),
     userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     collectionId: text('collection_id').notNull().references(() => collections.id, { onDelete: 'cascade' }),
+    collectionUrlId: text('collection_url_id').references(() => collectionUrls.id, { onDelete: 'set null' }),
     questionsSnapshot: jsonb('questions_snapshot').notNull(),
     answers: jsonb('answers').notNull().default([]),
     score: integer('score'),
@@ -270,6 +271,7 @@ export const quizAttempts = pgTable(
   (table) => [
     index('quiz_attempts_user_id_idx').on(table.userId),
     index('quiz_attempts_collection_id_idx').on(table.collectionId),
+    index('quiz_attempts_collection_url_id_idx').on(table.collectionUrlId),
   ],
 );
 
@@ -281,6 +283,10 @@ export const quizAttemptsRelations = relations(quizAttempts, ({ one, many }) => 
   collection: one(collections, {
     fields: [quizAttempts.collectionId],
     references: [collections.id],
+  }),
+  collectionUrl: one(collectionUrls, {
+    fields: [quizAttempts.collectionUrlId],
+    references: [collectionUrls.id],
   }),
   deepExplanations: many(deepExplanations),
 }));
