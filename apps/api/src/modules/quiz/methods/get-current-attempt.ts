@@ -1,23 +1,16 @@
-import { eq, and, desc, isNull } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import { quizAttempts } from '../../../db/schema.js';
 import { NotFoundException } from '../../../utils/exceptions.js';
 import type { QuestionSnapshot, Answer } from '../dto.js';
 
-export async function getCurrentAttempt(userId: string, collectionId: string, collectionUrlId?: string) {
-  const conditions = [
-    eq(quizAttempts.userId, userId),
-    eq(quizAttempts.collectionId, collectionId),
-    eq(quizAttempts.status, 'in_progress'),
-  ];
-  if (collectionUrlId) {
-    conditions.push(eq(quizAttempts.collectionUrlId, collectionUrlId));
-  } else {
-    conditions.push(isNull(quizAttempts.collectionUrlId));
-  }
-
+export async function getCurrentAttempt(userId: string, collectionId: string) {
   const attempt = await db.query.quizAttempts.findFirst({
-    where: and(...conditions),
+    where: and(
+      eq(quizAttempts.userId, userId),
+      eq(quizAttempts.collectionId, collectionId),
+      eq(quizAttempts.status, 'in_progress'),
+    ),
     orderBy: [desc(quizAttempts.startedAt)],
   });
 

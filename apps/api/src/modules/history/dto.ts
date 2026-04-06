@@ -15,7 +15,6 @@ const attemptSummarySchema = z.object({
   total: z.number(),
   percentage: z.number(),
   completedAt: z.string(),
-  collectionUrlTitle: z.string().nullable(),
 });
 
 export const historyGroupSchema = z.object({

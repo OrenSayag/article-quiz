@@ -24,8 +24,7 @@ sharedModule.openapi(createShareRoute, async (ctx) => {
   try {
     const { userId } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
-    const body = ctx.req.valid('json');
-    const result = await createShare(userId, collectionId, config.server.frontendUrl, body?.collectionUrlId);
+    const result = await createShare(userId, collectionId, config.server.frontendUrl);
     return ctx.json(result, 200);
   } catch (error) {
     if (error instanceof NotFoundException) {

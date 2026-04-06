@@ -34,8 +34,7 @@ quizModule.openapi(getCurrentAttemptRoute, async (ctx) => {
   try {
     const { userId } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
-    const { collectionUrlId } = ctx.req.valid('query');
-    const { attempt, answeredQuestions } = await getCurrentAttempt(userId, collectionId, collectionUrlId);
+    const { attempt, answeredQuestions } = await getCurrentAttempt(userId, collectionId);
     return ctx.json(
       {
         id: attempt.id,
@@ -63,8 +62,7 @@ quizModule.openapi(startQuizRoute, async (ctx) => {
   try {
     const { userId } = ctx.get('auth');
     const { collectionId } = ctx.req.valid('param');
-    const body = ctx.req.valid('json');
-    const { attempt } = await startQuiz(userId, collectionId, body?.collectionUrlId);
+    const { attempt } = await startQuiz(userId, collectionId);
     return ctx.json(
       {
         id: attempt.id,

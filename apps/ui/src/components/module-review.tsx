@@ -18,7 +18,6 @@ interface ModuleReviewProps {
   isGenerating: boolean;
   onRemoveModule: (moduleId: string) => void;
   onGenerate: () => void;
-  onPlay?: (collectionUrlId: string) => void;
 }
 
 export function ModuleReview({
@@ -29,7 +28,6 @@ export function ModuleReview({
   isGenerating,
   onRemoveModule,
   onGenerate,
-  onPlay,
 }: ModuleReviewProps) {
   // Build a map of moduleId -> url status for quiz generation progress
   const moduleStatusMap = useMemo(() => {
@@ -88,7 +86,6 @@ export function ModuleReview({
               key={mod.id}
               module={mod}
               onRemove={onRemoveModule}
-              onPlay={onPlay}
               disableDelete={isGenerating || isAnyGenerating}
               quizStatus={moduleStatusMap.get(mod.id)}
             />

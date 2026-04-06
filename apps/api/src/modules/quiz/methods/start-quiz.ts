@@ -1,25 +1,20 @@
-import { eq, and, isNull } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
 import { collections, quizAttempts } from '../../../db/schema.js';
 import { NotFoundException } from '../../../utils/exceptions.js';
 import { fetchCollectionQuestions } from '../../../services/collection-questions.js';
 
-export async function startQuiz(userId: string, collectionId: string, collectionUrlId?: string) {
-  const abandonConditions = [
-    eq(quizAttempts.userId, userId),
-    eq(quizAttempts.collectionId, collectionId),
-    eq(quizAttempts.status, 'in_progress'),
-  ];
-  if (collectionUrlId) {
-    abandonConditions.push(eq(quizAttempts.collectionUrlId, collectionUrlId));
-  } else {
-    abandonConditions.push(isNull(quizAttempts.collectionUrlId));
-  }
-
+export async function startQuiz(userId: string, collectionId: string) {
   await db
     .update(quizAttempts)
     .set({ status: 'abandoned', completedAt: new Date() })
-    .where(and(...abandonConditions));
+    .where(
+      and(
+        eq(quizAttempts.userId, userId),
+        eq(quizAttempts.collectionId, collectionId),
+        eq(quizAttempts.status, 'in_progress'),
+      ),
+    );
 
   const collection = await db.query.collections.findFirst({
     where: eq(collections.id, collectionId),
@@ -33,7 +28,6 @@ export async function startQuiz(userId: string, collectionId: string, collection
   const { questions, urls } = await fetchCollectionQuestions(
     collectionId,
     collection.questionsPerArticle,
-    collectionUrlId,
   );
 
   const articles: Record<string, { title: string | null; markdown: string | null }> = {};
@@ -46,7 +40,6 @@ export async function startQuiz(userId: string, collectionId: string, collection
     .values({
       userId,
       collectionId,
-      collectionUrlId: collectionUrlId ?? null,
       questionsSnapshot: questions,
       answers: [],
       total: questions.length,

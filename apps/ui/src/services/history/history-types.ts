@@ -7,7 +7,6 @@ export interface AttemptSummary {
   total: number;
   percentage: number;
   completedAt: string;
-  collectionUrlTitle: string | null;
 }
 
 export interface HistoryGroup {

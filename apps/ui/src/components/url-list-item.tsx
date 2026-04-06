@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Loader2, CheckCircle2, XCircle, Trash2, RotateCw, GripVertical, Play } from 'lucide-react';
+import { Loader2, CheckCircle2, XCircle, Trash2, RotateCw, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { CollectionUrl } from '@/services/collection-urls';
@@ -11,14 +11,12 @@ interface UrlListItemProps {
   url: CollectionUrl;
   onRetry?: (urlId: string) => void;
   onRemove?: (urlId: string) => void;
-  onPlay?: (urlId: string) => void;
 }
 
 export const UrlListItem = memo(function UrlListItem({
   url,
   onRetry,
   onRemove,
-  onPlay,
 }: UrlListItemProps) {
   const { t } = useTranslation();
   const isProcessing = ['processing', 'fetching', 'generating'].includes(url.status);
@@ -67,16 +65,6 @@ export const UrlListItem = memo(function UrlListItem({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
-        {url.status === 'generated' && url.questionCount > 0 && onPlay && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-muted-foreground hover:text-primary"
-            onClick={() => onPlay(url.id)}
-          >
-            <Play className="h-3.5 w-3.5" />
-          </Button>
-        )}
         {url.status === 'error' && onRetry && (
           <Button
             variant="ghost"

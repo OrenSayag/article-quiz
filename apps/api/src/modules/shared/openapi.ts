@@ -2,7 +2,6 @@ import { createRoute } from '@hono/zod-openapi';
 import {
   collectionIdParamSchema,
   shareTokenParamSchema,
-  createShareRequestSchema,
   createShareResponseSchema,
   getShareInfoResponseSchema,
   sharedQuizResponseSchema,
@@ -12,13 +11,7 @@ import {
 export const createShareRoute = createRoute({
   method: 'post',
   path: '/collections/{collectionId}/share',
-  request: {
-    params: collectionIdParamSchema,
-    body: {
-      content: { 'application/json': { schema: createShareRequestSchema } },
-      required: false,
-    },
-  },
+  request: { params: collectionIdParamSchema },
   responses: {
     200: {
       content: { 'application/json': { schema: createShareResponseSchema } },
