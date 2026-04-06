@@ -28,7 +28,7 @@ export const useCreateShare = () => {
     mutationFn: (data: { collectionId: string; collectionUrlId?: string }) =>
       apiClient.post<CreateShareResponse>(
         `/collections/${data.collectionId}/share`,
-        data.collectionUrlId ? { collectionUrlId: data.collectionUrlId } : undefined,
+        data.collectionUrlId ? { collectionUrlId: data.collectionUrlId } : {},
       ),
     onSuccess: (_data, { collectionId }) => {
       queryClient.invalidateQueries({ queryKey: ['share-info', collectionId] });

@@ -47,7 +47,7 @@ export const useStartQuiz = () => {
     mutationFn: (data: { collectionId: string; collectionUrlId?: string }) =>
       apiClient.post<QuizAttempt>(
         `/collections/${data.collectionId}/quiz/start`,
-        data.collectionUrlId ? { collectionUrlId: data.collectionUrlId } : undefined,
+        data.collectionUrlId ? { collectionUrlId: data.collectionUrlId } : {},
       ),
   });
 };
