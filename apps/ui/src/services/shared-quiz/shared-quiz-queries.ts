@@ -25,9 +25,12 @@ export const useGetShareInfo = (collectionId: string, enabled: boolean) => {
 export const useCreateShare = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (collectionId: string) =>
-      apiClient.post<CreateShareResponse>(`/collections/${collectionId}/share`),
-    onSuccess: (_data, collectionId) => {
+    mutationFn: (data: { collectionId: string; collectionUrlId?: string }) =>
+      apiClient.post<CreateShareResponse>(
+        `/collections/${data.collectionId}/share`,
+        data.collectionUrlId ? { collectionUrlId: data.collectionUrlId } : undefined,
+      ),
+    onSuccess: (_data, { collectionId }) => {
       queryClient.invalidateQueries({ queryKey: ['share-info', collectionId] });
     },
   });

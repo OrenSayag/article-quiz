@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { ChevronDown, ExternalLink, FileCode2, Loader2, Trash2, GripVertical } from 'lucide-react';
+import { ChevronDown, ExternalLink, FileCode2, Loader2, Trash2, GripVertical, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -18,6 +18,7 @@ import type { RepoModule } from '@/services/repo/repo-types';
 interface ModuleCardProps {
   module: RepoModule;
   onRemove: (moduleId: string) => void;
+  onPlay?: (collectionUrlId: string) => void;
   disableDelete?: boolean;
   quizStatus?: string;
   dragHandleProps?: Record<string, unknown>;
@@ -26,6 +27,7 @@ interface ModuleCardProps {
 export const ModuleCard = memo(function ModuleCard({
   module,
   onRemove,
+  onPlay,
   disableDelete,
   quizStatus,
   dragHandleProps,
@@ -79,6 +81,16 @@ export const ModuleCard = memo(function ModuleCard({
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              {quizStatus === 'generated' && onPlay && module.collectionUrlId && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-primary"
+                  onClick={() => onPlay(module.collectionUrlId!)}
+                >
+                  <Play className="h-3.5 w-3.5" />
+                </Button>
+              )}
               <CollapsibleTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-7 w-7">
                   <ChevronDown className="h-3.5 w-3.5" />

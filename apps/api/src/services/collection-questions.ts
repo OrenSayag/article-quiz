@@ -42,12 +42,17 @@ function shuffleOptions(questions: CollectionQuestion[]): CollectionQuestion[] {
   });
 }
 
-export async function fetchCollectionQuestions(collectionId: string, questionsPerArticle: number) {
+export async function fetchCollectionQuestions(collectionId: string, questionsPerArticle: number, collectionUrlId?: string) {
+  const conditions = [
+    eq(collectionUrls.collectionId, collectionId),
+    eq(collectionUrls.status, 'generated'),
+  ];
+  if (collectionUrlId) {
+    conditions.push(eq(collectionUrls.id, collectionUrlId));
+  }
+
   const urls = await db.query.collectionUrls.findMany({
-    where: and(
-      eq(collectionUrls.collectionId, collectionId),
-      eq(collectionUrls.status, 'generated'),
-    ),
+    where: and(...conditions),
     orderBy: collectionUrls.sortOrder,
   });
 

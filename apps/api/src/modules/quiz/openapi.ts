@@ -2,6 +2,8 @@ import { createRoute } from '@hono/zod-openapi';
 import {
   collectionIdParamSchema,
   attemptIdParamSchema,
+  startQuizRequestSchema,
+  currentAttemptQuerySchema,
   startQuizResponseSchema,
   submitAnswerRequestSchema,
   submitAnswerResponseSchema,
@@ -18,7 +20,7 @@ import {
 export const getCurrentAttemptRoute = createRoute({
   method: 'get',
   path: '/collections/{collectionId}/quiz/current',
-  request: { params: collectionIdParamSchema },
+  request: { params: collectionIdParamSchema, query: currentAttemptQuerySchema },
   responses: {
     200: {
       content: { 'application/json': { schema: getCurrentAttemptResponseSchema } },
@@ -41,7 +43,13 @@ export const getCurrentAttemptRoute = createRoute({
 export const startQuizRoute = createRoute({
   method: 'post',
   path: '/collections/{collectionId}/quiz/start',
-  request: { params: collectionIdParamSchema },
+  request: {
+    params: collectionIdParamSchema,
+    body: {
+      content: { 'application/json': { schema: startQuizRequestSchema } },
+      required: false,
+    },
+  },
   responses: {
     201: {
       content: { 'application/json': { schema: startQuizResponseSchema } },

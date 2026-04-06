@@ -11,6 +11,7 @@ interface AttemptSummary {
   total: number;
   percentage: number;
   completedAt: string;
+  collectionUrlTitle: string | null;
 }
 
 interface HistoryGroup {
@@ -32,7 +33,7 @@ export async function listHistory(userId: string, collectionId?: string) {
 
   const attempts = await db.query.quizAttempts.findMany({
     where: and(...conditions),
-    with: { collection: true },
+    with: { collection: true, collectionUrl: true },
     orderBy: desc(quizAttempts.completedAt),
   });
 
@@ -50,6 +51,7 @@ export async function listHistory(userId: string, collectionId?: string) {
       total: attempt.total,
       percentage: Math.round((attempt.score / attempt.total) * 100),
       completedAt: attempt.completedAt.toISOString(),
+      collectionUrlTitle: attempt.collectionUrl?.title ?? null,
     };
 
     const group = groupMap.get(attempt.collectionId);

@@ -56,15 +56,24 @@ export default function CollectionPage() {
   }>({ open: false, answeredCount: 0, totalCount: 0 });
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
-  const handleStartQuiz = useCallback(() => {
+  const [playingUrlId, setPlayingUrlId] = useState<string | null>(null);
+
+  const quizPath = useCallback((collectionUrlId?: string) => {
+    const base = `/projects/${projectId}/collections/${collectionId}/quiz`;
+    return collectionUrlId ? `${base}?urlId=${collectionUrlId}` : base;
+  }, [projectId, collectionId]);
+
+  const handleStartQuiz = useCallback((collectionUrlId?: string) => {
     if (!collectionId || isChecking) return;
     setIsChecking(true);
+    if (collectionUrlId) setPlayingUrlId(collectionUrlId);
+
+    const queryParam = collectionUrlId ? `?collectionUrlId=${collectionUrlId}` : '';
     apiClient
-      .get<CurrentAttemptResponse>(`/collections/${collectionId}/quiz/current`)
+      .get<CurrentAttemptResponse>(`/collections/${collectionId}/quiz/current${queryParam}`)
       .then((data) => {
         if (data.answeredQuestions.length === 0) {
-          // No answers yet — just resume silently, no dialog needed
-          navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+          navigate(quizPath(collectionUrlId));
           return;
         }
         setResumeDialog({
@@ -75,11 +84,11 @@ export default function CollectionPage() {
       })
       .catch((err) => {
         if (err instanceof ApiError && err.status === 404) {
-          navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+          navigate(quizPath(collectionUrlId));
         }
       })
       .finally(() => setIsChecking(false));
-  }, [collectionId, projectId, isChecking, navigate]);
+  }, [collectionId, isChecking, navigate, quizPath]);
 
   if (!collectionId) {
     return <ProjectOverview />;
@@ -172,7 +181,7 @@ export default function CollectionPage() {
         <div className="flex items-center gap-2">
           <Button
             disabled={!canStartQuiz || isChecking}
-            onClick={handleStartQuiz}
+            onClick={() => handleStartQuiz()}
           >
             {t('collection.startQuiz')}
           </Button>
@@ -208,6 +217,7 @@ export default function CollectionPage() {
           collection={collection}
           urls={urls}
           isGuest={user.isGuest}
+          onPlay={(urlId) => handleStartQuiz(urlId)}
         />
       ) : (
         <>
@@ -228,6 +238,7 @@ export default function CollectionPage() {
               onRetry={user.isGuest ? undefined : handlers.handleRetry}
               onRemove={user.isGuest ? undefined : handlers.handleRemove}
               onReorder={user.isGuest ? undefined : handlers.handleReorder}
+              onPlay={(urlId) => handleStartQuiz(urlId)}
             />
           </div>
         </>
@@ -239,18 +250,25 @@ export default function CollectionPage() {
         totalCount={resumeDialog.totalCount}
         onContinue={() => {
           setResumeDialog((d) => ({ ...d, open: false }));
-          navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+          navigate(quizPath(playingUrlId ?? undefined));
+          setPlayingUrlId(null);
         }}
         onStartOver={() => {
           setResumeDialog((d) => ({ ...d, open: false }));
-          // Start fresh — abandons old attempt server-side, then navigate
-          startQuizMutation.mutate(collectionId!, {
-            onSuccess: () => {
-              navigate(`/projects/${projectId}/collections/${collectionId}/quiz`);
+          startQuizMutation.mutate(
+            { collectionId: collectionId!, collectionUrlId: playingUrlId ?? undefined },
+            {
+              onSuccess: () => {
+                navigate(quizPath(playingUrlId ?? undefined));
+                setPlayingUrlId(null);
+              },
             },
-          });
+          );
         }}
-        onCancel={() => setResumeDialog((d) => ({ ...d, open: false }))}
+        onCancel={() => {
+          setResumeDialog((d) => ({ ...d, open: false }));
+          setPlayingUrlId(null);
+        }}
       />
 
       <ShareQuizDialog
@@ -269,11 +287,13 @@ function RepoCollectionContent({
   collection,
   urls,
   isGuest,
+  onPlay,
 }: {
   collectionId: string;
   collection: { analysisStatus: string | null; analysisError: string | null };
   urls: CollectionUrl[];
   isGuest: boolean;
+  onPlay?: (collectionUrlId: string) => void;
 }) {
   const analyzeRepo = useAnalyzeRepo();
   const { data: modulesData, isLoading } = useModules(collectionId);
@@ -334,6 +354,7 @@ function RepoCollectionContent({
           isGenerating={generateQuizzes.isPending}
           onRemoveModule={handleRemoveModule}
           onGenerate={handleGenerate}
+          onPlay={onPlay}
         />
       )}
     </div>

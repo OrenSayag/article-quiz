@@ -44,9 +44,10 @@ export const useGetCurrentAttempt = (collectionId: string, enabled: boolean) => 
 
 export const useStartQuiz = () => {
   return useMutation({
-    mutationFn: (collectionId: string) =>
+    mutationFn: (data: { collectionId: string; collectionUrlId?: string }) =>
       apiClient.post<QuizAttempt>(
-        `/collections/${collectionId}/quiz/start`,
+        `/collections/${data.collectionId}/quiz/start`,
+        data.collectionUrlId ? { collectionUrlId: data.collectionUrlId } : undefined,
       ),
   });
 };

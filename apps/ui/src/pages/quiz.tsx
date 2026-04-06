@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router';
+import { useParams, useNavigate, useSearchParams } from 'react-router';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -42,6 +42,8 @@ import { trackEvent } from '@/lib/analytics';
 
 export default function QuizPage() {
   const { projectId, collectionId } = useParams<{ projectId: string; collectionId: string }>();
+  const [searchParams] = useSearchParams();
+  const collectionUrlId = searchParams.get('urlId') ?? undefined;
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -63,7 +65,7 @@ export default function QuizPage() {
     isLoading,
     error,
     handlers,
-  } = useQuizPage(projectId!, collectionId!);
+  } = useQuizPage(projectId!, collectionId!, collectionUrlId);
 
   if (isLoading) {
     return <QuizLoading />;
@@ -78,6 +80,7 @@ export default function QuizPage() {
       <QuizComplete
         attempt={attempt}
         collectionId={collectionId!}
+        collectionUrlId={collectionUrlId}
         collectionName={collectionName}
         onReview={() => navigate(`/projects/${projectId}/collections/${collectionId}/quiz/review/${attempt.id}`)}
         onBack={() => navigate(`/projects/${projectId}/collections/${collectionId}`)}
@@ -250,12 +253,14 @@ function QuizError({ message, onBack }: { message: string | null; onBack: () => 
 function QuizComplete({
   attempt,
   collectionId,
+  collectionUrlId,
   collectionName,
   onReview,
   onBack,
 }: {
   attempt: QuizAttempt;
   collectionId: string;
+  collectionUrlId?: string;
   collectionName: string;
   onReview: () => void;
   onBack: () => void;
@@ -275,7 +280,7 @@ function QuizComplete({
       callback(shareUrl);
       return;
     }
-    createShare.mutate(collectionId, {
+    createShare.mutate({ collectionId, collectionUrlId }, {
       onSuccess: (data) => {
         setShareUrl(data.shareUrl);
         callback(data.shareUrl);
@@ -432,7 +437,7 @@ function ShortcutsList() {
 
 // ─── Hook ───────────────────────────────────────────────────────────────────
 
-function useQuizPage(_projectId: string, collectionId: string) {
+function useQuizPage(_projectId: string, collectionId: string, collectionUrlId?: string) {
   const { t } = useTranslation();
   const isOnline = useOnlineStatus();
 
@@ -508,7 +513,7 @@ function useQuizPage(_projectId: string, collectionId: string) {
   }, []);
 
   const startFreshQuiz = useCallback(() => {
-    startQuiz.mutate(collectionId, {
+    startQuiz.mutate({ collectionId: collectionId!, collectionUrlId }, {
       onSuccess: (data) => {
         if (data.total === 0) {
           setError(t('quiz.noQuestions'));
@@ -524,13 +529,14 @@ function useQuizPage(_projectId: string, collectionId: string) {
         setIsInitializing(false);
       },
     });
-  }, [collectionId, startQuiz, t]);
+  }, [collectionId, collectionUrlId, startQuiz, t]);
 
   // On mount: always check for existing in-progress attempt, fall back to fresh start
   useEffect(() => {
+    const urlIdParam = collectionUrlId ? `?collectionUrlId=${collectionUrlId}` : '';
     apiClient
       .get<CurrentAttemptResponse>(
-        `/collections/${collectionId}/quiz/current`,
+        `/collections/${collectionId}/quiz/current${urlIdParam}`,
       )
       .then((data) => {
         populateFromCurrentAttempt(data);
