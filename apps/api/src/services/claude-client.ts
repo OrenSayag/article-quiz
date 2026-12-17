@@ -5,8 +5,8 @@ import { config } from '../config.js';
 
 const questionSchema = z.object({
   text: z.string(),
-  options: z.array(z.string()).length(4),
-  correctIndex: z.number().int().min(0).max(3),
+  options: z.array(z.string()),
+  correctIndex: z.number(),
   explanation: z.string(),
   sourceQuote: z.string(),
 });
@@ -35,8 +35,8 @@ export type DecomposedModule = z.infer<typeof moduleSchema>;
 
 const codeQuestionSchema = z.object({
   text: z.string(),
-  options: z.array(z.string()).length(4),
-  correctIndex: z.number().int().min(0).max(3),
+  options: z.array(z.string()),
+  correctIndex: z.number(),
   explanation: z.string(),
   sourceQuote: z.string(),
   sourceFile: z.string().optional(),
@@ -48,6 +48,21 @@ const codeQuizResponseSchema = z.object({
 });
 
 export type GeneratedCodeQuestion = z.infer<typeof codeQuestionSchema>;
+
+const ANSWER_OPTION_COUNT = 4;
+
+const NATIVE_STRUCTURED_OUTPUT = {
+  anthropic: { structuredOutputMode: 'outputFormat' as const },
+};
+
+function hasValidAnswerShape(question: { options: string[]; correctIndex: number }): boolean {
+  return (
+    question.options.length === ANSWER_OPTION_COUNT &&
+    Number.isInteger(question.correctIndex) &&
+    question.correctIndex >= 0 &&
+    question.correctIndex < ANSWER_OPTION_COUNT
+  );
+}
 
 // ─── Provider registry ──────────────────────────────────────────────────────
 
@@ -129,6 +144,7 @@ export async function generateQuizQuestions(
     model: getModel(),
     maxOutputTokens: 4096,
     output: Output.object({ schema: quizResponseSchema }),
+    providerOptions: NATIVE_STRUCTURED_OUTPUT,
     system: buildSystemPrompt(difficulty),
     messages: [
       {
@@ -141,7 +157,7 @@ export async function generateQuizQuestions(
   if (!object) {
     throw new Error('Failed to generate quiz questions: no structured output returned');
   }
-  return object.questions;
+  return object.questions.filter(hasValidAnswerShape);
 }
 
 // ─── Repo module decomposition ──────────────────────────────────────────────
@@ -181,6 +197,7 @@ export async function decomposeRepoModules(
     model: getModel(),
     maxOutputTokens: 4096,
     output: Output.object({ schema: decompositionSchema }),
+    providerOptions: NATIVE_STRUCTURED_OUTPUT,
     system: DECOMPOSITION_SYSTEM_PROMPT,
     messages: [{ role: 'user', content: userContent }],
   });
@@ -319,6 +336,7 @@ export async function generateCodeQuizQuestions(
     model: getModel(),
     maxOutputTokens: 4096,
     output: Output.object({ schema: codeQuizResponseSchema }),
+    providerOptions: NATIVE_STRUCTURED_OUTPUT,
     system: buildCodeSystemPrompt(difficulty),
     messages: [
       {
@@ -331,5 +349,5 @@ export async function generateCodeQuizQuestions(
   if (!object) {
     throw new Error('Failed to generate code quiz questions: no structured output returned');
   }
-  return object.questions;
+  return object.questions.filter(hasValidAnswerShape);
 }
