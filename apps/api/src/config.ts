@@ -16,7 +16,7 @@ const env = cleanEnv(process.env, {
   JINA_API_KEY: str({ default: '' }),
   ANTHROPIC_API_KEY: str({ default: '' }),
   AI_PROVIDER: str({ default: 'anthropic' }),
-  AI_MODEL: str({ default: 'claude-sonnet-4-20250514' }),
+  AI_MODEL: str({ default: 'claude-sonnet-5-5' }),
   GITHUB_TOKEN: str({ default: '' }),
   PORT: num({ default: 5000 }),
   REDIS_URL: str({ default: 'redis://localhost:6379' }),
